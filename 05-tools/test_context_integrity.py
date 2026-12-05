@@ -109,6 +109,171 @@ class ContextIntegrityTests(unittest.TestCase):
             '02-specs/modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md',
         )
         self.assertTrue(len(mixed) >= 1, mixed)
+        # Parenthetical prohibition following privacy_erasure_system_role (as in C02 L27) must pass.
+        self.assertEqual(
+            ci.find_inv27_erasure_issues(
+                'dưới `privacy_erasure_system_role` theo `INV-27` (cấm dùng điều kiện `privacy_redacted_at IS NULL` làm khóa một lần).',
+                '02-specs/contracts/M02-DEAL-WON-HANDOFF.md',
+            ),
+            [],
+        )
+        # Contrastive clause inside span (`cấm ... nhưng chỉ scrub 1 lần`) must still be caught.
+        contrastive = ci.find_inv27_erasure_issues(
+            '`privacy_erasure_system_role` cấm user thường xóa nhưng chỉ scrub 1 lần `Task_Submissions`.',
+            '02-specs/modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md',
+        )
+        self.assertTrue(len(contrastive) >= 1, contrastive)
+
+    def test_wave2_not_started_and_undeclared_disk_file_caught(self):
+        import json
+        original_read_text = Path.read_text
+
+        def mutated_manifest(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave2_specs']['M02'] = 'Not_Started'
+                data['wave2_specs'].pop('C02', None)
+                return json.dumps(data, ensure_ascii=False)
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_manifest):
+            issues = ci.context_issues(check_registry=False)
+        self.assertTrue(any('wave2_specs[M02] is Not_Started' in s for s in issues), issues)
+        self.assertTrue(any('Undeclared or Not_Started contract on disk' in s and 'C02' in s for s in issues), issues)
+
+    def test_two_way_graph_filtering_scopes_contracts_and_adrs(self):
+        with patch.object(loader, 'context_issues', lambda: []):
+            packet_m09 = loader.build_module_context_packet('M09')
+            packet_m10 = loader.build_module_context_packet('M10')
+        self.assertIn('2-Way Graph Filtered', packet_m09)
+        self.assertIn('02-specs/contracts/M08-START-AUTHORIZATION.md', packet_m09)
+        self.assertIn('02-specs/contracts/M07-QUOTE-COMMITMENT.md', packet_m09)
+        self.assertIn('01-architecture/decisions/ADR-002-', packet_m09)
+        self.assertIn('01-architecture/decisions/ADR-004-', packet_m09)
+        self.assertIn('01-architecture/decisions/ADR-005-', packet_m09)
+        self.assertIn('01-architecture/decisions/ADR-007-', packet_m09)
+        # M13 (Appointments) & M03 (Inbox) contracts and ADR-001/ADR-008 should be deferred for M09
+        deferred_contract_lines = [
+            ln for ln in packet_m09.splitlines()
+            if ln.startswith('- **Contracts ngoài phạm vi trực tiếp')
+        ]
+        self.assertEqual(len(deferred_contract_lines), 1)
+        self.assertIn('M13-APPOINTMENT-BOOKING-EVENTS.md', deferred_contract_lines[0])
+        self.assertIn('M03-INBOX-TRIAGE-HANDOFF.md', deferred_contract_lines[0])
+        deferred_adr_lines = [
+            ln for ln in packet_m09.splitlines()
+            if ln.startswith('- **ADRs ngoài phạm vi trực tiếp')
+        ]
+        self.assertEqual(len(deferred_adr_lines), 1)
+        self.assertIn('ADR-001-', deferred_adr_lines[0])
+        self.assertIn('ADR-008-', deferred_adr_lines[0])
+        # M10 (Commissions) should defer ADR-006, ADR-007, ADR-008 and M01/M03/M13 contracts
+        m10_deferred_adrs = [
+            ln for ln in packet_m10.splitlines()
+            if ln.startswith('- **ADRs ngoài phạm vi trực tiếp')
+        ][0]
+        self.assertIn('ADR-006-', m10_deferred_adrs)
+        self.assertIn('ADR-007-', m10_deferred_adrs)
+        self.assertIn('ADR-008-', m10_deferred_adrs)
+
+    def test_rule1_c17_four_column_event_parser_and_agency_catalog_group(self):
+        c17_path = ci.ROOT / '02-specs/contracts/M17-MEDIA-FUNDING-EVENTS.md'
+        summary = loader.extract_contract_summary(c17_path)
+        ev = next(e for e in summary['published_events'] if 'M17.MediaFundingStatusChanged' in e['event'])
+        self.assertIn('media_funding_auth_id', ev['payload'])
+        self.assertIn('M08', ev['consumers'])
+        self.assertNotIn('Khi `Media_Funding_Authorizations`', ev['payload'])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            mfile = Path(tmp) / 'M07-TEST.md'
+            mfile.write_text(
+                '### 4.2. Tables\n\n'
+                '| Tên bảng | Phân loại | Cột | Khóa |\n'
+                '|---|---|---|---|\n'
+                '| `Service_Catalog_Versions` | `Nhóm B-Agency-Catalog` | `default_unit_cost` | `UNIQUE` |\n',
+                encoding='utf-8',
+            )
+            ents = loader.extract_module_entities(mfile)
+            self.assertEqual(ents[0]['group'], 'Nhóm B-Agency-Catalog')
+
+    def test_rule2_and_rule3_manifest_duplicates_contract_approvals_and_status_sync(self):
+        import verify_module_spec as vms
+        dup_doc = (
+            '# M07\n- **Module:** `M07`\n- **Status:** `Draft_Complete`\n'
+            '## 1. Manifest\n- **Module:** `M07`\n- **Status:** `Draft_Complete`\n'
+        )
+        m_res = vms.check_manifest_metadata(dup_doc)
+        self.assertFalse(m_res['manifest_approval_ok'])
+        self.assertIn('Module', m_res['duplicate_manifest_keys'])
+        self.assertIn('Status', m_res['duplicate_manifest_keys'])
+
+        reviewed_contract_missing_app = (
+            '# C07\n- **Contract ID:** `C07`\n- **Status:** `Reviewed`\n'
+            '- **Approved_Scope:** `Wave 3`\n\n## 2. Schemas\n'
+        )
+        c_res = vms.check_contract_manifest_metadata(reviewed_contract_missing_app)
+        self.assertFalse(c_res['manifest_approval_ok'])
+        self.assertIn('Approved_By', c_res['missing_approval_fields'])
+        self.assertIn('Decision_Ref', c_res['missing_approval_fields'])
+        self.assertIn('Approved_At', c_res['missing_approval_fields'])
+
+    def test_rule4_and_rule5_symmetry_and_m23_content_immutable_guards(self):
+        import verify_module_spec as vms
+        original_read_text = Path.read_text
+
+        def mutated_c24(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M24-PRODUCTIVITY-CACHE-QUEUE.md':
+                return txt + '\n| `M08.ContractActivated` | `Read_Model_Projections` (`BOGUS_PROJECTION_NAME`) |\n'
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_c24):
+            sym_issues = vms._check_cross_contract_symmetry()
+        self.assertTrue(any('BOGUS_PROJECTION_NAME' in s for s in sym_issues), sym_issues)
+
+        def mutated_m23_missing_quote_rev(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return txt.replace('M07.Quote_Revisions', 'M07.Removed_Table')
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_quote_rev):
+            wg_issues = ci.wave_guard_issues()
+        self.assertTrue(any('M07.Quote_Revisions' in s for s in wg_issues), wg_issues)
+
+    def test_wave4_two_way_graph_filtering_and_m23_erasure_and_nhom_c_guards(self):
+        with patch.object(loader, 'context_issues', lambda: []):
+            packet_m15 = loader.build_module_context_packet('M15')
+            packet_m11 = loader.build_module_context_packet('M11')
+            packet_m12 = loader.build_module_context_packet('M12')
+        self.assertIn('02-specs/contracts/M15-CAMPAIGN-LAUNCH-EVENTS.md', packet_m15)
+        self.assertIn('02-specs/contracts/M11-TICKET-SLA-EVENTS.md', packet_m11)
+        self.assertIn('02-specs/contracts/M12-VOC-RECOVERY-CAPA-EVENTS.md', packet_m12)
+
+        original_read_text = Path.read_text
+
+        # Missing Wave 4 Nhóm A Content-Immutable table in M23/C20 must be caught
+        def mutated_m23_missing_wave4_immutable(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return txt.replace('M12.Feedback_Entries', 'M12.Removed_Immutable')
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_wave4_immutable):
+            wg_imm = ci.wave_guard_issues()
+        self.assertTrue(any('M12.Feedback_Entries' in s for s in wg_imm), wg_imm)
+
+        # Missing Wave 4 Nhóm C Append-Only exclusion in M23 must be caught
+        def mutated_m23_missing_wave4_nhom_c(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return txt.replace('M11.Ticket_SLA_Ledger', 'M11.Removed_NhomC')
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_wave4_nhom_c):
+            wg_nhom_c = ci.wave_guard_issues()
+        self.assertTrue(any('Wave 4 Nhóm C exclusion M11.Ticket_SLA_Ledger' in s for s in wg_nhom_c), wg_nhom_c)
 
 
 if __name__ == '__main__':

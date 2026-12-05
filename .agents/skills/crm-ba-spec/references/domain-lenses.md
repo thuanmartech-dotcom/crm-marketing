@@ -1,5 +1,7 @@
 # Thấu kính Câu hỏi Chuyên sâu theo 5 Cụm Nghiệp vụ (`M01–M24`)
 
+Các câu dưới là hạt giống kiểm tra và dẫn chiếu quyết định hiện hành, không phải bộ câu hỏi đầy đủ hay phê duyệt giải pháp mới. Đọc [module-coverage.md](module-coverage.md) để lập coverage theo từng module; dùng [research-workflow.md](research-workflow.md) để kiểm chứng bài học bên ngoài và [baseline-challenge.md](baseline-challenge.md) khi có phản chứng đối với quyết định đã có.
+
 Khi chạy Pha 2 (`Cổng hỏi ngược`) của [module-workflow.md](module-workflow.md), Agent đọc **1 Cụm Chính chứa module đang tách** cộng thêm **các Cụm Liên miền được kích hoạt** theo bảng dưới đây (không nạp phần không liên quan) để kiểm tra mọi điểm chưa rõ trong Master v1.9, [INVARIANTS.md](../../../../01-architecture/INVARIANTS.md) và `ADR-001..009`.
 
 ## Bảng Kích hoạt Thấu kính Liên miền (`Cross-Domain Lens Triggers`)

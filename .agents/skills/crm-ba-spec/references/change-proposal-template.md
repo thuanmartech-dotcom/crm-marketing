@@ -1,6 +1,6 @@
 # Change Proposal Template (`OpenSpec` Style for CRM)
 
-Lưu tại `02-specs/changes/CR-YYYYMMDD-<TEN-NGAN>.md` khi đề xuất sửa đổi một đặc tả đã `Reviewed` / `Ready` trong `02-specs/`.
+Lưu tại `02-specs/changes/CR-YYYYMMDD-<TEN-NGAN>.md` khi đề xuất sửa đổi đặc tả đã `Reviewed` / `Ready`, hoặc đề xuất thay baseline theo [baseline-challenge.md](baseline-challenge.md).
 
 ---
 
@@ -8,7 +8,10 @@ Lưu tại `02-specs/changes/CR-YYYYMMDD-<TEN-NGAN>.md` khi đề xuất sửa �
 
 - **Mã đề xuất:** `CR-YYYYMMDD-<TEN-NGAN>`
 - **Trạng thái:** `Proposed` | `Approved` | `Applied` | `Rejected`
+- **Loại thay đổi baseline (nếu có):** `BASELINE-CHALLENGE`; dẫn Evidence/Finding trong hồ sơ research, quy định hiện hành và delta cần quyết định. Trạng thái vẫn Proposed tới khi có phê duyệt đúng phạm vi.
 - **Baseline Master tham chiếu:** `v1.9` (`SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`)
+- **Độ phức tạp triển khai ước tính (`Implementation_Complexity`):** `S` | `M` | `L` | `XL` *(nếu `L`/`XL`, bắt buộc nêu phương án cắt gọn `MVP Thin-Slice` để Chủ dự án cân nhắc chi phí)*
+- **Cờ đồng bộ ngược Master (`Master_Merge_Flag`):** `NONE (Chi tiết SRS/Kỹ thuật)` | `[PENDING-MASTER-MERGE]` *(đăng ký vào `03-planning/MASTER-DELTA-QUEUE.md` sau khi CR được duyệt nếu là bổ sung/thay đổi cấp BRD)*
 - **Phân loại nguồn:** `[MASTER-CLARIFICATION]` (làm rõ câu chữ Master có sẵn) | `[PROPOSED-EXTENSION]` (đề xuất mới ngoài Master — giữ nguyên nhãn `[PROPOSED]` kèm `decision_ref`, không đổi thành `[MASTER]`) | `[STAKEHOLDER-GAP-CLOSURE]` (đóng `[OPEN-GAP]` từ `Luồng C`) | `[BACKWARD-CONTRACT-DRIFT]` (mở rộng additive lên contract Wave trước)
 - **Dấu vết phê duyệt:** `Approved_By: <vai trò/người chốt>` • `Approved_Scope: <phạm vi được duyệt>` • `Decision_Ref: <CR-ID / biên bản>` • `Approved_At: <YYYY-MM-DD>`
 - **Tài liệu bị ảnh hưởng:**
@@ -22,7 +25,8 @@ Lưu tại `02-specs/changes/CR-YYYYMMDD-<TEN-NGAN>.md` khi đề xuất sửa �
 
 - **Vấn đề phát hiện:** (Mô tả ngắn lỗ hổng, mâu thuẫn hoặc yêu cầu mới).
 - **Thay đổi đề xuất:** (Liệt kê theo cú pháp EARS `[PROPOSED]`).
-- **Không thuộc phạm vi (Non-goals):** (Nêu rõ những gì giữ nguyên, không sửa Master v1.9).
+- **Tác động User Flow (`UF-Mxx-*` theo [user-flow.md](user-flow.md)):** (Đối chiếu 4 điểm: vai trò/quyền Non-Disclosure, nhánh EARS, máy trạng thái `3.0B`, bàn giao Contract — nêu bước `Sxx` giữ nguyên, bước `Sxx` cập nhật và đính kèm khối Mermaid cho nhánh thay đổi nếu chạm hành trình người dùng).
+- **Không thuộc phạm vi (Non-goals):** (Nêu rõ những gì giữ nguyên; chỉ sửa Master nếu loại BASELINE-CHALLENGE đã được phê duyệt đúng delta).
 
 ---
 
@@ -31,6 +35,7 @@ Lưu tại `02-specs/changes/CR-YYYYMMDD-<TEN-NGAN>.md` khi đề xuất sửa �
 - **Breaking Contract Change?** `Có` / `Không` (Nếu Có, liệt kê các module Consumer cần cập nhật).
 - **Ảnh hưởng `INVARIANTS.md`:** Đối chiếu xem có chạm `INV-*` nào không.
 - **Tác động Test Matrix & GAPS:** Liệt kê Test ID hoặc `GAP-*` cần thêm/sửa.
+- **Tác động baseline (nếu có):** Anchor/hash hiện hành; version/hash sau thay đổi; Master/ADR/invariant, toàn bộ consumer và dẫn xuất cần cập nhật; kế hoạch chuyển tiếp và tái sinh trace/registry. Không tự đổi nhãn PROPOSED thành MASTER.
 
 ---
 

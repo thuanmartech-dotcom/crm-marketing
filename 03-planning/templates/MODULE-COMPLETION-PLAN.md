@@ -25,10 +25,10 @@
 
 ## 3. Đầu ra Cần Hoàn thành
 
-- [ ] **Đặc tả Module:** `02-specs/modules/Mxx-TEN-MODULE.md` (đủ `6` mục chuẩn, `9` cột trace, `6` phần con/chức năng, `ADR-004` tách bảng, `10` cột test matrix `Not Run`).
+- [ ] **Đặc tả Module:** `02-specs/modules/Mxx-TEN-MODULE.md` (đủ `6` mục chuẩn, `Implementation_Complexity`, `9` cột trace, User Flow 2 tầng `UF-Mxx-01` + `UF-Mxx-02..NN` & bảng truy vết 5 cột tại `3.0A.2`/`3.x`, `6` phần con/chức năng, `ADR-004` tách bảng, bảng phân quyền & masking `4.5`, kiểm toán ma sát UX & biểu mẫu tại `5`, quy tắc dữ liệu đang sống `In-flight Cutover` tại `6.1`, `10` cột test matrix `Not Run`).
 - [ ] **Public Contract (nếu phát sinh command/event liên module):** `02-specs/contracts/Mxx-TEN-CONTRACT.md`.
 - [ ] **Change Proposal (nếu sửa tài liệu đã `Reviewed`/`Ready` hoặc `Backward Contract Drift`):** `02-specs/changes/CR-*.md`.
-- [ ] **Đồng bộ Kho & Đăng ký:** [GAPS.md](../GAPS.md) (`7` trường GAP), [02-specs/README.md](../../02-specs/README.md), [active-task.json](../agent/active-task.json), [PROGRESS.md](../agent/PROGRESS.md), [CONTRACTS-REGISTRY.md](../../02-specs/CONTRACTS-REGISTRY.md).
+- [ ] **Đồng bộ Kho & Đăng ký:** [GAPS.md](../GAPS.md) (`7` trường GAP), [MASTER-DELTA-QUEUE.md](../MASTER-DELTA-QUEUE.md) (nếu có bổ sung cấp BRD đã duyệt), [02-specs/README.md](../../02-specs/README.md), [active-task.json](../agent/active-task.json), [PROGRESS.md](../agent/PROGRESS.md), [CONTRACTS-REGISTRY.md](../../02-specs/CONTRACTS-REGISTRY.md).
 
 ---
 
@@ -58,7 +58,7 @@
 ## 6. Điều kiện Hoàn thành & Kiểm chứng Bắt buộc
 
 Module `Mxx` chỉ được đánh dấu hoàn thành đặc tả (`Draft_Complete` hoặc `Reviewed` / `Ready (Scope: ...)` theo ngưỡng Wave Plan) khi đạt đủ:
-1. Bao phủ `100%` ID `owner == Mxx` và nhóm `missing_owner` liên quan (`GAP-03`); truy vết khép kín `Nguồn → Mxx-Fyy / Contract → Test (## 6.2)` giữ `Not Run`.
+1. Bao phủ `100%` ID `owner == Mxx` và nhóm `missing_owner` liên quan (`GAP-03`); truy vết khép kín `Nguồn → Mxx-Fyy / User Flow (UF-Mxx-*) / Contract → Test (## 6.2)` giữ `Not Run`, kèm hiển thị khối Mermaid User Flow trong phản hồi bàn giao.
 2. Toàn bộ quyết định Tầng 1 (ranh giới, state machine, SSoT, Public Contract) đã chốt với Chủ dự án; mọi tham số mở Tầng 2 đã đăng ký đủ `7` trường vào [GAPS.md](../GAPS.md) ở chế độ `Fail-Closed`.
 3. Không còn mục `Open` nào trong `Blocking Register` chặn phạm vi mục tiêu của kế hoạch này; mọi phụ thuộc chéo với module khác đã khóa contract hoặc có `CR-*` hợp lệ.
 4. Vượt qua đủ bộ kiểm chứng toàn kho (`--build-registry` + `build_delivery_inventory.py` + `verify_delivery_plan.py` + `verify_hrm_integration.py` + `verify_module_spec.py`) với `application_tests: "Not Run"`.

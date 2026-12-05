@@ -1,0 +1,90 @@
+# Change Proposal: `CR-20261204-M18-BI-REPORTING-ALIGNMENT`
+
+- **Change_ID:** `CR-20261204-M18-BI-REPORTING-ALIGNMENT`
+- **Status:** `Applied` *(Đã áp dụng đồng bộ additive `2` chiều toàn bộ `40` tệp = `20` cặp Contract + Module thuộc Wave 1–5 với `[PENDING-BACKSYNC] = 0`; bảo toàn tuyệt đối `0` bytes sửa đổi trên `00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md`, `SL01-INTERNAL-WORK.md`, `M16-WORK-PROJECTS-TASK-CORE.md`, `M16-TASK-CORE-COMMANDS.md`, `M21-PARTNER-BUSINESS-RESULTS.md` và `M22-HUMAN-RESOURCES.md`)*
+- **Created_At:** `2026-12-04`
+- **Applied_At:** `2026-12-04`
+- **Approved_By:** `Chủ dự án (Project Owner)` • **Approved_Scope:** `M18 Stage 2 Spec/Contract Publication (24/24 Modules Complete) & Wave 1–5 20-Pair 2-Way Additive Alignment` • **Decision_Ref:** `DEC-20261204-M18-GRILL-ME` *(`M18` Research Gate + `5/5 BLK-M18-01..05 = Option A`)* • **Approved_At:** `2026-12-04`
+- **Implementation_Complexity:** `L` *(`PG-First Thin-Slice`: `SL03 = 6` bảng active, `SL05–SL06 = 7` bảng active, `SL07 P1 = 11/11` bảng active, `P2 = OFF` cho `ENABLE_M18_MULTITOUCH_ATTRIBUTION_P2 = OFF` & ClickHouse Shadow `ENABLE_M18_CH_EXPORT_SHADOW_P2 = OFF`; khử trùng `Experiments` & `Learning_Items` về `M15` qua `C15-P06` theo `INV-03`, nâng tổng kho từ `288 -> 299` bảng chuẩn `ADR-004` trên `24/24` module)*
+- **Master_Merge_Flag:** `[PENDING-MASTER-MERGE]` *(cập nhật `MDQ-03` và đăng ký `MDQ-24` trong [MASTER-DELTA-QUEUE.md](../../../03-planning/MASTER-DELTA-QUEUE.md) để hợp nhất một lần ở Đầu Wave 6 qua `master-sync`, giữ bất biến `SHA-256` `Master v1.9`)*
+- **Phân loại nguồn:** `[PROPOSED-EXTENSION]` + `[BACKWARD-CONTRACT-DRIFT]` *(100% mở rộng additive lên `20` cặp Contract + Module Wave 1–5, chốt sạch mọi đánh dấu `M18 *(Wave 5 Pending)*`, giữ nguyên nhãn `[PROPOSED]` kèm `decision_ref` và giữ nguyên `Status` từng tài liệu đích)*
+- **Master Baseline SHA-256:** `b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`
+- **Software Test Status:** `Not Run` *(Documentation-Only)*
+
+---
+
+## 1. Bối cảnh, Lý do Thay đổi & Phạm vi EARS (`[PROPOSED]`)
+
+Sau khi hoàn tất hồ sơ nghiên cứu [m18-research-20261204.md](../../../03-planning/research/m18-research-20261204.md) ([WAVE-5-PLAN.md](../../../03-planning/waves/WAVE-5-PLAN.md), [M18-COMPLETION-PLAN.md](../../../03-planning/modules/M18-COMPLETION-PLAN.md)) và nhận phê duyệt trọn vẹn `5/5` quyết định chặn `BLK-M18-01..05 = Phương án A` theo `DEC-20261204-M18-GRILL-ME`, dự án nâng cấp toàn diện tại chỗ đặc tả module thứ `24/24` [M18-BI-REPORTING-EXPANSION.md](../../modules/M18-BI-REPORTING-EXPANSION.md) (`Status: Draft_Complete`, đủ `11/11` chức năng `M18-F01..07 [MASTER]` + `M18-F08..11 [PROPOSED]`, `UF-M18-01..03`, `11` bảng `ADR-004`, `M18-T01..22`, gỡ hoàn toàn khỏi `3` danh sách miễn trừ trong `05-tools/verify_module_spec.py`) và ban hành hợp đồng công khai [M18-METRIC-FACTS-EXPORT.md](../../contracts/M18-METRIC-FACTS-EXPORT.md) (`C18 v1.0`, `Status: Draft (Surface Frozen)`, `8` cổng `C18-P01..P08`, `6` Published Events, `101` Subscribed Events đối xứng `Rule 4d`, `C18-CT01..18`).
+
+Change Proposal này thực thi đồng bộ **100% additive `2` chiều** lên toàn bộ **`40` tệp = `20` cặp Contract + Module** thuộc Wave 1–5 (đáp ứng trọn vẹn **Rule `4b` `SEC03`**, **Rule `4c` `M24` Projections & `DB <-> DTO`**, **Rule `4d` Cross-Contract Symmetry**, **Rule `5` `INV-27`** và **`[PENDING-BACKSYNC] = 0`**), đồng thời bảo toàn tuyệt đối `0` bytes sửa đổi lên `Master v1.9`, `SL01 / M16 / C16` (đã có sẵn `M18` trên `10/10` sự kiện `C16 §3.2`) và `M21 / M22` (khóa cho Bước `21` Wave 6).
+
+- **Tóm tắt hành vi EARS `[PROPOSED]` (`decision_ref: DEC-20261204-M18-GRILL-ME`, `CR-20261204-M18-BI-REPORTING-ALIGNMENT`):**
+  1. **Khi** `M18` tổng hợp chỉ số kinh doanh, tài chính và vận hành xuyên `24` module (`C18-P03/P04`), **hệ thống phải** thực thi công thức từ `KPI_Definitions` dạng AST (`Ratio-of-Sums`, tách `basis_kind` & `4` rổ kinh tế `INV-20`), loại trừ `100%` `M17 LABOR_TIME` ở Lớp 3 P&L toàn công ty chống cộng chồng `M22-F25` (`GM3-05`), áp `k-anonymity < 5 -> MASKED_SMALL_COHORT_HR_PRIVACY` (`BR-H21`/`H-T44`), tách `provider_delay_ms` khỏi SLA ròng của Agent trên `C03` & `C11` (`CX-U08`), và thu nhận `5` trường token/cost sạch PII từ `C06.AiInferenceJobStatusChanged`.
+  2. **Khi** `M18` đóng băng/xuất bản báo cáo (`C18-P05`, `C18-P07`) hoặc đẩy chuyển đổi khép kín (`C18-P06`), **hệ thống phải** bắt buộc đi qua `M23-F07 -> M24-F08 -> SEC03 Download Gateway` (`INV-24`, `CEO-U18`), đẩy bài học chiến lược `UC16` sang `M15.Learning_Items` qua `C15-P06` (`source_module = 'M18'`, `source_snapshot_id?`), thực thi `C20-P01 + C19-P02` dưới fencing `INV-26` (`allow_auto_retry = false`, khóa `UNKNOWN_OUTCOME`), và áp scrub PII đa chủ thể `INV-27` (`Lane 3 SELECT ... FOR UPDATE`) trên thuyết minh `M18.Report_Snapshots`.
+
+---
+
+## 2. Danh mục `40` Tệp = `20` Cặp Contract & Module Wave 1–5 Đồng bộ Additive (`[PENDING-BACKSYNC] = 0`)
+
+### 2.1. Nhóm `10` Tệp = `5` Cặp Nền tảng Wave 1/1.5 (`C14/M14, C19/M19, C20/M20, C23/M23, C24/M24`)
+
+| STT | Module | Tệp Contract & Module | Nội dung Đồng bộ Additive với `M18` / `C18` (`Rule 4b/4c/4d/5`) | Trạng thái |
+|---:|---|---|---|---|
+| 1–2 | `M14` | [C14](../../contracts/M14-PRINCIPAL-ACCESS-DECISION.md), [M14](../../modules/M14-ORG-ACCESS-DELEGATION.md) | Bổ sung `11` `resource_type` của `M18` vào `C14 §2.2` (`REPORT_SNAPSHOT` mở đọc cho `PORTAL_CLIENT` chỉ khi `PUBLISHED` + khớp `Contract_Workspace_Grants`; chặn `404` với `M18-F08/09/11` & P&L nội bộ); đăng ký `M18` `SERVICE_PRINCIPAL`; thêm `REPORT_SNAPSHOT \| DATA_QUALITY_ISSUE \| PLATFORM_EXPORT_INTENT` vào `Legal_Hold_Scope_Registry`; thêm dòng `C18-P08` vào Offboarding Rollup Table; thêm `M18 (C18)` vào `4` sự kiện `M14.*` và đăng ký `C14 §3.3` tiêu thụ `M18.KpiDefinitionOrTargetActivated` & `M18.AccountCompositeHealthAggregated`. | `Synced Additive` |
+| 3–4 | `M19` | [C19](../../contracts/M19-DURABLE-INGEST-OUTBOX.md), [M19](../../modules/M19-INTEGRATION-ADAPTERS-OUTBOX.md) | Bổ sung `M18 (C18)` trên `C19-P02` (`source_domain_ref = 'm18_closed_loop_conversion' \| 'm18_scheduled_report_notice'`, `allow_auto_retry = false`, fencing `INV-26`) & `C19-P07`; thêm `M18 (C18)` vào `OutboundDispatchResulted`, `ConnectionHealthChanged`, `SyncCoverageGapReported` và đăng ký `C19 §3.3` (`11` sự kiện) tiêu thụ `M18.ClosedLoopConversionExportStatusChanged`. | `Synced Additive` |
+| 5–6 | `M20` | [C20](../../contracts/M20-SUPPRESSION-PRIVACY-GATE.md), [M20](../../modules/M20-PRIVACY-CONSENT-RETENTION.md) | Bổ sung `M18_CLOSED_LOOP_ADS_EXPORT` vào `C20-P01`; thêm `REPORT_SNAPSHOT \| EXPORT_BUNDLE` vào `C20-P04 owner_resource_type` (**Rule `4b`**); bổ sung **`M18.Report_Snapshots`** (`gap_explanation_notes`) vào danh mục `Nhóm A Content-Immutable` của `M20.SubjectErasureExecuted` (**Rule `5` `INV-27`**) kèm loại trừ `4` bảng `Nhóm C` của `M18`; thêm `3` scopes `M18` vào `M20.LegalHoldChanged`, `M18` vào `M20.DataIncidentEscalated`, và đăng ký `C20 §3.3` (`12` sự kiện) tiêu thụ `M18.ClosedLoopConversionExportStatusChanged`. | `Synced Additive` |
+| 7–8 | `M23` | [C23](../../contracts/M23-PLATFORM-GOVERNANCE-OUTBOX.md), [M23](../../modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md) | Thêm `11` `aggregate_type` `M18` trên `C23-P01`; thêm `KPI_DEFINITION_ACTIVATION \| HEALTH_OR_ATTRIBUTION_POLICY_ACTIVATION \| DATA_QUALITY_EXCEPTION_APPROVAL` trên `C23-P02`; đồng bộ `100%` **Rule `4b`** `REPORT_SNAPSHOT \| EXPORT_BUNDLE` trên `C23-P05` (`RegisterAssetAndDownloadGateway`); thêm `M18 (C18)` vào `FeatureFlagUpdated` (`4` cờ `P1` + `2` cờ `P2`), `ApprovalDecisionRecorded`, `AssetScanStatusUpdated`; đăng ký `C23 §3.3` (`23` sự kiện) tiêu thụ `5` sự kiện `M18.*`; cập nhật **Rule `5` `INV-27`** cho `M18.Report_Snapshots` & `4` bảng `Nhóm C` tại `M23 §6.1` và `S-T08`. | `Synced Additive` |
+| 9–10 | `M24` | [C24](../../contracts/M24-PRODUCTIVITY-CACHE-QUEUE.md), [M24](../../modules/M24-PERFORMANCE-AND-PRODUCTIVITY.md) | Khóa cấm `M18` Bulk Override/Approve trên `C24-P01` (`INV-25`); bổ sung `3` projection `M18_EXEC_KPI_CARDS \| M18_PNL_CONSOLIDATED_SUMMARY \| M18_DATA_QUALITY_COCKPIT` (**Rule `4c`**); thêm `BI_AGGREGATION \| SCHEDULED_REPORT_BUILD \| CLOSED_LOOP_EXPORT_DISPATCH` trên `C24-P04` (`EnqueueQueueLaneTask` — `Lane 3`); thêm `M18 (C18)` vào `AsyncExportJobCompleted` & `QueueBackpressureStateChanged`; đăng ký `C24 §3.3` & `M24` (`132` sự kiện) tiêu thụ đủ `6/6` sự kiện `M18.*`. | `Synced Additive` |
+
+### 2.2. Nhóm `30` Tệp = `15` Cặp Nghiệp vụ Wave 2–5 (`C01..C08, C09, C10, C11, C12, C13, C15, C17`)
+
+| STT | Module | Tệp Contract & Module | Nội dung Đồng bộ Additive với `M18` / `C18` (`Rule 4d` Đối xứng) | Trạng thái |
+|---:|---|---|---|---|
+| 11–12 | `M01` | [C01](../../contracts/M01-IDENTITY-PROFILE-EVENTS.md), [M01](../../modules/M01-CDP-IDENTITY-MERGE.md) | Liên kết `M18 (C18)` trên `ContactMerged`, `ContactUnmerged` (thêm mới `M18`), `AccountRoleChanged`; đăng ký `C01 §4` tiêu thụ read-only `M18.DataQualityIssueLifecycleChanged`. | `Synced Additive` |
+| 13–14 | `M02` | [C02](../../contracts/M02-DEAL-WON-HANDOFF.md), [M02](../../modules/M02-LEAD-DEAL-PIPELINE.md) | Nâng `M18` sang `2-Way Synced Wave 5` trên toàn bộ `8/8` sự kiện `M02.*`, dọn sạch ghi chú `Pending` lịch sử và đăng ký `C02 §3.3` tiêu thụ read-only `M18.DataQualityIssueLifecycleChanged`. | `Synced Additive` |
+| 15–16 | `M03` | [C03](../../contracts/M03-INBOX-TRIAGE-HANDOFF.md), [M03](../../modules/M03-OMNICHANNEL-INBOX.md) | Gỡ `M18` khỏi caller gửi tin `C03-P03` (`M18` không gửi chat trực tiếp), thêm `M18` vào `C03-P05` read-only, **bổ sung additive `provider_received_at?`, `provider_delay_ms?`, `agent_net_response_ms?` vào `M03.ResponseTargetCompleted` & `M03.SLA_Episodes` cho `CX-U08`**, và nâng `2` sự kiện `ResponseTargetCompleted/Breached` sang `M18 (C18 — 2-Way Synced Wave 5)`. | `Synced Additive` |
+| 17–18 | `M13` | [C13](../../contracts/M13-APPOINTMENT-BOOKING-EVENTS.md), [M13](../../modules/M13-APPOINTMENTS-RESOURCES.md) | Nâng `M18 (C18)` (cùng `M08`) sang `2-Way Synced Wave 5` trên `M13.AppointmentOutcomeRecorded`. | `Synced Additive` |
+| 19–20 | `M07` | [C07](../../contracts/M07-QUOTE-COMMITMENT.md), [M07](../../modules/M07-CATALOG-QUOTING.md) | Thêm `M18` `SERVICE_PRINCIPAL` đọc `C07-P01` và nâng `M07.QuoteAccepted` & `M07.QuoteExpiredOrRejected` sang `M18 (C18 — 2-Way Synced Wave 5)`. | `Synced Additive` |
+| 21–22 | `M08` | [C08](../../contracts/M08-START-AUTHORIZATION.md), [M08](../../modules/M08-CONTRACTS-ONBOARDING.md) | Thêm `M18` trên `C08-P01`, nâng `4` sự kiện (`ContractActivated`, `OrderScheduleCommitted`, `TerminationSettlementApproved` + thêm `M18` vào `ContractCancelledOrTerminated`) sang `2-Way Synced Wave 5`, và đăng ký `C08 §3.3` tiêu thụ `M18.AccountCompositeHealthAggregated` & `M18.ReportSnapshotPublishedOrRestated`. | `Synced Additive` |
+| 23–24 | `M09` | [C09](../../contracts/M09-ALLOCATION-REFUND-EVENTS.md), [M09](../../modules/M09-AR-RECEIPTS-RECONCILIATION.md) | Thêm `M18` trên `C09-P01`, nâng `6/7` sự kiện `M09.*` (loại trừ `DepositOrPaymentAllocated` chống cộng đôi `GM3-03`) sang `M18 (C18 — 2-Way Synced Wave 5)`, cập nhật sơ đồ `M09` & `GAP-M09-04` (chỉ còn `M22-F20` chờ Wave 6). | `Synced Additive` |
+| 25–26 | `M10` | [C10](../../contracts/M10-COMMISSION-PAYOUT-ROUTE.md), [M10](../../modules/M10-COMMISSIONS-PAYOUTS.md) | Thêm `M18` trên `C10-P01`, nâng `5/7` sự kiện `M10.*` sang `M18 (C18 — 2-Way Synced Wave 5)` và cập nhật `GAP-M10-04` (chỉ còn `M22` chờ Wave 6). | `Synced Additive` |
+| 27–28 | `M17` | [C17](../../contracts/M17-MEDIA-FUNDING-EVENTS.md), [M17](../../modules/M17-BUDGETS-MEDIA-FUNDING.md) | Thêm `M18` trên `C17-P01`, nâng `4/8` sự kiện `M17.*` sang `M18 (C18 — 2-Way Synced Wave 5)` (khóa loại trừ `M17 LABOR_TIME` ở Lớp 3 `M18-F08` theo `GM3-05`), và đăng ký `C17 §3.3` (`10 -> 11` nhóm) tiêu thụ `M18.KpiDefinitionOrTargetActivated` & `M18.AccountCompositeHealthAggregated`. | `Synced Additive` |
+| 29–30 | `M11` | [C11](../../contracts/M11-TICKET-SLA-EVENTS.md), [M11](../../modules/M11-TICKETS-SLA-INCIDENTS.md) | Thêm `M18` trên `C11-P01`, **bổ sung additive `provider_received_at?`, `provider_delay_ms?`, `agent_net_response_seconds?` vào `M11.TicketSlaClockCompletedOrBreached` & `M11.Ticket_SLA_Ledger` cho `CX-U08`**, nâng `9/10` sự kiện `M11.*` sang `M18 (C18 — 2-Way Synced Wave 5)` và chốt `GAP-M11-03`. | `Synced Additive` |
+| 31–32 | `M12` | [C12](../../contracts/M12-VOC-RECOVERY-CAPA-EVENTS.md), [M12](../../modules/M12-VOC-CSAT-CX-RECOVERY.md) | Thêm `M18` trên `C12-P01`, nâng `7/9` sự kiện `M12.*` sang `M18 (C18 — 2-Way Synced Wave 5)`. | `Synced Additive` |
+| 33–34 | `M15` | [C15](../../contracts/M15-CAMPAIGN-LAUNCH-EVENTS.md), [M15](../../modules/M15-BRIEF-STRATEGY-IMC-LAUNCH.md) | Mở rộng additive `C15-P06` & bảng `M15.Learning_Items` hỗ trợ `source_module = 'M15 \| M12 \| M18'`, `source_snapshot_id?`, cho phép `campaign_id = null` từ non-campaign `Report_Snapshots` (`UC16`); nâng `7/8` sự kiện `M15.*` sang `M18 (C18 — 2-Way Synced Wave 5)` và đăng ký `C15 §3.3` (`13 -> 14` nhóm) tiêu thụ `3` sự kiện `M18.*`. | `Synced Additive` |
+| 35–36 | `M04` | [C04](../../contracts/M04-JOURNEY-ARBITRATION-EVENTS.md), [M04](../../modules/M04-JOURNEY-AUTOMATION.md) | Thêm `M18` trên `C04-P01` và nâng toàn bộ `6/6` sự kiện `M04.*` sang `M18 (C18 — 2-Way Synced Wave 5)`. | `Synced Additive` |
+| 37–38 | `M05` | [C05](../../contracts/M05-REFERRAL-LOYALTY-EVENTS.md), [M05](../../modules/M05-REFERRAL-LOYALTY.md) | Thêm `M18` trên `C05-P01` và nâng toàn bộ `6/6` sự kiện `M05.*` (`14 -> 15` cặp) sang `M18 (C18 — 2-Way Synced Wave 5)`. | `Synced Additive` |
+| 39–40 | `M06` | [C06](../../contracts/M06-AI-COPILOT-PROVENANCE-EVENTS.md), [M06](../../modules/M06-AI-COPILOT-GOVERNED.md) | Thêm `M18` caller nội bộ, **bổ sung additive `5` trường sạch PII (`prompt_tokens?`, `completion_tokens?`, `audio_seconds?`, `estimated_cost_amount?`, `currency_code?`) từ `AI_Usage_And_Quota_Ledger` vào `M06.AiInferenceJobStatusChanged`**, và nâng toàn bộ `6/6` sự kiện `M06.*` (`13 -> 14` cặp) sang `M18 (C18 — 2-Way Synced Wave 5)`. | `Synced Additive` |
+
+---
+
+## 3. 4-Point User Flow Reuse Audit (`UF-M18-01..03`) & Phân tích Tác động (`Impact & Breaking Check`)
+
+1. **Quyền, BOPLA & `k-anonymity` (`M14` / `M20` / `M22`):** Toàn bộ luồng `UF-M18-01..03` cưỡng chế `6`-GUC `FORCE RLS`, che cứng `BOPLA` & chặn `404 RESOURCE_NOT_FOUND_OR_DENIED` trên `PORTAL_CLIENT` đối với báo cáo nội bộ/`DRAFT`/`M18-F08..11`, đồng thời áp `k-anonymity < 5 -> MASKED_SMALL_COHORT_HR_PRIVACY` cho chiều nhân sự (`BR-H21`/`H-T44`).
+2. **Nhánh EARS, `Fail-Closed` & Bảo toàn `Draft`:** Giữ `Fail-Closed` khi `O01`, `O07`, `GAP-M18-01..03` còn `DRAFT` (`composite_health_score = NULL`, khóa `422` `COMPUTE_P1_ATTRIBUTION`, cấm điền `0` giả vào ngày mất sync `U20`); mọi lỗi `409` / `422` / `423` bảo toàn `100%` nháp cấu hình/báo cáo của người dùng.
+3. **Máy trạng thái `3.0B`, `INV-24`, `INV-26` & `INV-27`:** Báo cáo xuất tệp bắt buộc đi qua `M23-F07 -> M24-F08 -> SEC03` (trung hòa CSV/Unicode formula giữ nguyên số âm `Decimal`); worker đẩy `Platform_Export_Intents` tuân thủ `lease_token` CAS `3` pha + Reaper `8` nhánh (`UNKNOWN_OUTCOME` khóa chống retry mù); `Report_Snapshots` thực thi scrub PII đa chủ thể `INV-27` mà giữ nguyên `content_sha256` gốc & số tổng hợp.
+4. **Điểm bàn giao Contract (`C18` & Non-Touch `C16` / `M21` / `M22`):** Tạo Task khắc phục `Data_Quality_Issues` gọi sẵn `C16.CreateTaskByBusinessKey (work_type = 'INTERNAL', source_module = 'M18', typed_links = [] cho lỗi tổng hợp/connector hoặc trỏ tới bản ghi đích thực sự tồn tại trong enum C16#L105)`; tiêu thụ đủ `10/10` sự kiện `M16.*` đã đăng ký sẵn `M18` tại `C16 §3.2` (`0` chạm `SL01/M16/C16`); các điểm nối sang `M21/M22` giữ khóa cho Bước `21` Wave 6.
+
+- **Breaking Contract Change?** **`Không`** — Toàn bộ `40` tệp chỉ mở rộng additive (`SemVer 1.x`), giữ nguyên `Status` của từng tài liệu đích.
+- **Đối chiếu [INVARIANTS.md](../../../01-architecture/INVARIANTS.md):** Tuân thủ trọn vẹn `INV-01..28`, trọng tâm `INV-02/03/04/05/06/08/09/14/15/17/18/19/20/22/24/25/26/27/28`.
+
+---
+
+## 4. Non-Touch Verification Lock
+
+Xác nhận bất biến tuyệt đối (`0` bytes diff) trong suốt phạm vi `CR-20261204-M18-BI-REPORTING-ALIGNMENT`:
+- [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`Master v1.9`): **`0` bytes diff** — `SHA-256 = b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`.
+- [SL01-INTERNAL-WORK.md](../../slices/SL01-INTERNAL-WORK.md): **`0` bytes diff**.
+- [M16-WORK-PROJECTS-TASK-CORE.md](../../modules/M16-WORK-PROJECTS-TASK-CORE.md) & [M16-TASK-CORE-COMMANDS.md](../../contracts/M16-TASK-CORE-COMMANDS.md): **`0` bytes diff** *(khóa đến Bước `20b` Đầu Wave 6)*.
+- [M21-PARTNER-BUSINESS-RESULTS.md](../../modules/M21-PARTNER-BUSINESS-RESULTS.md) & [M22-HUMAN-RESOURCES.md](../../modules/M22-HUMAN-RESOURCES.md): **`0` bytes diff** *(khóa hash `M22` tại `verify_hrm_integration.py` đến Bước `21` Wave 6)*.
+
+---
+
+## 5. Kế hoạch Áp dụng (`Apply` Checklist)
+
+- [x] Đã chốt trọn bộ `5/5` câu hỏi Blocking (`BLK-M18-01..05 = Phương án A`) từ Chủ dự án theo `DEC-20261204-M18-GRILL-ME`.
+- [x] Đã nâng cấp toàn diện `02-specs/modules/M18-BI-REPORTING-EXPANSION.md` đạt `Draft_Complete` (gỡ khỏi cả `3` danh sách miễn trừ trong `verify_module_spec.py`) và ban hành `02-specs/contracts/M18-METRIC-FACTS-EXPORT.md` (`C18`, `Draft (Surface Frozen)`).
+- [x] Đã áp dụng đồng bộ additive `40` tệp (`20` cặp Contract + Module Wave 1–5) kèm `Decision_Ref: CR-20261204-M18-BI-REPORTING-ALIGNMENT`, dọn sạch mọi nhãn `M18 *(Wave 5 Pending)*` (`[PENDING-BACKSYNC] = 0`).
+- [x] Đã đăng ký `GAP-M18-02..03` vào `GAPS.md`, bổ sung câu hỏi `O01` vào Phiếu hỏi `Luồng C`, cập nhật `GLOSSARY.md`, `MASTER-DELTA-QUEUE.md` (`MDQ-03`, `MDQ-24`), `RAID.md` (`288 -> 299` bảng) và đồng bộ điều hướng `24/24` module.
+- [x] Vượt Fresh-Context Re-Audit độc lập (`Model: "inherit"`) & vượt đủ `5` lệnh kiểm chứng toàn kho `05-tools/` (`all_passed: true`, `application_tests: Not Run`), lưu trữ tại `02-specs/changes/archive/CR-20261204-M18-BI-REPORTING-ALIGNMENT.md`.

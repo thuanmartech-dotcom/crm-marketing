@@ -22,7 +22,6 @@ SKILLS = ROOT / '.agents' / 'skills'
 
 # Keep only un-decomposed baseline / prior-wave specs exempt until their scheduled upgrade wave.
 LEGACY_EXEMPT_MODULES = {
-    'M18-BI-REPORTING-EXPANSION.md',
     'M21-PARTNER-BUSINESS-RESULTS.md',
     'M22-HUMAN-RESOURCES.md',
 }
@@ -30,6 +29,33 @@ LEGACY_EXEMPT_MODULES = {
 LEGACY_EXEMPT_SLICES = {
     'SL08-PARTNER-RESULTS.md',
     'SL09-11-HRM.md',
+}
+
+# Pre-existing module specs authored before the mandatory 2-tier User Flow (`UF-Mxx-*`) gate.
+# Remove each file from this set once its `UF-Mxx-01` + trace table are added via Draft update or CR.
+PRE_USER_FLOW_MODULES = {
+    'M14-ORG-ACCESS-DELEGATION.md',
+    'M16-WORK-PROJECTS-TASK-CORE.md',
+    'M19-INTEGRATION-ADAPTERS-OUTBOX.md',
+    'M20-PRIVACY-CONSENT-RETENTION.md',
+    'M21-PARTNER-BUSINESS-RESULTS.md',
+    'M22-HUMAN-RESOURCES.md',
+    'M23-SYSTEM-ADMIN-SECURITY-OPS.md',
+    'M24-PERFORMANCE-AND-PRODUCTIVITY.md',
+}
+
+# Pre-existing module specs authored before the BA v2 practical governance gate
+# (`Implementation_Complexity`, `4.5` Role/Masking Matrix, `5` Progressive Disclosure & Templates,
+# `6.1` In-flight Business Cutover). Remove files once upgraded via Draft or CR; inspect with `--require-ba-v2`.
+PRE_BA_V2_MODULES = {
+    'M14-ORG-ACCESS-DELEGATION.md',
+    'M16-WORK-PROJECTS-TASK-CORE.md',
+    'M19-INTEGRATION-ADAPTERS-OUTBOX.md',
+    'M20-PRIVACY-CONSENT-RETENTION.md',
+    'M21-PARTNER-BUSINESS-RESULTS.md',
+    'M22-HUMAN-RESOURCES.md',
+    'M23-SYSTEM-ADMIN-SECURITY-OPS.md',
+    'M24-PERFORMANCE-AND-PRODUCTIVITY.md',
 }
 
 REQUIRED_MODULE_SECTIONS = [
@@ -168,11 +194,54 @@ def _is_placeholder(val: str) -> bool:
     return bool(PLACEHOLDER_VALUE_RE.match(cleaned))
 
 
+def _normalize_status_bucket(val: str | None) -> str:
+    if not val:
+        return ''
+    cleaned = re.sub(r'[*`"\']', '', val).strip()
+    if re.match(r'^Reviewed\b', cleaned, re.I):
+        return 'Reviewed'
+    if re.match(r'^Ready\b', cleaned, re.I):
+        return 'Ready'
+    if re.match(r'^Draft_Complete\b', cleaned, re.I):
+        return 'Draft_Complete'
+    if re.match(r'^Draft\b', cleaned, re.I):
+        return 'Draft'
+    return cleaned.split()[0] if cleaned else ''
+
+
+def _find_duplicate_bullet_keys(section_text: str) -> list[str]:
+    counts: dict[str, str] = {}
+    dups: list[str] = []
+    in_fence = False
+    for line in section_text.replace('\r\n', '\n').splitlines():
+        if re.match(r'^\s*`{3,}', line):
+            in_fence = not in_fence
+            continue
+        if in_fence or line.strip().startswith('|'):
+            continue
+        m = re.match(r'^\s*-\s+\*\*([^*:\n]+):\*\*', line)
+        if m:
+            raw_key = m.group(1).strip()
+            norm_key = re.sub(r'\s+', ' ', raw_key.lower())
+            if norm_key in counts and raw_key not in dups:
+                dups.append(raw_key)
+            else:
+                counts[norm_key] = raw_key
+    return dups
+
+
 def check_manifest_metadata(text: str) -> dict:
-    """Validate Manifest Status and Approved_* fields when Reviewed/Ready."""
+    """Validate Manifest Status, duplicate keys, and Approved_* fields when Reviewed/Ready."""
     manifest_sec = extract_section(text, r'^##\s+(?:\d+\.\s*)?Manifest\b', level=2)
+    preamble = text.replace('\r\n', '\n')
+    first_h2 = re.search(r'^##\s+', preamble, re.M)
+    top_block = preamble[:first_h2.start()] if first_h2 else ''
+    scan_sec = (top_block + '\n' + manifest_sec).strip() if manifest_sec else top_block
+
+    duplicate_keys = _find_duplicate_bullet_keys(scan_sec)
+
     status_val = None
-    m_bullet = re.search(r'(?im)^\s*-\s+\*\*Status:\*\*\s*(.+)$', manifest_sec)
+    m_bullet = re.search(r'(?im)^\s*-\s+\*\*Status:\*\*\s*(.+)$', scan_sec)
     if m_bullet:
         status_val = m_bullet.group(1).strip()
     else:
@@ -185,12 +254,12 @@ def check_manifest_metadata(text: str) -> dict:
                 break
 
     has_status = bool(status_val and not _is_placeholder(status_val))
-    status_stripped = (status_val or '').strip().strip('`*"\' ')
-    is_approved_status = bool(re.match(r'^(?:Reviewed|Ready)\b', status_stripped, re.I))
+    status_bucket = _normalize_status_bucket(status_val)
+    is_approved_status = status_bucket in {'Reviewed', 'Ready'}
 
     fields_found: dict[str, str] = {}
     for field in REQUIRED_APPROVAL_FIELDS:
-        fb = re.search(rf'(?im)^\s*-\s+\*\*{re.escape(field)}:\*\*\s*(.+)$', manifest_sec)
+        fb = re.search(rf'(?im)^\s*-\s+\*\*{re.escape(field)}:\*\*\s*(.+)$', scan_sec)
         if fb:
             fields_found[field] = fb.group(1).strip()
             continue
@@ -209,12 +278,55 @@ def check_manifest_metadata(text: str) -> dict:
             if not val or _is_placeholder(val):
                 missing_or_empty_approval.append(field)
 
-    approval_ok = has_status and (not missing_or_empty_approval)
+    approval_ok = has_status and (not missing_or_empty_approval) and (not duplicate_keys)
     return {
         'has_status': has_status,
         'status_value': status_val,
+        'status_bucket': status_bucket,
         'is_approved_status': is_approved_status,
         'missing_approval_fields': missing_or_empty_approval,
+        'duplicate_manifest_keys': duplicate_keys,
+        'manifest_approval_ok': approval_ok,
+    }
+
+
+def check_contract_manifest_metadata(text: str) -> dict:
+    """Validate Contract preamble Status/Trạng thái, duplicate keys, and Approved_* when Reviewed/Ready."""
+    normalized = text.replace('\r\n', '\n')
+    sec2_m = re.search(r'^##\s+2\b', normalized, re.M)
+    header_sec = normalized[:sec2_m.start()] if sec2_m else normalized
+    duplicate_keys = _find_duplicate_bullet_keys(header_sec)
+
+    m_status = re.search(
+        r'(?im)^\s*-\s+\*\*(?:Status|Trạng\s+thái|Phạm\s+vi\s*&\s*Trạng\s+thái):\*\*\s*(.+)$',
+        header_sec,
+    )
+    status_val = m_status.group(1).strip() if m_status else None
+    has_status = bool(status_val and not _is_placeholder(status_val))
+    status_bucket = _normalize_status_bucket(status_val)
+    is_approved_status = status_bucket in {'Reviewed', 'Ready'}
+
+    fields_found: dict[str, str] = {}
+    for field in REQUIRED_APPROVAL_FIELDS:
+        fb = re.search(rf'(?im)^\s*-\s+\*\*{re.escape(field)}:\*\*\s*(.+)$', header_sec)
+        if fb:
+            fields_found[field] = fb.group(1).strip()
+
+    missing_or_empty_approval: list[str] = []
+    if is_approved_status:
+        for field in REQUIRED_APPROVAL_FIELDS:
+            val = fields_found.get(field, '')
+            if not val or _is_placeholder(val):
+                missing_or_empty_approval.append(field)
+
+    approval_ok = has_status and (not missing_or_empty_approval) and (not duplicate_keys)
+    return {
+        'has_status': has_status,
+        'status_value': status_val,
+        'status_bucket': status_bucket,
+        'is_approved_status': is_approved_status,
+        'missing_approval_fields': missing_or_empty_approval,
+        'duplicate_manifest_keys': duplicate_keys,
         'manifest_approval_ok': approval_ok,
     }
 
@@ -427,9 +539,171 @@ def find_unknown_cross_module_refs(mod_id: str | None, text: str, known_surface:
     return sorted(unknown)
 
 
-def check_cross_doc_consistency(baseline_sha: str) -> dict:
-    """Check manifest status sync and cross-document semantic invariants (W1-01..W1-05)."""
-    issues: list[str] = context_issues() + wave_guard_issues()
+def _check_cross_contract_symmetry(strict_wave4: bool = False) -> list[str]:
+    """Rule 4 (GM3-09 / AUD-W3-M09 / Wave 4): Cross-contract enum & event consumer symmetry checks."""
+    issues: list[str] = []
+    contracts_dir = SPECS / 'contracts'
+    modules_dir = SPECS / 'modules'
+    if not contracts_dir.is_dir():
+        return issues
+
+    # 4a. C16 CreateTaskByBusinessKey source_module & target_resource_type symmetry.
+    c16_path = contracts_dir / 'M16-TASK-CORE-COMMANDS.md'
+    if c16_path.is_file():
+        c16_txt = c16_path.read_text(encoding='utf-8')
+        sm_match = re.search(r'"source_module"\s*:\s*"([^"]+)"', c16_txt)
+        allowed_source_mods = set(re.findall(r'\bM\d{2}\b', sm_match.group(1))) if sm_match else set()
+        if allowed_source_mods:
+            for folder in (modules_dir, contracts_dir):
+                if not folder.is_dir():
+                    continue
+                for p in sorted(folder.glob('M*-*.md')):
+                    mod_m = re.match(r'^(M\d{2})-', p.name)
+                    if not mod_m:
+                        continue
+                    mod_id = mod_m.group(1)
+                    if mod_id in {'M16', 'M24'}:
+                        continue
+                    txt = p.read_text(encoding='utf-8')
+                    if 'C16.CreateTaskByBusinessKey' in txt or re.search(
+                        rf'source_module["\']?\s*[:=]\s*["\']{re.escape(mod_id)}["\']', txt
+                    ):
+                        if mod_id not in allowed_source_mods:
+                            issues.append(
+                                f'{p.name}: invokes C16.CreateTaskByBusinessKey with {mod_id}, '
+                                f'but {mod_id} is missing from C16 source_module enum'
+                            )
+
+    # 4b. C20 vs C23 SEC03 owner_resource_type symmetry.
+    c20_path = contracts_dir / 'M20-SUPPRESSION-PRIVACY-GATE.md'
+    c23_path = contracts_dir / 'M23-PLATFORM-GOVERNANCE-OUTBOX.md'
+    if c20_path.is_file() and c23_path.is_file():
+        c20_txt = c20_path.read_text(encoding='utf-8')
+        c23_txt = c23_path.read_text(encoding='utf-8')
+        c20_ort = re.findall(r'"EvaluateAssetDownloadPrivacyGateInput"\s*:\s*\{.*?"owner_resource_type"\s*:\s*"([^"]+)"', c20_txt, re.S)
+        c23_reg = re.findall(r'"RegisterAssetVersionInput"\s*:\s*\{.*?"owner_resource_type"\s*:\s*"([^"]+)"', c23_txt, re.S)
+        c23_dl = re.findall(r'"DownloadGatewayStep3Input"\s*:\s*\{.*?"owner_resource_type"\s*:\s*"([^"]+)"', c23_txt, re.S)
+        tok_re = re.compile(r'\b[A-Z][A-Z0-9_]{2,}\b')
+        ignore_toks = {'NN', 'C14', 'C20'}
+        if c20_ort and c23_dl:
+            s_c20 = set(tok_re.findall(c20_ort[0].split('—')[0])) - ignore_toks
+            s_c23_dl = set(tok_re.findall(c23_dl[0].split('—')[0])) - ignore_toks
+            diff_dl = sorted(s_c20 ^ s_c23_dl)
+            if diff_dl:
+                issues.append(f'C20 vs C23 DownloadGatewayStep3Input owner_resource_type mismatch: {diff_dl}')
+            if c23_reg:
+                s_c23_reg = set(tok_re.findall(c23_reg[0].split('—')[0])) - ignore_toks
+                missing_reg = sorted(s_c20 - s_c23_reg)
+                if missing_reg:
+                    issues.append(f'C23 RegisterAssetVersionInput owner_resource_type missing C20 tokens: {missing_reg}')
+
+    # 4c. C24 vs M24 Read_Model_Projections enum symmetry.
+    m24_path = modules_dir / 'M24-PERFORMANCE-AND-PRODUCTIVITY.md'
+    c24_path = contracts_dir / 'M24-PRODUCTIVITY-CACHE-QUEUE.md'
+    if m24_path.is_file() and c24_path.is_file():
+        m24_txt = m24_path.read_text(encoding='utf-8')
+        c24_txt = c24_path.read_text(encoding='utf-8')
+        proj_row = next(
+            (ln for ln in m24_txt.splitlines() if ln.lstrip().startswith('|') and '`Read_Model_Projections`' in ln and 'projection_name' in ln),
+            '',
+        )
+        if proj_row:
+            m_enum = re.search(r'projection_name.*?\(`([^`]+)`\)', proj_row)
+            if m_enum:
+                allowed_proj = {t.strip() for t in re.split(r'\\?\|', m_enum.group(1)) if t.strip()}
+                for m_ref in re.finditer(r'`Read_Model_Projections`\s*\(`([^`]+)`\)', c24_txt):
+                    used_proj = {t.strip() for t in re.split(r'\\?\|', m_ref.group(1)) if re.match(r'^[A-Z0-9_]+$', t.strip())}
+                    bad_proj = sorted(used_proj - allowed_proj)
+                    if bad_proj:
+                        issues.append(f'C24 references unknown M24 Read_Model_Projections enum(s): {bad_proj}')
+
+    # 4d. Wave 3 & Wave 4 Published vs Subscribed event existence & consumer-list symmetry across contracts.
+    wave3_mods = {'M07', 'M08', 'M09', 'M10', 'M17'}
+    wave4_mods = {'M15', 'M11', 'M12'}
+    enforce_full_wave4 = strict_wave4
+    manifest_for_sym = PLANNING / 'agent' / 'active-task.json'
+    if not enforce_full_wave4 and manifest_for_sym.exists():
+        try:
+            w4_map = json.loads(manifest_for_sym.read_text(encoding='utf-8')).get('wave4_specs', {})
+            if any(
+                str(w4_map.get(k, '')).startswith(('Reviewed', 'Ready'))
+                for k in ('M15', 'C15', 'M11', 'C11', 'M12', 'C12')
+            ):
+                enforce_full_wave4 = True
+        except Exception:
+            pass
+    pub_consumers: dict[str, str] = {}
+    for cp in sorted(contracts_dir.glob('M*-*.md')):
+        txt = cp.read_text(encoding='utf-8').replace('\r\n', '\n')
+        sec32 = re.search(r'^### 3\.2\..*?(?=^### 3\.3\.|^## 4\.|\Z)', txt, re.M | re.S)
+        sec33 = re.search(r'^### 3\.3\..*?(?=^## 4\.|\Z)', txt, re.M | re.S)
+        c_override: dict[str, str] = {}
+        if sec33 and re.search(r'Ma\s+trận\s+Consumer', sec33.group(0), re.I):
+            for headers, rows in iter_markdown_tables(sec33.group(0)):
+                for row in rows:
+                    if len(row) >= 2:
+                        for ev in re.findall(r'\bM\d{2}\.[A-Za-z0-9_]+\b', row[0]):
+                            c_override[ev] = row[1]
+        if sec32:
+            for headers, rows in iter_markdown_tables(sec32.group(0)):
+                con_idx = next((i for i, h in enumerate(headers) if re.search(r'consumer|tiêu\s*thụ', h, re.I)), -1)
+                for row in rows:
+                    if not row:
+                        continue
+                    for ev in re.findall(r'\bM\d{2}\.[A-Za-z0-9_]+\b', row[0]):
+                        c_txt = row[con_idx] if (0 <= con_idx < len(row)) else c_override.get(ev, ' | '.join(row[1:]))
+                        pub_consumers[ev] = pub_consumers.get(ev, '') + ' ' + c_txt
+
+    for cp in sorted(contracts_dir.glob('M*-*.md')):
+        mod_m = re.match(r'^(M\d{2})-', cp.name)
+        if not mod_m:
+            continue
+        sub_mod = mod_m.group(1)
+        txt = cp.read_text(encoding='utf-8').replace('\r\n', '\n')
+        sec33 = re.search(r'^### 3\.3\..*?(?=^## 4\.|\Z)', txt, re.M | re.S)
+        sec4 = re.search(r'^## 4\.\s+.*?(?:Subscribed\s+Events|Tiêu\s+thụ).*?(?=^## 5\.|\Z)', txt, re.M | re.S | re.I)
+        sub_sec = sec4 if (sec33 and re.search(r'Ma\s+trận\s+Consumer', sec33.group(0), re.I) and sec4) else sec33
+        if not sub_sec:
+            continue
+        for _, rows in iter_markdown_tables(sub_sec.group(0)):
+            for row in rows:
+                if not row:
+                    continue
+                cell0 = row[0]
+                ev_matches = list(re.finditer(r'\b(M\d{2})\.([A-Za-z0-9_]+)\b', cell0))
+                for idx_m, m_ev in enumerate(ev_matches):
+                    prod_mod, ev_name = m_ev.group(1), m_ev.group(2)
+                    full_ev = f'{prod_mod}.{ev_name}'
+                    if prod_mod == sub_mod:
+                        continue
+                    in_wave3_scope = (sub_mod in wave3_mods) or (prod_mod in wave3_mods)
+                    in_wave4_intra = (sub_mod in wave4_mods) and (prod_mod in wave4_mods)
+                    in_wave4_full = enforce_full_wave4 and ((sub_mod in wave4_mods) or (prod_mod in wave4_mods))
+                    if not (in_wave3_scope or in_wave4_intra or in_wave4_full):
+                        continue
+                    prod_contract_exists = any(contracts_dir.glob(f'{prod_mod}-*.md'))
+                    if not prod_contract_exists:
+                        continue
+                    if full_ev not in pub_consumers:
+                        issues.append(f'{cp.name}: subscribes to undeclared event {full_ev}')
+                        continue
+                    next_pos = ev_matches[idx_m + 1].start() if (idx_m + 1) < len(ev_matches) else len(cell0)
+                    trailing_note = cell0[m_ev.end():next_pos]
+                    if prod_mod == 'M16' and re.search(r'Pending\s+Step\s+20b\s+Back-Sync', trailing_note, re.I):
+                        continue
+                    declared_c = pub_consumers[full_ev]
+                    has_wildcard = bool(re.search(r'M01[–-]M24|Toàn\s+bộ|Domain\s+nguồn|Mọi\s+consumer', declared_c, re.I))
+                    if not has_wildcard and not re.search(rf'\b{re.escape(sub_mod)}\b', declared_c):
+                        issues.append(
+                            f'{cp.name} ({sub_mod}) subscribes to {full_ev}, '
+                            f'but {prod_mod} contract does not list {sub_mod} as consumer'
+                        )
+    return issues
+
+
+def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False) -> dict:
+    """Check manifest status sync and cross-document semantic invariants (W1-01..W1-05, GM3-09 & Wave 4)."""
+    issues: list[str] = context_issues() + wave_guard_issues() + _check_cross_contract_symmetry(strict_wave4=strict_wave4)
     manifest_path = PLANNING / 'agent' / 'active-task.json'
     plan_path = PLANNING / 'DECOMPOSITION-PLAN.md'
     specs_readme_path = SPECS / 'README.md'
@@ -445,14 +719,27 @@ def check_cross_doc_consistency(baseline_sha: str) -> dict:
             issues.append('active-task.json application_write_scope must remain null in Documentation-Only phase')
 
         wave1_specs = manifest.get('wave1_specs', {})
+        plan_txt = plan_path.read_text(encoding='utf-8') if plan_path.exists() else ''
+        readme_txt = specs_readme_path.read_text(encoding='utf-8') if specs_readme_path.exists() else ''
+        declared_active_keys: dict[str, str] = {}
         if not wave1_specs:
             issues.append('active-task.json missing wave1_specs status map')
         else:
-            plan_txt = plan_path.read_text(encoding='utf-8') if plan_path.exists() else ''
-            readme_txt = specs_readme_path.read_text(encoding='utf-8') if specs_readme_path.exists() else ''
             for key, status_val in wave1_specs.items():
+                declared_active_keys[key] = status_val
                 if status_val != 'Reviewed':
                     issues.append(f'wave1_specs[{key}] expected Reviewed, got {status_val}')
+                folder_w1 = 'contracts' if key.startswith('C') else ('slices' if key.startswith('SL') else 'modules')
+                prefix_w1 = 'M' + key[1:] if key.startswith('C') else key
+                matches_w1 = sorted((SPECS / folder_w1).glob(prefix_w1 + '-*.md'))
+                if matches_w1:
+                    disk_txt = strip_html_comments(matches_w1[0].read_text(encoding='utf-8'))
+                    disk_meta = check_contract_manifest_metadata(disk_txt) if key.startswith('C') else check_manifest_metadata(disk_txt)
+                    if disk_meta['status_bucket'] != _normalize_status_bucket(status_val):
+                        issues.append(
+                            f'{matches_w1[0].name} Status on disk ({disk_meta["status_value"]}) '
+                            f'does not match wave1_specs[{key}]={status_val}'
+                        )
                 if key.startswith('M') and f'`{key}`' in plan_txt:
                     row_match = re.search(rf'\|\s*`{re.escape(key)}[^`]*`\s*[^\n]*\n', plan_txt)
                     if row_match and ('Reviewed' not in row_match.group(0)):
@@ -461,6 +748,90 @@ def check_cross_doc_consistency(baseline_sha: str) -> dict:
                     row_match = re.search(rf'\|\s*{re.escape(key)}\s*\|[^\n]+\n', readme_txt)
                     if row_match and ('Reviewed' not in row_match.group(0)):
                         issues.append(f'02-specs/README.md row for {key} does not report Reviewed')
+
+        for wave_field in ('wave2_specs', 'wave3_specs', 'wave4_specs', 'wave5_specs'):
+            wave_map = manifest.get(wave_field, {})
+            if not isinstance(wave_map, dict):
+                continue
+            for key, status_val in wave_map.items():
+                folder = 'contracts' if key.startswith('C') else ('slices' if key.startswith('SL') else 'modules')
+                prefix = 'M' + key[1:] if key.startswith('C') else key
+                matches = sorted((SPECS / folder).glob(prefix + '-*.md'))
+                if status_val == 'Not_Started':
+                    non_legacy = [m for m in matches if m.name not in LEGACY_EXEMPT_MODULES]
+                    if non_legacy:
+                        issues.append(f'{wave_field}[{key}] is Not_Started but {non_legacy[0].name} exists on disk')
+                    continue
+
+                declared_active_keys[key] = status_val
+                if not matches:
+                    issues.append(f'{wave_field}[{key}]={status_val} but no file matches 02-specs/{folder}/{prefix}-*.md')
+                    continue
+
+                fname = matches[0].name
+                expected_bucket = _normalize_status_bucket(str(status_val))
+                disk_txt = strip_html_comments(matches[0].read_text(encoding='utf-8'))
+                disk_meta = check_contract_manifest_metadata(disk_txt) if key.startswith('C') else check_manifest_metadata(disk_txt)
+                if disk_meta['status_bucket'] != expected_bucket:
+                    issues.append(
+                        f'{fname} Status on disk ({disk_meta["status_value"]}) '
+                        f'does not match {wave_field}[{key}]={status_val}'
+                    )
+                expected_tok = (
+                    'Reviewed' if str(status_val).startswith('Reviewed')
+                    else ('Ready' if str(status_val).startswith('Ready') else 'Draft_Complete')
+                )
+                if key.startswith('M'):
+                    row_plan = re.search(rf'\|\s*`{re.escape(key)}[^`]*`\s*[^\n]*\n', plan_txt) if plan_txt else None
+                    if row_plan:
+                        if expected_tok not in row_plan.group(0):
+                            issues.append(f'DECOMPOSITION-PLAN.md row for {key} does not report {expected_tok}')
+                        if f'](../02-specs/modules/{fname})' not in row_plan.group(0):
+                            issues.append(f'DECOMPOSITION-PLAN.md row for {key} missing markdown link to {fname}')
+                    row_readme = re.search(rf'\|\s*{re.escape(key)}\s*\|[^\n]+\n', readme_txt) if readme_txt else None
+                    if row_readme:
+                        if expected_tok not in row_readme.group(0):
+                            issues.append(f'02-specs/README.md row for {key} does not report {expected_tok}')
+                        if f'](modules/{fname})' not in row_readme.group(0):
+                            issues.append(f'02-specs/README.md row for {key} missing markdown link to modules/{fname}')
+                elif key.startswith('C'):
+                    if readme_txt:
+                        if f'](contracts/{fname})' not in readme_txt:
+                            issues.append(f'02-specs/README.md missing markdown link to contracts/{fname} for {key}')
+                        c_badge = re.search(rf'\(`?{re.escape(key)}`?\s*—\s*([^)]+)\)', readme_txt)
+                        if c_badge and _normalize_status_bucket(c_badge.group(1)) != expected_bucket:
+                            issues.append(
+                                f'02-specs/README.md contract status badge for {key} ({c_badge.group(1)}) '
+                                f'does not match {wave_field}[{key}]={status_val}'
+                            )
+                    if plan_txt:
+                        if fname not in plan_txt:
+                            issues.append(f'DECOMPOSITION-PLAN.md missing contract reference {fname} for {key}')
+                        mod_for_c = 'M' + key[1:]
+                        row_plan_c = re.search(rf'\|\s*\d+\s*\|[^|]*\|\s*`{re.escape(mod_for_c)}`[^\n]*\n', plan_txt)
+                        if row_plan_c and f'](../02-specs/contracts/{fname})' not in row_plan_c.group(0):
+                            issues.append(f'DECOMPOSITION-PLAN.md row for {mod_for_c} missing contract link to {fname}')
+
+        for mpath in sorted((SPECS / 'modules').glob('M*-*.md')):
+            if mpath.name in LEGACY_EXEMPT_MODULES:
+                continue
+            mod_key = mpath.name.split('-')[0]
+            if mod_key not in declared_active_keys:
+                issues.append(f'Module spec {mpath.name} on disk missing active status in active-task.json ({mod_key})')
+            if readme_txt and f'](modules/{mpath.name})' not in readme_txt:
+                issues.append(f'02-specs/README.md missing link to modules/{mpath.name}')
+            if plan_txt and mpath.name not in plan_txt:
+                issues.append(f'DECOMPOSITION-PLAN.md missing reference to {mpath.name}')
+
+        for cpath in sorted((SPECS / 'contracts').glob('M*-*.md')):
+            mod_part = cpath.name.split('-')[0]
+            if not re.match(r'^M\d{2}$', mod_part):
+                continue
+            con_key = 'C' + mod_part[1:]
+            if con_key not in declared_active_keys:
+                issues.append(f'Contract {cpath.name} on disk missing active status in active-task.json ({con_key})')
+            if readme_txt and f'](contracts/{cpath.name})' not in readme_txt:
+                issues.append(f'02-specs/README.md missing link to contracts/{cpath.name}')
 
     # INV-27 / W1-01 single-shot erasure checks and cross-doc privacy_erasure_system_role
     # alignment are enforced in wave_guard_issues() (`context_integrity.py`).
@@ -522,16 +893,26 @@ def _check_function_subsections(
     blocks: list[tuple[str, str]] = []
     cur_head: str | None = None
     cur_body: list[str] = []
+    in_fence = False
     for line in lines:
-        if line.startswith('### '):
+        if re.match(r'^\s*`{3,}', line):
+            in_fence = not in_fence
             if cur_head is not None:
-                blocks.append((cur_head, '\n'.join(cur_body)))
-            if re.match(r'^###\s+3\.([1-9]\d*)\b', line):
-                cur_head = line
-                cur_body = []
-            else:
-                cur_head = None
-                cur_body = []
+                cur_body.append(line)
+            continue
+        if (not in_fence) and line.startswith('### '):
+            if re.match(r'^###\s+3\.(?:0[A-Z]?|[1-9]\d*(?!\.\d))\b', line):
+                if cur_head is not None:
+                    blocks.append((cur_head, '\n'.join(cur_body)))
+                if re.match(r'^###\s+3\.([1-9]\d*(?!\.\d))\b', line):
+                    cur_head = line
+                    cur_body = []
+                else:
+                    cur_head = None
+                    cur_body = []
+            elif cur_head is not None:
+                # Keep rogue nested H3 inside cur_body so _validate_block flags it explicitly
+                cur_body.append(line)
         elif cur_head is not None:
             cur_body.append(line)
     if cur_head is not None:
@@ -545,6 +926,14 @@ def _check_function_subsections(
         if not re.search(r'\[(MASTER|PROPOSED|OPEN-GAP(?::[^\]]+)?)\]', body):
             issues.append('missing_provenance_tag')
         b_lines = body.splitlines()
+        in_sub_fence = False
+        for ln in b_lines:
+            if re.match(r'^\s*`{3,}', ln):
+                in_sub_fence = not in_sub_fence
+                continue
+            if (not in_sub_fence) and ln.startswith('### '):
+                issues.append('nested_h3_heading_disallowed_use_h4')
+                break
         for key, pat in REQUIRED_BEHAVIOR_SUBPARTS:
             matched_idx = None
             for idx, ln in enumerate(b_lines):
@@ -558,7 +947,7 @@ def _check_function_subsections(
             after_colon = head_line.split(':', 1)[1].strip() if ':' in head_line else ''
             sub_lines: list[str] = []
             for j in range(matched_idx + 1, len(b_lines)):
-                if re.match(r'^-\s+\*\*', b_lines[j]) or b_lines[j].startswith('### '):
+                if re.match(r'^-\s+\*\*', b_lines[j]) or re.match(r'^#{3,6}\s+', b_lines[j]):
                     break
                 if b_lines[j].strip():
                     sub_lines.append(b_lines[j].strip())
@@ -588,6 +977,107 @@ def _check_function_subsections(
     return missing_funcs, incomplete_subparts
 
 
+def _check_user_flow(
+    behavior_sec: str,
+    mod_id: str | None,
+    require_user_flow: bool = False,
+    strict_mermaid: bool = False,
+) -> dict:
+    """Validate 2-tier User Flow (`UF-Mxx-*`), trace table test links, and Mermaid flowchart hygiene."""
+    uf_token_re = re.compile(r'\bUF-M\d{2}-\d{2}\b')
+    uf_table_ids: set[str] = set()
+    uf_test_ids: set[str] = set()
+    invalid_uf_test_cells: list[str] = []
+    uf_issues: list[str] = []
+    has_uf_table = False
+
+    for headers, rows in iter_markdown_tables(behavior_sec):
+        h_lower = ' | '.join(h.lower() for h in headers)
+        row_joined_all = '\n'.join(' | '.join(r) for r in rows)
+        is_uf_table = (
+            (('flow' in h_lower or 'bước' in h_lower) and ('vai trò' in h_lower or 'nghiệm thu' in h_lower))
+            or bool(uf_token_re.search(row_joined_all))
+        )
+        if not is_uf_table:
+            continue
+        has_uf_table = True
+        test_col_idx = next(
+            (i for i, h in enumerate(headers) if re.search(r'nghiệm\s*thu|test', h, re.I)),
+            len(headers) - 1 if headers else None,
+        )
+        for row in rows:
+            if not row:
+                continue
+            row_id = row[0]
+            uf_table_ids.update(uf_token_re.findall(' | '.join(row)))
+            if test_col_idx is not None and test_col_idx < len(row):
+                tval = row[test_col_idx]
+                toks, has_na_or_gap = expand_test_tokens(tval)
+                if not toks and not has_na_or_gap:
+                    invalid_uf_test_cells.append(f'{row_id[:40]}: {tval[:40]}')
+                uf_test_ids.update(toks)
+
+    sec_30a = extract_section(behavior_sec, r'^###\s+3\.0A\b', level=3)
+    mermaid_30a = re.findall(r'```mermaid\s*\n(.*?)\n```', sec_30a, re.S) if sec_30a else []
+    has_30a_flowchart = any(
+        re.search(r'(?m)^\s*(?:flowchart|graph)\b', blk)
+        for blk in mermaid_30a
+    )
+
+    # Collect UF-Mxx-NN IDs mentioned outside fences in behavior_sec
+    non_fence_lines: list[str] = []
+    in_fence = False
+    for ln in behavior_sec.replace('\r\n', '\n').splitlines():
+        if re.match(r'^\s*`{3,}', ln):
+            in_fence = not in_fence
+            continue
+        if not in_fence:
+            non_fence_lines.append(ln)
+    prose_uf_ids = set(uf_token_re.findall('\n'.join(non_fence_lines)))
+
+    active_uf = require_user_flow or has_uf_table or bool(prose_uf_ids)
+    expected_overview = f'UF-{mod_id}-01' if mod_id else None
+
+    if active_uf:
+        if not sec_30a or not has_30a_flowchart:
+            uf_issues.append('missing_30a_flowchart')
+        if not has_uf_table or not uf_table_ids:
+            uf_issues.append('missing_uf_trace_table')
+        if expected_overview:
+            if expected_overview not in (prose_uf_ids | uf_table_ids):
+                uf_issues.append(f'missing_overview_{expected_overview}')
+        elif not any(uid.endswith('-01') for uid in (prose_uf_ids | uf_table_ids)):
+            uf_issues.append('missing_overview_UF_01')
+
+        untraced_uf = sorted(prose_uf_ids - uf_table_ids)
+        if untraced_uf:
+            uf_issues.append('untraced_uf_ids:' + ','.join(untraced_uf))
+
+    # Check Mermaid flowchart hygiene on strict modules or on UF subsections (3.0A.2 / UF-Mxx blocks)
+    all_mermaid = list(re.finditer(r'```mermaid\s*\n(.*?)\n```', behavior_sec.replace('\r\n', '\n'), re.S))
+    for idx, mm in enumerate(all_mermaid):
+        blk = mm.group(1)
+        if not re.search(r'(?m)^\s*(?:flowchart|graph)\b', blk):
+            continue
+        prefix_ctx = behavior_sec[:mm.start()][-300:]
+        is_uf_block = strict_mermaid or ('3.0A.2' in prefix_ctx) or bool(uf_token_re.search(prefix_ctx))
+        if not is_uf_block:
+            continue
+        if re.search(r'<\s*/?\s*(?:br|b|i|span|div)\b', blk, re.I):
+            uf_issues.append(f'mermaid_block#{idx}:html_tag_disallowed')
+        sub_open = len(re.findall(r'(?m)^\s*subgraph\b', blk))
+        sub_end = len(re.findall(r'(?m)^\s*end\s*$', blk))
+        if sub_open != sub_end:
+            uf_issues.append(f'mermaid_block#{idx}:unbalanced_subgraph({sub_open}_vs_{sub_end})')
+
+    return {
+        'has_user_flow': bool(has_30a_flowchart and has_uf_table and uf_table_ids and not uf_issues),
+        'uf_test_ids': uf_test_ids,
+        'invalid_uf_test_cells': invalid_uf_test_cells,
+        'user_flow_issues': uf_issues,
+    }
+
+
 def _check_42_table_dictionary(data_sec: str) -> dict:
     """Verify every owned entity table row in ### 4.2 declares ADR-004 group and Nhóm C avoids mutable audit cols."""
     sec_42 = extract_section(data_sec, r'^###\s+4\.2\b', level=3)
@@ -602,7 +1092,7 @@ def _check_42_table_dictionary(data_sec: str) -> dict:
     missing_group_rows: list[str] = []
     forbidden_cols: list[str] = []
     owned_rows = 0
-    group_re = re.compile(r'Nhóm\s+(?:A|B-Catalog|B-Governance-Sensitive|B-Gov|C)\b')
+    group_re = re.compile(r'Nhóm\s+(?:A|B-Catalog|B-Agency-Catalog|B-Governance-Sensitive|B-Gov|C)\b')
 
     for headers, rows in iter_markdown_tables(sec_42):
         h_joined = ' | '.join(headers)
@@ -646,6 +1136,90 @@ def _check_42_table_dictionary(data_sec: str) -> dict:
     }
 
 
+def _check_ba_v2_elements(
+    clean_text: str,
+    data_sec: str,
+    ui_sec: str,
+    mig_sec: str,
+    require_ba_v2: bool = False,
+) -> dict:
+    """Validate practical BA v2 sections (`Implementation_Complexity`, `4.5`, UX/Templates, Cutover)."""
+    manifest_sec = extract_section(clean_text, r'^##\s+(?:\d+\.\s*)?Manifest\b', level=2)
+    complexity_val = ''
+    m_comp = re.search(r'(?im)^\s*-\s+\*\*Implementation_Complexity:\*\*\s*(.+)$', manifest_sec)
+    if m_comp:
+        complexity_val = m_comp.group(1).strip()
+    else:
+        for _, rows in iter_markdown_tables(manifest_sec):
+            for row in rows:
+                if len(row) >= 2 and re.sub(r'[*` ]', '', row[0]).lower() == 'implementation_complexity':
+                    complexity_val = row[1].strip()
+                    break
+            if complexity_val:
+                break
+    has_complexity = bool(
+        complexity_val
+        and not _is_placeholder(complexity_val)
+        and re.search(r'(?<![A-Za-z])(?:S|M|L|XL)(?![A-Za-z])', re.sub(r'\(.*?\)', '', complexity_val))
+        and not re.search(r'S\s*\|\s*M\s*\|\s*L\s*\|\s*XL', complexity_val.split('*(')[0])
+    )
+
+    has_role_masking_matrix = False
+    for headers, rows in iter_markdown_tables(data_sec):
+        h_joined = ' | '.join(headers).lower()
+        if (
+            re.search(r'vai\s*trò|role|actor', h_joined)
+            and re.search(r'phạm\s*vi|scope', h_joined)
+            and re.search(r'trường\s*che|masking|non-disclosure', h_joined)
+            and len(rows) >= 1
+        ):
+            valid_r = [
+                r for r in rows
+                if len(r) == len(headers) and not any(_is_placeholder(c) for c in r[:4])
+            ]
+            if valid_r:
+                has_role_masking_matrix = True
+                break
+
+    def _has_substantive_line(sec_txt: str, label_re: str) -> bool:
+        m = re.search(rf'(?im)^\s*(?:-\s+\*\*[^*\n]*?(?:{label_re})[^*\n]*?\*\*:?|###+\s+[^\n]*?(?:{label_re})[^\n]*)\s*(.*)$', sec_txt)
+        if not m:
+            return False
+        tail = m.group(1).strip()
+        if tail:
+            return not _is_placeholder(tail)
+        rest = sec_txt[m.end():].strip().splitlines()
+        for ln in rest[:5]:
+            s = ln.strip()
+            if not s:
+                continue
+            if re.match(r'^#+\s+', s):
+                return False
+            return not _is_placeholder(s)
+        return False
+
+    has_ux_disclosure = _has_substantive_line(ui_sec, r'Progressive\s+Disclosure|Ma\s+sát\s+Nhập\s+liệu|quay\s+về\s+Excel')
+    has_templates = _has_substantive_line(ui_sec, r'Biểu\s+mẫu|Templates?\s*(?:&|và)?\s*Merge|Mẫu\s+Tin\s+nhắn')
+    has_business_cutover = _has_substantive_line(mig_sec, r'In-flight\s+Business\s+Cutover|Dữ\s+liệu\s+Đang\s+Chạy\s+Sống')
+
+    raw_issues: list[str] = []
+    if not has_complexity:
+        raw_issues.append('missing_implementation_complexity')
+    if not has_role_masking_matrix:
+        raw_issues.append('missing_45_role_masking_matrix')
+    if not has_ux_disclosure:
+        raw_issues.append('missing_ux_progressive_disclosure')
+    if not has_templates:
+        raw_issues.append('missing_document_message_templates')
+    if not has_business_cutover:
+        raw_issues.append('missing_inflight_business_cutover')
+
+    return {
+        'has_ba_v2': len(raw_issues) == 0,
+        'ba_v2_issues': raw_issues if require_ba_v2 else [],
+    }
+
+
 def check_module_file(
     path: Path,
     baseline_sha: str,
@@ -655,6 +1229,8 @@ def check_module_file(
     required_funcs_map: dict[str, list[str]] | None = None,
     registered_gaps: set[str] | None = None,
     root: Path = ROOT,
+    require_user_flow: bool = False,
+    require_ba_v2: bool = False,
 ) -> dict:
     raw_text = path.read_text(encoding='utf-8')
     clean_text = strip_html_comments(raw_text)
@@ -726,6 +1302,7 @@ def check_module_file(
         'forbidden_immutable_columns': [],
     }
 
+    ui_sec = extract_section(clean_text, r'^##\s+(?:\d+\.\s*)?UI/operations\b', level=2)
     mig_sec = extract_section(clean_text, r'^##\s+(?:\d+\.\s*)?Migration\b', level=2)
     test_matrix_ids: set[str] = set()
     has_10col_test_matrix = False
@@ -752,7 +1329,22 @@ def check_module_file(
             test_matrix_rows_valid = (valid_rows >= 1) and all_not_run
             break
 
-    missing_test_matrix_ids = sorted(trace_test_ids - test_matrix_ids)
+    must_have_uf = (not is_legacy) and (require_user_flow or (path.name not in PRE_USER_FLOW_MODULES))
+    uf_info = _check_user_flow(
+        behavior_sec,
+        mod_id,
+        require_user_flow=must_have_uf,
+        strict_mermaid=(require_user_flow or (path.name not in PRE_USER_FLOW_MODULES)),
+    )
+    must_have_ba_v2 = (not is_legacy) and (require_ba_v2 or (path.name not in PRE_BA_V2_MODULES))
+    ba_v2_info = _check_ba_v2_elements(
+        clean_text,
+        data_sec,
+        ui_sec,
+        mig_sec,
+        require_ba_v2=must_have_ba_v2,
+    )
+    missing_test_matrix_ids = sorted((trace_test_ids | uf_info['uf_test_ids']) - test_matrix_ids)
     reg_gaps = registered_gaps if registered_gaps is not None else load_registered_gap_ids()
     unregistered_open_gaps = find_unregistered_open_gaps(clean_text, reg_gaps)
     unknown_cross_refs = find_unknown_cross_module_refs(mod_id, clean_text, known_surface or {})
@@ -775,6 +1367,9 @@ def check_module_file(
             and trace_9col_ok
             and (not empty_contract_col_rows)
             and (not invalid_test_trace_cells)
+            and (not uf_info['invalid_uf_test_cells'])
+            and (not uf_info['user_flow_issues'])
+            and (not ba_v2_info['ba_v2_issues'])
             and (not missing_test_matrix_ids)
             and has_precondition_blocks
             and (not missing_funcs)
@@ -801,9 +1396,15 @@ def check_module_file(
         'has_baseline_ref': has_baseline_ref,
         'manifest_approval_ok': manifest_info['manifest_approval_ok'],
         'missing_approval_fields': manifest_info['missing_approval_fields'],
+        'duplicate_manifest_keys': manifest_info['duplicate_manifest_keys'],
         'trace_9col_ok': trace_9col_ok,
         'empty_contract_col_rows': empty_contract_col_rows[:15],
         'invalid_test_trace_cells': invalid_test_trace_cells[:15],
+        'has_user_flow': uf_info['has_user_flow'],
+        'invalid_user_flow_test_cells': uf_info['invalid_uf_test_cells'][:15],
+        'user_flow_issues': uf_info['user_flow_issues'],
+        'has_ba_v2': ba_v2_info['has_ba_v2'],
+        'ba_v2_issues': ba_v2_info['ba_v2_issues'],
         'missing_test_matrix_ids': missing_test_matrix_ids[:25],
         'missing_function_subsections': missing_funcs,
         'incomplete_function_subparts': incomplete_subparts,
@@ -893,6 +1494,7 @@ def check_slice_file(
         'has_baseline_ref': has_baseline_ref,
         'manifest_approval_ok': manifest_info['manifest_approval_ok'],
         'missing_approval_fields': manifest_info['missing_approval_fields'],
+        'duplicate_manifest_keys': manifest_info['duplicate_manifest_keys'],
         'has_valid_test_matrix': has_valid_test_matrix,
         'unregistered_open_gaps': unregistered_open_gaps,
         'inv27_erasure_issues': inv27_issues,
@@ -1060,11 +1662,13 @@ def check_contract_file(
     reg_gaps = registered_gaps if registered_gaps is not None else load_registered_gap_ids()
     unregistered_open_gaps = find_unregistered_open_gaps(clean_text, reg_gaps)
     inv27_issues = find_inv27_erasure_issues(clean_text, _display_path(path, root))
+    contract_manifest = check_contract_manifest_metadata(clean_text)
 
     passed = (
         fences_ok
         and (not bad_links)
         and no_fake_pass
+        and contract_manifest['manifest_approval_ok']
         and (not missing_parts)
         and (not empty_contract_parts)
         and (not invalid_json_blocks)
@@ -1080,6 +1684,9 @@ def check_contract_file(
         'fences_balanced': fences_ok,
         'bad_links': bad_links,
         'no_fake_pass': no_fake_pass,
+        'manifest_approval_ok': contract_manifest['manifest_approval_ok'],
+        'missing_approval_fields': contract_manifest['missing_approval_fields'],
+        'duplicate_manifest_keys': contract_manifest['duplicate_manifest_keys'],
         'missing_contract_parts': missing_parts,
         'empty_contract_parts': empty_contract_parts,
         'json_schema_count': port_schema_count,
@@ -1154,6 +1761,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description='Validate CRM BA specs, slices, contracts, skills, and traceability.')
     parser.add_argument('--file', help='Optional single spec file path (relative to repo root or absolute).')
     parser.add_argument('--strict-all', action='store_true', help='Enforce standard spec sections on legacy/CR modules & slices too.')
+    parser.add_argument('--strict-wave4', action='store_true', help='Enforce full Wave 4 cross-wave contract consumer symmetry even before Wave 4 Reviewed promotion.')
+    parser.add_argument('--require-user-flow', action='store_true', help='Enforce UF-Mxx-01 + User Flow trace table even on pre-upgrade modules.')
+    parser.add_argument('--require-ba-v2', action='store_true', help='Enforce BA v2 practical elements (Complexity, 4.5 Role/Masking, UX/Templates, Cutover) even on pre-upgrade modules.')
     parser.add_argument('--transcript', help='Optional explicit transcript JSONL path of THIS session for token telemetry.')
     args = parser.parse_args()
 
@@ -1186,6 +1796,8 @@ def main() -> int:
                 known_surface=known_surface,
                 required_funcs_map=required_funcs_map,
                 registered_gaps=registered_gaps,
+                require_user_flow=args.require_user_flow,
+                require_ba_v2=args.require_ba_v2,
             )
         res['session_token_telemetry'] = token_telemetry
         print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -1207,6 +1819,8 @@ def main() -> int:
             known_surface=known_surface,
             required_funcs_map=required_funcs_map,
             registered_gaps=registered_gaps,
+            require_user_flow=args.require_user_flow,
+            require_ba_v2=args.require_ba_v2,
         )
         for p in module_files
     ]
@@ -1219,7 +1833,7 @@ def main() -> int:
     skill_results = [check_basic_doc_file(p) for p in skill_files]
     registry_results = [check_basic_doc_file(registry_file)] if registry_file.exists() else []
     coverage = compute_trace_coverage(module_files, owned_map)
-    cross_doc_consistency = check_cross_doc_consistency(baseline_sha)
+    cross_doc_consistency = check_cross_doc_consistency(baseline_sha, strict_wave4=args.strict_wave4)
 
     all_results = module_results + slice_results + contract_results + change_results + skill_results + registry_results
     all_passed = all(r['passed'] for r in all_results) and cross_doc_consistency['passed']

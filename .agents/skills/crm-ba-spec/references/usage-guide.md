@@ -2,6 +2,10 @@
 
 Tài liệu này hướng dẫn cách gọi và phối hợp với Agent khi dùng skill `crm-ba-spec` để bóc tách hoặc bảo trì đặc tả module (`M01–M24`), lập/bảo trì slice (`SL00–SL11`), rà soát chéo, xuất phiếu hỏi Stakeholder và quản lý thay đổi spec.
 
+> **Khi nào dùng `crm-ba-spec` vs `crm-pm-governance`?**
+> - Dùng **`crm-ba-spec`** (tài liệu này) cho mọi tác vụ đi sâu vào **từng Module (`Mxx`), Contract (`Cxx`), Slice (`SLxx`), Research bài học module, Phiếu hỏi phòng ban (`Luồng C`) và `Change Proposal (CR-*)`**.
+> - Dùng **[crm-pm-governance](../../crm-pm-governance/SKILL.md)** ([hướng dẫn chi tiết](../../crm-pm-governance/references/usage-guide.md)) khi cần **tổng rà soát cả 1 hoặc nhiều Wave (`wave-audit`) trước `/grill-me`, hợp nhất ngược bổ sung cấp BRD từ `MASTER-DELTA-QUEUE.md` lên `Master v2.0` (`master-sync`), quản lý `RAID` & tuổi nợ GAP đường găng (`raid-and-aging`), lập kế hoạch UAT liên phòng ban / chạy song song / quay lui (`cutover-and-uat`), hoặc thẩm định mở khóa sang giai đoạn Coding (`stage-gate`)**.
+
 ---
 
 ## 1. Các câu lệnh (Prompt) mẫu để gọi nhanh
@@ -51,22 +55,29 @@ Skill được phát hiện qua `.agents/skills/crm-ba-spec/SKILL.md`. Bạn ch�
 
 ---
 
+## 1B. Nghiên cứu trước khi bóc tách hoặc nâng cấp
+
+> `Dùng crm-ba-spec chế độ research cho M03: khảo sát đủ chiều/chức năng, nghiên cứu vấn đề và cách giải quyết có nguồn chính thức, phản biện cả thiếu sót ngoài Master. Lưu hồ sơ tại 03-planning/research/, phân biệt phát hiện cũ/mới/giả thuyết; chuẩn bị phương án và câu hỏi cần chốt, chưa áp dụng thay đổi nghiệp vụ.`
+
+Khi gọi chế độ module, cổng nghiên cứu tự là một phần của quy trình. Dùng [research-workflow.md](research-workflow.md) để biết đầu ra và điều kiện kết thúc; [baseline-challenge.md](baseline-challenge.md) để hiểu đường thay đổi Master có kiểm soát. Một hồ sơ nghiên cứu hoàn tất có thể vẫn còn quyết định nghiệp vụ chờ chủ dự án. Lệnh nâng skill không duyệt các phương án đó.
+
 ## 2. Điều gì diễn ra trong 1 phiên bóc tách Module chuẩn?
 
-Mỗi **1 phiên sạch** chỉ phụ trách **1 module** (riêng module lớn như `M03` tách 2 phiên theo pha; tuân thủ **Protocol v2** tại [AGENTS.md](../../../../AGENTS.md) Mục 4 — phanh `Đèn Vàng 170k` / `Đèn Đỏ 210k` chỉ áp dụng khi telemetry được gắn tường minh đúng transcript của phiên hiện tại, mặc định là `UNKNOWN`). Khi bạn gọi Agent tách một module (ví dụ `M01`), Agent sẽ chạy đúng **4 pha**:
+Worker soạn thảo tập trung một module, module lớn có thể chia theo pha; research/slice/review được đọc phụ thuộc theo phạm vi. Tuân thủ Protocol v2 tại [AGENTS.md](../../../../AGENTS.md) Mục 4; telemetry mặc định UNKNOWN. Luồng module gồm 4 pha hiện có và cổng nghiên cứu Pha 1B:
 
-1. **Pha 0 + Pha 1 — Nạp & Xác minh Ngữ cảnh có Chọn lọc (`Protocol v2`):**
-   - Agent đọc manifest `active-task.json`, phần Sticky đầu `PROGRESS.md`, `INVARIANTS.md`, `INDEX.md`, [CONTRACTS-REGISTRY.md](../../../../02-specs/CONTRACTS-REGISTRY.md), rồi chạy `python 05-tools/build_module_context.py --module M01 --out "<ArtifactDir>/scratch/context-M01.md" --check-tokens` *(thay `<ArtifactDir>` bằng đường dẫn thực ngoài kho; Python trích xuất không gọi LLM nhưng việc đọc gói kết quả vẫn tốn token)*.
-   - Đọc gói `context-M01.md`, các Contract & ADR liên quan đầy đủ (mọi ô có `...` trong registry phải đọc tiếp file nguồn), đúng dải dòng tương ứng trong `CRM_MASTER_BRD_SRS_HOP_NHAT.md` (`v1.9`), và chạy `--verify-packet` xác minh gói trước khi sang Pha 3.
-2. **Pha 2 — Cổng hỏi ngược 2 tầng (tương tác linh hoạt theo công cụ hỏi hiện có hoặc trực tiếp trong chat):**
-   - Agent **không tự bịa** các quyết định ranh giới hay rule thiếu.
-   - Với **Tầng 1 (Blocking)** — Agent dùng công cụ hỏi tương tác (như `ask_question`) hoặc hỏi trực tiếp bằng văn bản có phương án `(Recommended)` cho từng quyết định chặn, ví dụ:
+1. **Pha 0 + Pha 0A (`Bước Analyzed`) + Pha 1 — Tổ chức Swarm Collectors (`gemini-4-neon-high`) Thu thập & Xác minh Ngữ cảnh (`Protocol v2`):**
+   - Coordinator chạy tiền trạm `python 05-tools/build_module_context.py --module M01 --out "<ArtifactDir>/scratch/context-M01.md" --check-tokens` *(Python trích xuất `0` token LLM)*, sau đó tự động mở **bước `Analyzed`** ([analyzed-collector-protocol.md](analyzed-collector-protocol.md)): phóng `1–3` Swarm Collectors ghim **`model: "gemini-4-neon-high"`** (dự phòng `gemini-4-hydrogen-high` khi hết quota Neon, hoặc `invoke_subagent` `Model: "flash"` nếu phiên không bật Swarm) chia nhau đọc đúng nguồn chuẩn (`active-task.json`, `Sticky Wave Context` đầu `PROGRESS.md`, mục `## 0` đầu `GAPS.md`, `INVARIANTS.md`, `INDEX.md`, `GLOSSARY.md`, kế hoạch Wave/Module, gói `context-M01.md`, đúng dải dòng `CRM_MASTER_BRD_SRS_HOP_NHAT.md` `v1.9`, và **chỉ các Contract & ADR thuộc Lớp 2 `2-Way Graph Filtered`**).
+   - Các Collector chạy chế độ **`EXTRACT-ONLY`** (chép nguyên văn `1:1` kèm tọa độ `[File#Lx-Ly]`, ghi `NOT_FOUND_IN_SOURCE` cho mục không thấy, cấm đọc `99-archive/`), lưu báo cáo vào `<ArtifactDir>/scratch/analyzed-M01-*.md` và giữ trạng thái `waiting` (`0` token khi ngủ) để phục vụ mọi tra cứu phát sinh giữa phiên (`Read-on-Demand`). Coordinator đọc báo cáo `analyzed-*.md`, kiểm chéo các dòng điểm nóng (`Targeted Spot-Check`), chạy `--verify-packet` và triển khai liền mạch sang Pha 1B/Pha 2 (riêng Subagent soạn thảo và Re-Auditor Pha 4 vẫn giữ cứng `Model: "inherit"`).
+2. **Pha 1B + Pha 2 — Nghiên cứu và cổng hỏi ngược:**
+   - Trước khi hỏi, agent lập ma trận coverage, nghiên cứu bài học có bằng chứng, đối chiếu mức phù hợp và kiểm định giả định Master. Kết quả gồm nguồn, findings, phương án và decision queue; không chỉ hỏi lại nội dung đã có hoặc đếm đủ chức năng.
+   - Agent **không tự bịa** các quyết định ranh giới hay rule thiếu. Chỉ đề xuất Recommended khi có căn cứ; câu hỏi khám phá quy trình thực tế giữ trung lập. Khi bảo trì hẹp, chỉ nghiên cứu delta/giao điểm và ghi rõ phạm vi tái sử dụng.
+   - Với **Tầng 1 (Blocking)** — Agent dùng công cụ hỏi tương tác hoặc hỏi trực tiếp, có phương án `(Recommended)` khi đủ căn cứ cho quyết định chặn, ví dụ:
      - *Ranh giới dữ liệu:* Contact trùng SĐT ở 2 workspace có được gộp tự động hay chỉ link theo `M01` + kiểm quyền `M14`?
      - *State machine:* Khi merge 2 Contact (`MERGED`), bản ghi nguồn bị khóa chỉ đọc hay cho phép unmerge?
      - *Concurrency:* Khi 2 nhân viên sửa cùng 1 hồ sơ thì dùng `expected_version` chặn hay last-write-wins?
    - Với **Tầng 2 (Non-blocking)** — các tham số chưa chốt được ngay (timeout cụ thể, ngưỡng cảnh báo trùng...) sẽ được gắn `[OPEN-GAP: GAP-M01-xx]` và ghi đủ 7 trường phân loại vào `03-planning/GAPS.md` (tách rõ chỉ hỗ trợ viết spec vs chặn triển khai/kích hoạt).
 3. **Pha 3 — Sinh đặc tả chuẩn EARS & Hybrid Contract:**
-   - Tạo `02-specs/modules/M01-CUSTOMER-IDENTITY-MERGE.md` theo đúng 6 mục của `MODULE-SPEC.md` (bảng `Requirement trace` 9 cột nối tới `### 3.x` / Contract và mã Test trong `## 6.2`, `4.2` tuân thủ 4 nhóm `ADR-004`).
+   - Tạo `02-specs/modules/M01-CUSTOMER-IDENTITY-MERGE.md` theo đúng 6 mục của `MODULE-SPEC.md` (bảng `Requirement trace` 9 cột nối tới `### 3.x` / Contract và mã Test trong `## 6.2`, `#### 3.0A.2` có User Flow tổng quan Tầng 1 `UF-M01-01` + bảng truy vết 5 cột và Tầng 2 `UF-M01-02..NN` cho nhánh phức tạp, `4.2` tuân thủ 4 nhóm `ADR-004`; hiển thị trực tiếp khối Mermaid kèm nguồn chỉnh sửa được trong câu trả lời).
    - Mọi hành vi viết theo câu điều kiện **EARS** (`Khi ...`, `Nếu ...`, `Trong khi ... phải ...`) và gắn nhãn `[MASTER]` / `[PROPOSED]` / `[OPEN-GAP]` (đề xuất được duyệt giữ nguyên `[PROPOSED]` kèm `decision_ref`, không đổi thành `[MASTER]`).
    - Nếu phát sinh command/event public gửi sang module khác (ví dụ `ContactMerged` gửi cho `M02`, `M03`, `M08`), Agent tách riêng ra `02-specs/contracts/M01-CONTACT-MERGED.md` theo `CONTRACT.md` (có JSON field schema và ví dụ JSON payload). Nếu cần bổ sung ngược vào Contract Wave trước đã `Reviewed`/`Ready`, đi qua `CR-*` nhẹ và ghi `[PENDING-BACKSYNC]` vào `PROGRESS.md`.
 4. **Pha 4 — Fresh-Context Review (File-Backed) & Cổng kiểm chứng Toàn kho (`SKILL.md` Mục 4):**
@@ -113,4 +124,4 @@ Kết quả chi tiết (gồm danh sách ID còn thiếu của từng module so 
 | Gửi trả lời Stakeholder cho các `[OPEN-GAP]` ở tài liệu đã `Reviewed`/`Ready` | Dùng chế độ `review-change`: Agent tự kiểm tra `Status` file; nếu đã `Reviewed`/`Ready` sẽ mở `CR-*` (ghi nhận luôn phê duyệt nếu bạn đã chốt đúng phạm vi), áp dụng sửa đổi và chỉ đóng GAP sau khi toàn bộ tài liệu liên quan đạt kiểm chứng. |
 | Muốn sửa một phần trong `M21`, `M22`, `SL01` đã ổn định | Gọi chế độ `review-change` để đi qua `02-specs/changes/CR-*.md` thay vì sửa chéo không dấu vết. |
 | Telemetry phiên hiện tại chạm ngưỡng `YELLOW/RED` (`~170k–210k` tokens qua `--transcript` của đúng phiên) hoặc chuẩn bị sang module mới | Yêu cầu Agent ghi `Handoff` vào `PROGRESS.md` và mở cuộc trò chuyện mới sạch (1 module / 1 phiên; không dựa vào telemetry của phiên khác khi đang `UNKNOWN`). |
-| Muốn kiểm tra nghiêm ngặt cả file mở rộng (`M18`, `M23`, `M24`) theo đủ 6 mục `MODULE-SPEC.md` | Chạy `python 05-tools/verify_module_spec.py --strict-all`. |
+| Muốn kiểm tra nghiêm ngặt cả file mở rộng (`M18`, `M23`, `M24`), User Flow 2 tầng hoặc chuẩn BA v2 trên các module cũ | Chạy `python 05-tools/verify_module_spec.py --strict-all` (có thể kết hợp `--require-user-flow --require-ba-v2` khi chạy kiểm toán). |

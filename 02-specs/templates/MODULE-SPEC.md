@@ -10,14 +10,15 @@
 - **Status:** `Draft` *(chỉ nâng lên `Reviewed` hoặc `Ready (Scope: <phạm vi>)` khi có xác nhận và điền đủ 4 trường duyệt bên dưới; giữ nguyên `Documentation-Only`)*
 - **Approved_Scope:** `N/A (Draft)` *(khi `Reviewed`/`Ready`: nêu rõ phạm vi đã duyệt)*
 - **Approved_By:** `N/A (Draft)` *(vai trò/chủ dự án duyệt)*
-- **Decision_Ref:** `N/A (Draft)` *(mã `CR-*` hoặc phiên chốt quyết định; đề xuất `[PROPOSED]` đã duyệt vẫn giữ nguyên nhãn `[PROPOSED]` kèm `decision_ref`, không đổi thành `[MASTER]`)*
+- **Decision_Ref:** `N/A (Draft)` *(mã `CR-*` hoặc phiên chốt quyết định; đề xuất `[PROPOSED]` đã duyệt vẫn giữ nguyên nhãn `[PROPOSED]` kèm `decision_ref`, không đổi thành `[MASTER]`; nếu thuộc bổ sung cấp BRD thì đăng ký thêm vào `03-planning/MASTER-DELTA-QUEUE.md`)*
 - **Approved_At:** `N/A (Draft)` *(`YYYY-MM-DD`)*
+- **Implementation_Complexity:** `M` *(`S | M | L | XL` — ghi kèm cảnh báo Over-engineering & phương án cắt gọn P0 Thin-Slice nếu ở mức `L`/`XL`)*
 - **Domain Owner & Roles:** `<Accountable business role | Technical reviewer>`
 - **Owned Entities / Commands / Events / Projections:** `<Liệt kê thực thể sở hữu SSoT, lệnh, domain events và read projections>`
 - **Consumers & Public Contract Links:** `<Danh sách module tiêu thụ + link tới 02-specs/contracts/*.md liên quan>`
 - **Core / Industry-Pack Boundary & Capability Closure:** `<Core vs Pack P0/P1/P2; điều kiện capability>`
 - **Read First / Read On Demand:**
-  - *Read first:* `INVARIANTS.md`, `INDEX.md`, `CONTRACTS-REGISTRY.md`, `03-planning/waves/WAVE-x-PLAN.md`, `03-planning/modules/Mxx-COMPLETION-PLAN.md`
+  - *Read first:* `INVARIANTS.md`, `INDEX.md`, `GLOSSARY.md`, `CONTRACTS-REGISTRY.md`, `03-planning/waves/WAVE-x-PLAN.md`, `03-planning/modules/Mxx-COMPLETION-PLAN.md`
   - *Read on demand:* `<Public contracts, ADR-001..009, dải dòng Master v1.9>`
 - **Allowed Write Paths:** `Documentation-Only` (`02-specs/modules/Mxx-TEN-MODULE.md`, `02-specs/contracts/Mxx-*.md`; `application_write_scope: null`).
 
@@ -35,9 +36,33 @@ Bao phủ **100% ID** có `owner == Mxx` trong `03-planning/trace/requirements.j
 
 ## 3. Hành vi
 
-### 3.0A. Tổng quan Cơ chế Hoạt động của Module
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng của Module
 
-Mô tả luồng nghiệp vụ đầu-cuối của module và vẽ sơ đồ `flowchart TD` nối liền các chức năng `Mxx-Fyy` với cổng nền tảng (`M14`, `M19`, `M20`, `M23`, `M24`).
+#### 3.0A.1. Kiến trúc Luồng Xử lý & Cổng Nền tảng
+
+Mô tả cơ chế kỹ thuật đầu-cuối của module và vẽ sơ đồ `flowchart TD` nối liền các chức năng `Mxx-Fyy` với cổng nền tảng (`M14`, `M19`, `M20`, `M23`, `M24`).
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`Tầng 1 — UF-Mxx-01`) & Bảng Truy vết
+
+Vẽ sơ đồ Mermaid `flowchart TD` hoặc `LR` (`8–15` bước chính, phân vai bằng `subgraph SG_...["..."]`, bọc ngoặc kép `"..."` cho toàn bộ nhãn, cấm thẻ HTML `<br/>`, tuân thủ Non-Disclosure/Masking theo [user-flow.md](../../.agents/skills/crm-ba-spec/references/user-flow.md); nếu hoàn toàn không có tác nhân người dùng trực tiếp thì ghi rõ `N/A — không có tác nhân người dùng trực tiếp` kèm lý do và vẽ luồng tác nhân hệ thống + điểm tác động tới hành trình tiêu thụ):
+
+```mermaid
+flowchart TD
+  subgraph SG_ROLE["Vai trò: <Tác nhân chính (AGENCY / PORTAL_CLIENT)>"]
+    S00(["Bắt đầu: <Điểm vào & Tiền điều kiện>"]) --> S01["S01: <Thao tác nghiệp vụ cụ thể>"]
+  end
+  subgraph SG_SYS["Hệ thống: Mxx & Cổng nền tảng"]
+    S01 --> G01{"G01: Đủ quyền C14 & đúng expected_version?"}
+    G01 -- "Không đủ quyền / Ngoài scope" --> B01[["B01: Từ chối Non-Disclosure (404/403)"]]
+    G01 -- "Xung đột 409 / Lỗi dữ liệu" --> S02["S02: Giữ nguyên Draft & hướng dẫn gỡ kẹt"]
+    G01 -- "Hợp lệ" --> W01{{"W01: Xử lý / Chờ duyệt M23-F04 (nếu có)"}}
+  end
+  W01 -. "Bàn giao: Cxx.<EventOrCommand>" .-> S99(["Kết thúc: <Phản hồi nhìn thấy & Bước đi tiếp>"])
+```
+
+| Flow / Bước | Vai trò & Bề mặt | Mxx-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-Mxx-01 / S01..S99` | `<Vai trò (AGENCY / PORTAL_CLIENT / Hệ thống)>` | `Mxx-F01`, `R-Mxx-F01-01`, `Cxx` | `[MASTER]` / `[PROPOSED]` / `[OPEN-GAP: GAP-Mxx-01]` | `<Mxx-T01>` *(phải tồn tại ở `## 6.2`, giữ `Not Run`)* |
 
 ### 3.0B. Mô hình Máy trạng thái Cốt lõi
 
@@ -56,6 +81,10 @@ Vẽ `stateDiagram-v2` cho các thực thể có $\ge 3$ trạng thái (nêu rõ
   - `[MASTER] Khi ..., Mxx phải ...` (`R-Mxx-F01-01`, Test: `Mxx-T01`)
   - `[PROPOSED] Nếu ..., Mxx phải ...` (`R-Mxx-F01-02`, Test: `Mxx-T02`)
   - `[OPEN-GAP: GAP-Mxx-01] Nếu thiếu cấu hình ..., Mxx phải ... (Fail-Closed)` (`R-Mxx-F01-03`, Test: `Mxx-T03`)
+
+#### Luồng chi tiết Tầng 2 (`UF-Mxx-02` — bắt buộc tách riêng khi chức năng có `>= 3` nhánh ngoại lệ/chờ duyệt/đua `409`/phục hồi; xóa mục `####` này nếu Tầng 1 đã đủ rõ; tuyệt đối không dùng `###` phụ bên trong `### 3.x`)
+
+*(Đặt khối `flowchart TD` bọc nhãn `"..."` không chứa `<br/>`, thể hiện rõ giữ `Draft` và người gỡ kẹt cho từng nhánh ngoại lệ, kèm dòng truy vết trong bảng `3.0A.2`.)*
 
 ---
 
@@ -93,12 +122,22 @@ Mọi `[OPEN-GAP]` trong spec phải đăng ký đủ 7 trường phân loại t
 |---|---|---|---|---|---|
 | `<CommandName>` | `<Role / Grant>` | `<Fields>` | `<200/201 Payload>` | `<400/403/404/409/422>` | `<expected_version / idempotency_key>` |
 
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm (`Role × Action × Scope × Field Masking`)
+
+Khóa rõ từng vai trò nghiệp vụ được thực hiện thao tác nào trên phạm vi dữ liệu nào (`Own / Team / Branch / Workspace AGENCY / Portal CLIENT`) và trường nhạy cảm nào bắt buộc che (`Masking`) hoặc trả `404/403 Non-Disclosure`:
+
+| Vai trò Nghiệp vụ | Hành động / Command | Phạm vi Dữ liệu (`Scope`) | Trường Che (`Field Masking`) & Non-Disclosure | Điều kiện Duyệt kép / Ngoại lệ (`M23`) |
+|---|---|---|---|---|
+| `<Sales / CS / Lead / Client>` | `<Xem / Tạo / Claim / Sửa / Xuất>` | `<Own / Team / Branch / Workspace / Client>` | `<Che SĐT/Email trước Claim; che giá vốn với Client...>` | `<Maker != Checker ở TEAM hoặc N/A>` |
+
 ---
 
 ## 5. UI/operations
 
 - **Màn hình & Hành động chính:** `<Danh sách màn hình, action, kiểm tra quyền trên UI>`
 - **4 Trạng thái UI bắt buộc:** `Empty` (gồm trạng thái chưa cấu hình policy) | `Loading` | `Error` | `Permission Denied` (non-disclosure)
+- **Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`):** `<Chỉ rõ số trường bắt buộc tối thiểu ở bước tạo nhanh đầu phễu vs các trường kiểm chặn khi chuyển Stage/chốt bước; hoặc ghi N/A — lý do nếu là module nền không có form nhập liệu>`
+- **Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`):** `<Liệt kê PDF/Email/ZNS/Thông báo phát sinh, nguồn snapshot của biến trộn và hành vi fallback/chặn khi biến NULL; hoặc ghi N/A — lý do nếu module không xuất biểu mẫu/tin nhắn>`
 - **Độ tươi dữ liệu, Log, Alert, Runbook & Khôi phục:** `<Metric freshness, retention, backup/restore, ownership khi integration lỗi>`
 
 ---
@@ -107,7 +146,8 @@ Mọi `[OPEN-GAP]` trong spec phải đăng ký đủ 7 trường phân loại t
 
 ### 6.1. Chiến lược Migration, Backfill, Feature Flag Closure & Phục hồi
 
-Mô tả clean install, upgrade không phá vỡ (`INV-15`), backfill/reconcile idempotent, feature flag closure (`M23-F09`) và điều kiện DR (`ADR-007`).
+- **Nâng cấp Kỹ thuật, Backfill, Feature Flag & DR:** Mô tả clean install, upgrade không phá vỡ (`INV-15`), backfill/reconcile idempotent, feature flag closure (`M23-F09`) và điều kiện DR (`ADR-007`).
+- **Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`):** `<Xác định dữ liệu đang mở từ Excel/công cụ cũ (hồ sơ trùng, Deal/Hợp đồng dở dang, số dư đầu kỳ, nhân sự đã nghỉ việc) nạp vào trạng thái nào, quy tắc làm sạch, tắt cờ kích hoạt tự động hóa khi import lịch sử và miễn trừ trường thiếu có kiểm soát; hoặc ghi N/A — lý do nếu module thuần hạ tầng>`
 
 ### 6.2. Test Applicability Matrix (`10` Cột Chuẩn — Giữ `Not Run`)
 

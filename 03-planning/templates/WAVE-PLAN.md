@@ -51,6 +51,6 @@ flowchart LR
 
 - [ ] 100% module trong Wave hoàn tất `03-planning/modules/Mxx-COMPLETION-PLAN.md` (tối thiểu đạt ngưỡng `Draft Hoàn chỉnh` hoặc `Reviewed` theo chính sách Wave này).
 - [ ] Mọi Public Contract dùng chung của Wave đã chốt và đồng bộ trong [CONTRACTS-REGISTRY.md](../../02-specs/CONTRACTS-REGISTRY.md).
-- [ ] Đã thực hiện rà soát chéo cụm (`review-change` — `Luồng A`) và xử lý xong các mục `[PENDING-BACKSYNC]` phát sinh trong Wave (nếu có).
-- [ ] Toàn bộ `[OPEN-GAP]` mới đã đăng ký đủ `7` trường vào [GAPS.md](../GAPS.md).
+- [ ] Đã thực hiện rà soát chéo cụm (`crm-ba-spec` `Luồng A` hoặc `crm-pm-governance` `wave-audit`), xử lý xong các mục `[PENDING-BACKSYNC]` phát sinh trong Wave và ghi nhận các bổ sung cấp BRD vào [MASTER-DELTA-QUEUE.md](../MASTER-DELTA-QUEUE.md) + rủi ro đối tác vào [RAID.md](../RAID.md).
+- [ ] Toàn bộ `[OPEN-GAP]` mới đã đăng ký đủ `7` trường vào [GAPS.md](../GAPS.md) (kèm rà soát đường găng tại Mục `## 0`).
 - [ ] Đã cập nhật [02-specs/README.md](../../02-specs/README.md), [active-task.json](../agent/active-task.json), [PROGRESS.md](../agent/PROGRESS.md) và đạt đủ `--build-registry` + `4` lệnh kiểm chứng toàn kho `05-tools/` (giữ nguyên **`Documentation-Only`**; `application_tests: "Not Run"`).

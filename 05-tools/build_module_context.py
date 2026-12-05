@@ -115,23 +115,58 @@ def extract_contract_summary(path: Path) -> dict:
                 'fields': key_fields[:10],
             })
 
-    # Extract Section 3.2 Published Events & 3.3 Subscribed Events.
+    # Extract Section 3.2 Published Events & 3.3 / 4 Subscribed Events (header-aware).
     pub_events: list[dict] = []
     sub_events: list[dict] = []
     sec32 = re.search(r'^### 3\.2\..*?(?=^### 3\.3\.|^## 4\.|\Z)', text, re.M | re.S)
-    if sec32:
-        for row in _parse_markdown_table_rows(sec32.group(0)):
-            if len(row) >= 3:
-                pub_events.append({
-                    'event': row[0],
-                    'payload': row[1],
-                    'consumers': row[2],
-                })
     sec33 = re.search(r'^### 3\.3\..*?(?=^## 4\.|\Z)', text, re.M | re.S)
-    if sec33:
-        for row in _parse_markdown_table_rows(sec33.group(0)):
-            if len(row) >= 2:
-                sub_events.append({'source_event': row[0], 'handling': row[1]})
+    sec4_sub = re.search(r'^## 4\.\s+.*?(?:Subscribed\s+Events|Tiêu\s+thụ).*?(?=^## 5\.|\Z)', text, re.M | re.S | re.I)
+
+    consumer_override_map: dict[str, str] = {}
+    if sec33 and re.search(r'Ma\s+trận\s+Consumer', sec33.group(0), re.I):
+        for headers, rows in _parse_markdown_tables_with_headers(sec33.group(0)):
+            ev_i = _find_col_index(headers, r'event|sự\s*kiện', 0)
+            con_i = _find_col_index(headers, r'consumer|tiêu\s*thụ', 1)
+            for row in rows:
+                if len(row) > max(ev_i, con_i):
+                    for ev_tok in re.findall(r'M\d{2}\.[A-Za-z0-9_]+', row[ev_i]):
+                        consumer_override_map[ev_tok] = row[con_i]
+
+    if sec32:
+        for headers, rows in _parse_markdown_tables_with_headers(sec32.group(0)):
+            ev_i = _find_col_index(headers, r'event|sự\s*kiện', 0)
+            pay_i = _find_col_index(headers, r'payload|trọng\s*yếu|đặc\s*thù|trường\s*chính', 1)
+            con_i = _find_col_index(headers, r'consumer|tiêu\s*thụ', -1)
+            fallback_con_i = 2 if len(headers) >= 3 else -1
+            for row in rows:
+                if len(row) < 3 or ev_i >= len(row) or pay_i >= len(row):
+                    continue
+                ev_cell = row[ev_i]
+                ev_tok_m = re.search(r'M\d{2}\.[A-Za-z0-9_]+', ev_cell)
+                ev_tok = ev_tok_m.group(0) if ev_tok_m else ''
+                if con_i >= 0 and con_i < len(row):
+                    consumers_val = row[con_i]
+                elif ev_tok and ev_tok in consumer_override_map:
+                    consumers_val = consumer_override_map[ev_tok]
+                elif fallback_con_i >= 0 and fallback_con_i < len(row):
+                    consumers_val = row[fallback_con_i]
+                else:
+                    consumers_val = '—'
+                pub_events.append({
+                    'event': ev_cell,
+                    'payload': row[pay_i],
+                    'consumers': consumers_val,
+                })
+
+    sub_source_sec = sec4_sub if (sec33 and re.search(r'Ma\s+trận\s+Consumer', sec33.group(0), re.I) and sec4_sub) else sec33
+    if sub_source_sec:
+        for headers, rows in _parse_markdown_tables_with_headers(sub_source_sec.group(0)):
+            ev_i = _find_col_index(headers, r'event|sự\s*kiện|nguồn', 0)
+            hand_i = _find_col_index(headers, r'hành\s*vi|ý\s*nghĩa|phản\s*hồi|xử\s*lý|handling', 1)
+            for row in rows:
+                if len(row) >= 2 and ev_i < len(row):
+                    h_idx = hand_i if hand_i < len(row) else 1
+                    sub_events.append({'source_event': row[ev_i], 'handling': row[h_idx]})
 
     return {
         'file': path.name,
@@ -143,23 +178,46 @@ def extract_contract_summary(path: Path) -> dict:
     }
 
 
+def _find_col_index(headers: list[str], pattern: str, default: int) -> int:
+    for idx, h in enumerate(headers):
+        if re.search(pattern, h, re.I):
+            return idx
+    return default
+
+
+def _parse_markdown_tables_with_headers(section_text: str) -> list[tuple[list[str], list[list[str]]]]:
+    """Return list of (headers, data_rows) splitting only on unescaped pipes."""
+    tables: list[tuple[list[str], list[list[str]]]] = []
+    lines = section_text.splitlines()
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        if (
+            stripped.startswith('|')
+            and i + 1 < len(lines)
+            and re.match(r'^\|[\s:-]+(?:\|[\s:-]+)*\|?$', lines[i + 1].strip())
+        ):
+            headers = [c.strip() for c in re.split(r'(?<!\\)\|', stripped.strip('|'))]
+            rows: list[list[str]] = []
+            j = i + 2
+            while j < len(lines):
+                r_str = lines[j].strip()
+                if not r_str.startswith('|') or re.match(r'^\|[\s:-]+(?:\|[\s:-]+)*\|?$', r_str):
+                    break
+                rows.append([c.strip() for c in re.split(r'(?<!\\)\|', r_str.strip('|'))])
+                j += 1
+            tables.append((headers, rows))
+            i = j
+            continue
+        i += 1
+    return tables
+
+
 def _parse_markdown_table_rows(section_text: str) -> list[list[str]]:
     """Return data rows (skipping header and separator) splitting only on unescaped pipes."""
     rows: list[list[str]] = []
-    seen_header = False
-    for line in section_text.splitlines():
-        stripped = line.strip()
-        if not stripped.startswith('|'):
-            seen_header = False
-            continue
-        if re.match(r'^\|[\s:-]+(?:\|[\s:-]+)*\|?$', stripped):
-            seen_header = True
-            continue
-        if not seen_header:
-            continue
-        inner = stripped.strip('|')
-        cells = [c.strip() for c in re.split(r'(?<!\\)\|', inner)]
-        rows.append(cells)
+    for _, t_rows in _parse_markdown_tables_with_headers(section_text):
+        rows.extend(t_rows)
     return rows
 
 
@@ -192,8 +250,8 @@ def extract_module_entities(path: Path) -> list[dict]:
 
         table_name_m = re.search(r'`([A-Za-z0-9_]+)`', table_cell)
         table_name = table_name_m.group(1) if table_name_m else sanitize_cell(table_cell, 50)
-        combined = f'{table_cell} {group_cell} {rules_cell}'
-        grp_m = re.search(r'Nhóm\s+(A|B-Governance-Sensitive|B-Catalog|B|C)', combined)
+        combined = ' '.join(cells)
+        grp_m = re.search(r'Nhóm\s+(A|B-Governance-Sensitive|B-Gov|B-Agency-Catalog|B-Catalog|B|C)', combined)
         group = f'Nhóm {grp_m.group(1)}' if grp_m else 'Theo Master 5.1'
 
         # Capture enum literals like (`VAL1 | VAL2 | VAL3`)
@@ -299,7 +357,7 @@ def build_contracts_registry() -> Path:
         '# Sổ Tra cứu Bề mặt Hợp đồng & Thực thể Toàn Hệ thống (`CONTRACTS-REGISTRY`)',
         '',
         '> **Tệp tự sinh bởi [build_module_context.py](../05-tools/build_module_context.py) — không sửa tay trực tiếp.**  ',
-        f'> **Mục đích:** Chỉ mục tóm tắt Command, Event, Bảng SSoT, Enum và ADR; kích thước thay đổi theo nguồn. Các ô có `...` phải đọc tiếp tại file nguồn; không thay thế contract/ADR đầy đủ cho các phiên Wave 2–6 mà không cần đọc lại toàn văn `~944 KB` file `modules/` cũ. Khi cần sửa ngược (*Backward Drift*), cập nhật additive vào `contracts/*.md`, ghi `[PENDING-BACKSYNC]` vào [PROGRESS.md](../03-planning/agent/PROGRESS.md) và chạy lại `--build-registry`.',
+        f'> **Mục đích:** Chỉ mục tóm tắt Command, Event, Bảng SSoT, Enum và ADR; kích thước thay đổi theo nguồn. Các ô có `...` **chỉ bắt buộc mở đọc tiếp tại file nguồn đối với các Contract và ADR nằm trong danh sách liên quan trực tiếp (Lớp 2) của `context-<Mxx>.md`** (các module/contract ngoài phạm vi chỉ tra cứu tóm tắt tại đây và mở `Read-on-Demand` khi phát sinh điểm nối mới), giúp giữ context gọn mà không cần đọc lại toàn văn file `modules/` cũ. Khi cần sửa ngược (*Backward Drift*), cập nhật additive vào `contracts/*.md`, ghi `[PENDING-BACKSYNC]` vào [PROGRESS.md](../03-planning/agent/PROGRESS.md) và chạy lại `--build-registry`.',
         '',
         '---',
         '',
@@ -472,6 +530,47 @@ def _text_matches(text: str, mod_id: str, kws: list[str]) -> bool:
     return any(k in low for k in kws)
 
 
+def _select_relevant_adrs(mod_id: str, touched_mods: set[str], cat_block: str) -> tuple[list[Path], list[Path]]:
+    """Select must-read ADRs vs registry-only ADRs for mod_id using 2-way domain touchpoints."""
+    all_adrs = sorted(ARCH_DECISIONS.glob('ADR-*.md'))
+    cat_low = cat_block.lower()
+    must_prefixes: set[str] = {'ADR-002', 'ADR-004', 'ADR-005'}
+    if mod_id in {'M14', 'M19', 'M20', 'M23', 'M24'}:
+        must_prefixes.add('ADR-001')
+    if (
+        mod_id in {'M07', 'M08', 'M09', 'M10', 'M14', 'M17', 'M20', 'M22', 'M23', 'M24'}
+        or 'M23-F04' in cat_block
+        or 'approval' in cat_low
+        or 'duyệt' in cat_low
+    ):
+        must_prefixes.add('ADR-003')
+    if (
+        mod_id in {'M01', 'M02', 'M03', 'M06', 'M07', 'M08', 'M09', 'M11', 'M12', 'M13', 'M15', 'M16', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24'}
+        or 'M06' in touched_mods
+        or any(k in cat_low for k in ('asset', 'tệp', 'chứng từ', 'sao kê', 'file', 'upload', 'ai '))
+    ):
+        must_prefixes.add('ADR-006')
+    if (
+        mod_id in {'M01', 'M02', 'M03', 'M06', 'M07', 'M08', 'M09', 'M11', 'M12', 'M13', 'M14', 'M16', 'M18', 'M19', 'M20', 'M21', 'M22', 'M23', 'M24'}
+    ):
+        must_prefixes.add('ADR-007')
+    if mod_id in {'M01', 'M02', 'M03', 'M04', 'M11', 'M12', 'M13', 'M14', 'M16', 'M19', 'M20', 'M22', 'M23', 'M24'} or 'M03' in touched_mods:
+        must_prefixes.add('ADR-008')
+    if mod_id in {'M08', 'M11', 'M12', 'M13', 'M14', 'M15', 'M16', 'M17', 'M21', 'M22', 'M23'} or 'M16' in touched_mods:
+        must_prefixes.add('ADR-009')
+
+    must_read: list[Path] = []
+    registry_only: list[Path] = []
+    for adr in all_adrs:
+        prefix = '-'.join(adr.name.split('-')[:2])
+        known_adr = prefix in {f'ADR-00{i}' for i in range(1, 10)}
+        if prefix in must_prefixes or (not known_adr and re.search(rf'(?<![A-Za-z0-9_-]){re.escape(mod_id)}(?![A-Za-z0-9_-])', read_text(adr))):
+            must_read.append(adr)
+        else:
+            registry_only.append(adr)
+    return must_read, registry_only
+
+
 def build_module_context_packet(mod_id: str, out_path: Path | None = None) -> str:
     """Build 4-layer, 2-way context packet for mod_id from traces, Master, and Contracts."""
     mod_id = mod_id.upper()
@@ -499,15 +598,27 @@ def build_module_context_packet(mod_id: str, out_path: Path | None = None) -> st
     # Layer 1: Owned IDs
     owned_recs = [r for r in req_data if r.get('owner') == mod_id]
 
-    # Layer 2: Upstream contracts & ADRs
-    upstream_mods: set[str] = set()
-    for token in re.findall(r'M\d{2}', (mod_entry.get('dependencies_source') or '') + ' ' + cat_block):
-        if token != mod_id:
-            upstream_mods.add(token)
-    # Core cross-cutting contracts always relevant when upstream mentions M14/M19/M20 or core ops
+    # Layer 2 & 4 (2-Way Graph Filtering): Forward dependencies + Reverse contract touchpoints + Core platform
     core_contracts = sorted((SPECS / 'contracts').glob('*.md'))
-    upstream_contracts = [c for c in core_contracts if c.name.split('-')[0] in upstream_mods | {'M14', 'M20', 'M23'}]
-    upstream_contracts = sorted(set(upstream_contracts))
+    forward_mods: set[str] = {mod_id}
+    for token in re.findall(r'M\d{2}', (mod_entry.get('dependencies_source') or '') + ' ' + cat_block):
+        forward_mods.add(token)
+
+    contract_cross_refs: list[str] = []
+    reverse_contract_mods: set[str] = set()
+    for c in core_contracts:
+        c_mod = c.name.split('-')[0]
+        for line in read_text(c).splitlines():
+            if line.startswith('|') and re.search(rf'(?<![A-Za-z0-9_-]){re.escape(mod_id)}(?![A-Za-z0-9_-])', line):
+                contract_cross_refs.append(f'- `{c.name}`: {sanitize_cell(line, 170)}')
+                if c_mod != mod_id:
+                    reverse_contract_mods.add(c_mod)
+
+    core_platform_mods = {'M14', 'M20', 'M23', 'M24'}
+    touched_mods = forward_mods | reverse_contract_mods | core_platform_mods
+    upstream_contracts = sorted({c for c in core_contracts if c.name.split('-')[0] in touched_mods})
+    deferred_contracts = [c for c in core_contracts if c not in upstream_contracts]
+    must_read_adrs, deferred_adrs = _select_relevant_adrs(mod_id, touched_mods, cat_block)
 
     # Layer 3: Multi-source unowned IDs, entities, contracts, unnumbered rules, GAPS
     matched_entities = [
@@ -548,12 +659,6 @@ def build_module_context_packet(mod_id: str, out_path: Path | None = None) -> st
             cols = [c.strip() for c in re.split(r'(?<!\\)\|', line.strip('|'))]
             if len(cols) >= 3 and re.search(rf'(?<![A-Za-z0-9_-]){re.escape(mod_id)}(?![A-Za-z0-9_-])', cols[2]):
                 catalog_cross_refs.append(f'- {cols[0]} ({current_heading.split("—")[0].strip()}): liên quan {cols[2]}')
-
-    contract_cross_refs: list[str] = []
-    for c in core_contracts:
-        for line in read_text(c).splitlines():
-            if line.startswith('|') and re.search(rf'(?<![A-Za-z0-9_-]){re.escape(mod_id)}(?![A-Za-z0-9_-])', line):
-                contract_cross_refs.append(f'- `{c.name}`: {sanitize_cell(line, 170)}')
 
     # Build Master read ranges from source sections + owned occurrences
     occ_lines = sorted({ln for r in owned_recs for ln in r.get('source', {}).get('lines', [])})
@@ -620,11 +725,23 @@ def build_module_context_packet(mod_id: str, out_path: Path | None = None) -> st
 
     lines_out.extend([
         '',
-        '## 4. Lớp 2 — Hợp đồng Upstream cần đọc (`02-specs/contracts/`)',
-        '- Luôn đọc [CONTRACTS-REGISTRY.md](file:///d:/AI%20Agent/CRM/02-specs/CONTRACTS-REGISTRY.md) trước, sau đó đọc trực tiếp các Contract phụ thuộc:',
+        '## 4. Lớp 2 — Hợp đồng & ADR Liên quan Trực tiếp Cần Đọc Toàn văn (`2-Way Graph Filtered`)',
+        '- Luôn đọc [CONTRACTS-REGISTRY.md](file:///d:/AI%20Agent/CRM/02-specs/CONTRACTS-REGISTRY.md) trước, sau đó **chỉ mở đọc toàn văn file nguồn** đối với các Contract và ADR có điểm chạm 2 chiều dưới đây (các ô `...` ở các dòng ngoài phạm vi trong Registry không cần mở file nguồn trừ khi phát sinh điểm nối mới `Read-on-Demand`):',
+        f'- **Contracts bắt buộc đọc toàn văn cho `{mod_id}` ({len(upstream_contracts)}/{len(core_contracts)}):**',
     ])
     for c in upstream_contracts:
         lines_out.append(f'  - `02-specs/contracts/{c.name}`')
+    lines_out.append(
+        f'- **Contracts ngoài phạm vi trực tiếp ({len(deferred_contracts)} — chỉ tra tóm tắt tại `CONTRACTS-REGISTRY.md`, mở `Read-on-Demand` khi cần):** '
+        + (', '.join(f'`{c.name}`' for c in deferred_contracts) or '*(không có)*')
+    )
+    lines_out.append(f'- **ADRs bắt buộc đọc toàn văn cho `{mod_id}` ({len(must_read_adrs)}/{len(must_read_adrs) + len(deferred_adrs)}):**')
+    for adr in must_read_adrs:
+        lines_out.append(f'  - `01-architecture/decisions/{adr.name}`')
+    lines_out.append(
+        f'- **ADRs ngoài phạm vi trực tiếp ({len(deferred_adrs)} — chỉ tra tóm tắt Mục 4 `CONTRACTS-REGISTRY.md`, mở `Read-on-Demand` khi cần):** '
+        + (', '.join(f'`{adr.name}`' for adr in deferred_adrs) or '*(không có)*')
+    )
 
     lines_out.extend([
         '',

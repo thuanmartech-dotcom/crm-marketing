@@ -24,6 +24,7 @@ def _valid_module_text(baseline_sha: str) -> str:
 - **Approved_By:** Chủ dự án
 - **Decision_Ref:** CR-TEST-001
 - **Approved_At:** 2026-11-16
+- **Implementation_Complexity:** `M` *(P0 Thin-Slice chuẩn)*
 
 ## 2. Requirement trace
 
@@ -34,6 +35,31 @@ def _valid_module_text(baseline_sha: str) -> str:
 | `M91-F02` | `L105` | Read widget | `M91` | `### 3.2 M91-F02` | P0 | In Scope | `M91-AC02`, `[OPEN-GAP: GAP-01]` | `Not Run` |
 
 ## 3. Hành vi
+
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng
+
+#### 3.0A.1. Kiến trúc Luồng Xử lý
+
+Nối `M91-F01` và `M91-F02` qua cổng `M14`.
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`UF-M91-01`)
+
+```mermaid
+flowchart TD
+  subgraph SG_OP["Vai trò: Operator (AGENCY)"]
+    S00(["Bắt đầu: Mở danh sách Widget"]) --> S01["S01: Bấm Tạo Widget mới"]
+  end
+  subgraph SG_SYS["Hệ thống: M91 & C14"]
+    S01 --> G01{{"G01: Đủ quyền C14 & đúng scope?"}}
+    G01 -- "Không đủ quyền" --> B01[["B01: Từ chối Non-Disclosure (404/403)"]]
+    G01 -- "Hợp lệ" --> S02["S02: Lưu Widget_Items & ghi Audit"]
+  end
+  S02 --> S99(["Kết thúc: Hiển thị Widget vừa tạo"])
+```
+
+| Flow / Bước | Vai trò & Bề mặt | Mxx-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-M91-01 / S01..S99` | `Operator (AGENCY)` / `Hệ thống` | `M91-F01`, `M91-F02` | `[MASTER]`, `[PROPOSED]` | `M91-AC01`, `M91-AC02` |
 
 ### 3.1. `M91-F01` — Create Widget
 
@@ -69,11 +95,24 @@ erDiagram
 | `Widget_Items` | `[MASTER] L100` | `code varchar(50) NN`, `title text NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL` | `Nhóm A`; `UNIQUE (tenant_id, workspace_id, code)` |
 | `Widget_Audit_Logs` | `[PROPOSED] ADR-004` | `event_code varchar(50) NN`, `actor_id uuid NN`, `occurred_at timestamptz NN` | `Nhóm C` (Append-only immutable) |
 
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm
+
+| Vai trò Nghiệp vụ | Hành động / Command | Phạm vi Dữ liệu (`Scope`) | Trường Che (`Field Masking`) & Non-Disclosure | Điều kiện Duyệt kép |
+|---|---|---|---|---|
+| `Operator (AGENCY)` | `CreateWidget`, `ReadWidget` | `Workspace` | Trả `404/403` không lộ sự tồn tại ngoài scope | `N/A` |
+
 ## 5. UI/operations
 
-Hỗ trợ đủ 4 trạng thái Empty / Loading / Error / Conflict và logging ẩn PII.
+- Hỗ trợ đủ 4 trạng thái Empty / Loading / Error / Conflict và logging ẩn PII.
+- **Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`):** Chỉ bắt buộc nhập `code` và `title` ở bước tạo nhanh.
+- **Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`):** `N/A — module nội bộ không phát hành biểu mẫu in hay tin nhắn ZNS`.
 
 ## 6. Migration và gate
+
+### 6.1. Chiến lược Migration & Dữ liệu Sống
+
+- **Nâng cấp Kỹ thuật:** Clean install & upgrade idempotent (`INV-15`).
+- **Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`):** Chỉ nạp các `Widget_Items` đang `ACTIVE` từ bảng cũ sau khi chuẩn hóa mã `code` duy nhất; tắt phát thông báo khi import lịch sử.
 
 ### 6.2. Ma trận Kiểm thử & Cổng Nghiệm thu
 
@@ -86,6 +125,8 @@ Hỗ trợ đủ 4 trạng thái Empty / Loading / Error / Conflict và logging 
 
 def _valid_contract_text() -> str:
     return """# Contract C91 — Widget Port
+
+- **Status:** `Draft (Surface Frozen)`
 
 ## 1. Bảng chuẩn Contract
 
@@ -169,6 +210,7 @@ def _valid_slice_text(baseline_sha: str) -> str:
 - **Approved_By:** Chủ dự án
 - **Decision_Ref:** CR-TEST-001
 - **Approved_At:** 2026-11-16
+- **Implementation_Complexity:** `M` *(P0 Thin-Slice chuẩn)*
 
 ## 2. Phạm vi và Ranh giới
 
@@ -318,7 +360,7 @@ Tóm tắt ngắn.
         self.assertEqual(res['missing_function_subsections'], ['M91-F02'])
 
     def test_trace_test_id_missing_from_matrix_fails(self) -> None:
-        txt = _valid_module_text(self.baseline_sha).replace('`M91-AC02`', '`M91-MISSING-99`', 1)
+        txt = _valid_module_text(self.baseline_sha).replace('`M91-AC02`, `[OPEN-GAP: GAP-01]`', '`M91-MISSING-99`', 1)
         res = self._run_module_fixture(txt)
         self.assertFalse(res['passed'])
         self.assertIn('M91-MISSING-99', res['missing_test_matrix_ids'])
@@ -474,6 +516,293 @@ Tóm tắt ngắn.
             registered_gaps=self.real_gaps,
         )
         self.assertTrue(sl01['passed'], sl01)
+
+    def test_new_module_missing_user_flow_fails(self) -> None:
+        base = _valid_module_text(self.baseline_sha)
+        stripped = base.split('### 3.0A.')[0] + '### 3.1. `M91-F01`' + base.split('### 3.1. `M91-F01`')[1]
+        res = self._run_module_fixture(stripped)
+        self.assertFalse(res['passed'])
+        self.assertIn('missing_30a_flowchart', res['user_flow_issues'])
+        self.assertIn('missing_uf_trace_table', res['user_flow_issues'])
+
+    def test_user_flow_orphan_test_or_untraced_uf_id_fails(self) -> None:
+        orphan_test = _valid_module_text(self.baseline_sha).replace(
+            '`M91-AC01`, `M91-AC02`',
+            '`M91-AC01`, `M91-UF-ORPHAN-99`',
+        )
+        res1 = self._run_module_fixture(orphan_test)
+        self.assertFalse(res1['passed'])
+        self.assertIn('M91-UF-ORPHAN-99', res1['missing_test_matrix_ids'])
+
+        untraced_uf = _valid_module_text(self.baseline_sha).replace(
+            '### 3.2. `M91-F02` — Read Widget',
+            '#### Luồng chi tiết `UF-M91-02` — Nhánh xung đột\n\n### 3.2. `M91-F02` — Read Widget',
+        )
+        res2 = self._run_module_fixture(untraced_uf)
+        self.assertFalse(res2['passed'])
+        self.assertTrue(any('untraced_uf_ids:UF-M91-02' in x for x in res2['user_flow_issues']), res2)
+
+    def test_tier2_h4_passes_while_nested_h3_inside_3x_fails(self) -> None:
+        good_h4 = _valid_module_text(self.baseline_sha).replace(
+            '| `UF-M91-01 / S01..S99` | `Operator (AGENCY)` / `Hệ thống` | `M91-F01`, `M91-F02` | `[MASTER]`, `[PROPOSED]` | `M91-AC01`, `M91-AC02` |',
+            '| `UF-M91-01 / S01..S99` | `Operator (AGENCY)` / `Hệ thống` | `M91-F01`, `M91-F02` | `[MASTER]`, `[PROPOSED]` | `M91-AC01`, `M91-AC02` |\n'
+            '| `UF-M91-02 / E01..E03` | `Operator (AGENCY)` | `M91-F01` | `[PROPOSED]` | `M91-AC01` |',
+        ).replace(
+            '### 3.2. `M91-F02` — Read Widget',
+            '#### Luồng chi tiết `UF-M91-02` — Nhánh lỗi\n\n```mermaid\nflowchart TD\n  E01["E01: Lỗi 409"] --> E02["E02: Giữ nguyên Draft"]\n```\n\n### 3.2. `M91-F02` — Read Widget',
+        )
+        res_good = self._run_module_fixture(good_h4)
+        self.assertTrue(res_good['passed'], res_good)
+
+        bad_nested_h3 = _valid_module_text(self.baseline_sha).replace(
+            '- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Dùng `Idempotency-Key` trong bảng outbox cùng transaction.',
+            '### 3.1.1. Luồng chi tiết sai cấp heading\n\n- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Dùng `Idempotency-Key` trong bảng outbox cùng transaction.',
+        )
+        res_bad = self._run_module_fixture(bad_nested_h3)
+        self.assertFalse(res_bad['passed'])
+        self.assertIn('nested_h3_heading_disallowed_use_h4', res_bad['incomplete_function_subparts'].get('M91-F01', []))
+
+    def test_mermaid_html_br_or_unbalanced_subgraph_in_uf_fails(self) -> None:
+        bad_br = _valid_module_text(self.baseline_sha).replace(
+            'S01["S01: Bấm Tạo Widget mới"]',
+            'S01["S01: Bấm Tạo<br/>Widget mới"]',
+        )
+        res_br = self._run_module_fixture(bad_br)
+        self.assertFalse(res_br['passed'])
+        self.assertTrue(any('html_tag_disallowed' in x for x in res_br['user_flow_issues']), res_br)
+
+        bad_sub = _valid_module_text(self.baseline_sha).replace(
+            '  subgraph SG_OP["Vai trò: Operator (AGENCY)"]\n    S00(["Bắt đầu: Mở danh sách Widget"]) --> S01["S01: Bấm Tạo Widget mới"]\n  end',
+            '  subgraph SG_OP["Vai trò: Operator (AGENCY)"]\n    S00(["Bắt đầu: Mở danh sách Widget"]) --> S01["S01: Bấm Tạo Widget mới"]',
+        )
+        res_sub = self._run_module_fixture(bad_sub)
+        self.assertFalse(res_sub['passed'])
+        self.assertTrue(any('unbalanced_subgraph' in x for x in res_sub['user_flow_issues']), res_sub)
+
+    def test_pre_upgrade_module_exempt_until_require_user_flow_flag(self) -> None:
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        m14_path = vms.SPECS / 'modules' / 'M14-ORG-ACCESS-DELEGATION.md'
+        res_default = vms.check_module_file(
+            m14_path,
+            self.baseline_sha,
+            owned_map,
+            known_surface=self.real_surface,
+            required_funcs_map=req_funcs,
+            registered_gaps=self.real_gaps,
+        )
+        self.assertTrue(res_default['passed'], res_default)
+        res_strict_uf = vms.check_module_file(
+            m14_path,
+            self.baseline_sha,
+            owned_map,
+            known_surface=self.real_surface,
+            required_funcs_map=req_funcs,
+            registered_gaps=self.real_gaps,
+            require_user_flow=True,
+        )
+        self.assertFalse(res_strict_uf['passed'])
+        self.assertTrue(res_strict_uf['user_flow_issues'])
+
+    def test_new_module_missing_ba_v2_elements_fails(self) -> None:
+        stripped = (
+            _valid_module_text(self.baseline_sha)
+            .replace('- **Implementation_Complexity:** `M` *(P0 Thin-Slice chuẩn)*\n', '')
+            .split('### 4.5.')[0]
+            + '## 5. UI/operations\n\nHỗ trợ 4 trạng thái cơ bản.\n\n## 6. Migration và gate\n\n### 6.2. Ma trận Kiểm thử & Cổng Nghiệm thu'
+            + _valid_module_text(self.baseline_sha).split('### 6.2. Ma trận Kiểm thử & Cổng Nghiệm thu')[1]
+        )
+        res = self._run_module_fixture(stripped)
+        self.assertFalse(res['passed'])
+        self.assertEqual(
+            set(res['ba_v2_issues']),
+            {
+                'missing_implementation_complexity',
+                'missing_45_role_masking_matrix',
+                'missing_ux_progressive_disclosure',
+                'missing_document_message_templates',
+                'missing_inflight_business_cutover',
+            },
+        )
+
+    def test_pre_ba_v2_module_exempt_until_require_ba_v2_flag(self) -> None:
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        m14_path = vms.SPECS / 'modules' / 'M14-ORG-ACCESS-DELEGATION.md'
+        res_default = vms.check_module_file(
+            m14_path,
+            self.baseline_sha,
+            owned_map,
+            known_surface=self.real_surface,
+            required_funcs_map=req_funcs,
+            registered_gaps=self.real_gaps,
+        )
+        self.assertTrue(res_default['passed'], res_default)
+        self.assertEqual(res_default['ba_v2_issues'], [])
+
+        res_strict_ba = vms.check_module_file(
+            m14_path,
+            self.baseline_sha,
+            owned_map,
+            known_surface=self.real_surface,
+            required_funcs_map=req_funcs,
+            registered_gaps=self.real_gaps,
+            require_ba_v2=True,
+        )
+        self.assertFalse(res_strict_ba['passed'])
+        self.assertTrue(res_strict_ba['ba_v2_issues'])
+
+    def test_wave2_draft_modules_pass_unexempted_user_flow_and_ba_v2(self) -> None:
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        for fname in (
+            'M01-CDP-IDENTITY-MERGE.md',
+            'M02-LEAD-DEAL-PIPELINE.md',
+            'M03-OMNICHANNEL-INBOX.md',
+        ):
+            self.assertNotIn(fname, vms.PRE_USER_FLOW_MODULES)
+            self.assertNotIn(fname, vms.PRE_BA_V2_MODULES)
+            res = vms.check_module_file(
+                vms.SPECS / 'modules' / fname,
+                self.baseline_sha,
+                owned_map,
+                known_surface=self.real_surface,
+                required_funcs_map=req_funcs,
+                registered_gaps=self.real_gaps,
+            )
+            self.assertTrue(res['passed'], f'{fname}: {res}')
+            self.assertTrue(res['has_user_flow'], fname)
+            self.assertTrue(res['has_ba_v2'], fname)
+            self.assertEqual(res['user_flow_issues'], [])
+            self.assertEqual(res['ba_v2_issues'], [])
+
+    def test_cross_doc_consistency_catches_wave2_manifest_and_readme_drift(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        original_read_text = Path.read_text
+
+        def stale_manifest(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave2_specs']['M02'] = 'Not_Started'
+                data['wave2_specs'].pop('C02', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            return txt
+
+        with patch.object(Path, 'read_text', stale_manifest):
+            res_manifest = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_manifest['passed'])
+        self.assertTrue(
+            any('wave2_specs[M02] is Not_Started' in x for x in res_manifest['issues']),
+            res_manifest['issues'],
+        )
+        self.assertTrue(
+            any('M02-DEAL-WON-HANDOFF.md' in x and 'C02' in x for x in res_manifest['issues']),
+            res_manifest['issues'],
+        )
+
+        def stale_readme(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p == vms.SPECS / 'README.md':
+                return txt.replace('[M02-LEAD-DEAL-PIPELINE.md](modules/M02-LEAD-DEAL-PIPELINE.md)', '—')
+            return txt
+
+        with patch.object(Path, 'read_text', stale_readme):
+            res_readme = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_readme['passed'])
+        self.assertTrue(
+            any('02-specs/README.md' in x and 'M02-LEAD-DEAL-PIPELINE.md' in x for x in res_readme['issues']),
+            res_readme['issues'],
+        )
+
+    def test_wave3_and_wave4_modules_pass_unexempted_user_flow_and_ba_v2(self) -> None:
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        for fname in (
+            'M13-APPOINTMENTS-RESOURCES.md',
+            'M07-CATALOG-QUOTING.md',
+            'M08-CONTRACTS-ONBOARDING.md',
+            'M09-AR-RECEIPTS-RECONCILIATION.md',
+            'M10-COMMISSIONS-PAYOUTS.md',
+            'M17-BUDGETS-MEDIA-FUNDING.md',
+            'M15-BRIEF-STRATEGY-IMC-LAUNCH.md',
+            'M11-TICKETS-SLA-INCIDENTS.md',
+            'M12-VOC-CSAT-CX-RECOVERY.md',
+        ):
+            self.assertNotIn(fname, vms.LEGACY_EXEMPT_MODULES)
+            self.assertNotIn(fname, vms.PRE_USER_FLOW_MODULES)
+            self.assertNotIn(fname, vms.PRE_BA_V2_MODULES)
+            res = vms.check_module_file(
+                vms.SPECS / 'modules' / fname,
+                self.baseline_sha,
+                owned_map,
+                known_surface=self.real_surface,
+                required_funcs_map=req_funcs,
+                registered_gaps=self.real_gaps,
+            )
+            self.assertTrue(res['passed'], f'{fname}: {res}')
+            self.assertTrue(res['has_user_flow'], fname)
+            self.assertTrue(res['has_ba_v2'], fname)
+            self.assertEqual(res['user_flow_issues'], [])
+            self.assertEqual(res['ba_v2_issues'], [])
+
+    def test_wave4_manifest_drift_intra_symmetry_and_step20b_guard(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        original_read_text = Path.read_text
+
+        # 1. Manifest drift on wave4_specs (M15/C15) is caught
+        def stale_wave4_manifest(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave4_specs']['M15'] = 'Not_Started'
+                data['wave4_specs'].pop('C15', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            return txt
+
+        with patch.object(Path, 'read_text', stale_wave4_manifest):
+            res_w4 = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_w4['passed'])
+        self.assertTrue(
+            any('wave4_specs[M15] is Not_Started' in x for x in res_w4['issues']),
+            res_w4['issues'],
+        )
+        self.assertTrue(
+            any('M15-CAMPAIGN-LAUNCH-EVENTS.md' in x and 'C15' in x for x in res_w4['issues']),
+            res_w4['issues'],
+        )
+
+        # 2. Intra-Wave 4 undeclared/unlisted consumer drift is caught in default mode
+        def broken_intra_wave4(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'M12-VOC-RECOVERY-CAPA-EVENTS.md':
+                return txt.replace(
+                    '| `M15.CampaignLifecycleTransitioned`',
+                    '| `M11.NonExistentTicketEvent`, `M15.CampaignLifecycleTransitioned`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', broken_intra_wave4):
+            intra_issues = vms._check_cross_contract_symmetry(strict_wave4=False)
+        self.assertTrue(
+            any('M11.NonExistentTicketEvent' in x for x in intra_issues),
+            intra_issues,
+        )
+
+        # 3. strict_wave4 respects explicit M16 Pending Step 20b Back-Sync tags on C12
+        strict_issues = vms._check_cross_contract_symmetry(strict_wave4=True)
+        self.assertFalse(
+            any('M16.DeliverableReworkRequested' in x and 'M12' in x for x in strict_issues),
+            strict_issues,
+        )
+        self.assertFalse(
+            any('M16.ClientWaitIntervalRecorded' in x and 'M12' in x for x in strict_issues),
+            strict_issues,
+        )
 
 
 if __name__ == '__main__':

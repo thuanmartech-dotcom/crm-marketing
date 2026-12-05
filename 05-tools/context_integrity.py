@@ -45,11 +45,47 @@ def context_issues(root=ROOT, check_registry=True):
         return issues
     manifest_path = root / '03-planning/agent/active-task.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    for key in manifest.get('wave1_specs', {}):
-        folder = 'contracts' if key.startswith('C') else ('slices' if key.startswith('SL') else 'modules')
-        prefix = 'M' + key[1:] if key.startswith('C') else key
-        if not list((root / '02-specs' / folder).glob(prefix + '-*.md')):
-            issues.append('Missing reviewed source: ' + key)
+    legacy_modules = {
+        'M18-BI-REPORTING-EXPANSION.md',
+        'M21-PARTNER-BUSINESS-RESULTS.md',
+        'M22-HUMAN-RESOURCES.md',
+    }
+    declared_active: set[str] = set()
+    for wave_field in ('wave1_specs', 'wave2_specs', 'wave3_specs', 'wave4_specs', 'wave5_specs'):
+        spec_map = manifest.get(wave_field, {})
+        if not isinstance(spec_map, dict):
+            continue
+        for key, status_val in spec_map.items():
+            folder = 'contracts' if key.startswith('C') else ('slices' if key.startswith('SL') else 'modules')
+            prefix = 'M' + key[1:] if key.startswith('C') else key
+            matches = list((root / '02-specs' / folder).glob(prefix + '-*.md'))
+            if wave_field == 'wave1_specs':
+                declared_active.add(key)
+                if not matches:
+                    issues.append('Missing reviewed source: ' + key)
+            elif status_val != 'Not_Started':
+                declared_active.add(key)
+                if not matches:
+                    issues.append(f'Missing active {wave_field} source: {key}')
+            elif matches and not any(m.name in legacy_modules for m in matches):
+                issues.append(f'Spec/contract exists on disk while {wave_field}[{key}] is Not_Started: {matches[0].name}')
+
+    modules_dir = root / '02-specs/modules'
+    if modules_dir.is_dir():
+        for mpath in sorted(modules_dir.glob('M*-*.md')):
+            if mpath.name in legacy_modules:
+                continue
+            mod_key = mpath.name.split('-')[0]
+            if mod_key not in declared_active:
+                issues.append(f'Undeclared or Not_Started module spec on disk: {mpath.name} ({mod_key})')
+    contracts_dir = root / '02-specs/contracts'
+    if contracts_dir.is_dir():
+        for cpath in sorted(contracts_dir.glob('M*-*.md')):
+            mod_part = cpath.name.split('-')[0]
+            if re.match(r'^M\d{2}$', mod_part):
+                con_key = 'C' + mod_part[1:]
+                if con_key not in declared_active:
+                    issues.append(f'Undeclared or Not_Started contract on disk: {cpath.name} ({con_key})')
     for name in manifest.get('read_first', []):
         if not (manifest_path.parent / name).is_file():
             issues.append('Missing read_first source: ' + name)
@@ -135,7 +171,15 @@ def find_inv27_erasure_issues(text: str, label: str = '<doc>') -> list[str]:
                 for m in pat.finditer(clause):
                     before = clause[max(0, m.start() - 100):m.start()]
                     after = clause[m.end():m.end() + 60]
-                    if _PRE_NEGATION_RE.search(before) or _POST_DEPRECATED_RE.search(after):
+                    matched_str = m.group(0)
+                    tail_before_once = re.sub(r'\b(?:1|một)\s+lần\s*$', '', matched_str, flags=re.I)
+                    inline_neg = False
+                    neg_matches = list(_PRE_NEGATION_RE.finditer(tail_before_once))
+                    if neg_matches:
+                        after_last_neg = tail_before_once[neg_matches[-1].end():]
+                        if not re.search(r'\b(?:nhưng|song|tuy\s+nhiên|mà\s+chỉ|còn|but|however)\b', after_last_neg, re.I):
+                            inline_neg = True
+                    if _PRE_NEGATION_RE.search(before) or _POST_DEPRECATED_RE.search(after) or inline_neg:
                         continue
                     issues.append(f'{label}:{lineno}: active doc contains disallowed {kind} (INV-27/ADR-004): {m.group(0).strip()}')
     return issues
@@ -222,6 +266,63 @@ def wave_guard_issues(root=ROOT):
                 issues.append(f'{fpath.name} ({heading_pat}): privacy_erasure_system_role missing NOBYPASSRLS/NOSUPERUSER isolation (ADR-005)')
             if 'Nhóm C' not in combined or 'Audit_Logs' not in combined:
                 issues.append(f'{fpath.name} ({heading_pat}): privacy_erasure_system_role must explicitly exclude Nhóm C / Audit_Logs (ADR-004)')
+
+    # Rule 5 (GM3-09 / AUD-W3-M09): Cross-check Nhóm A Content-Immutable (INV-27) & Wave 3 Nhóm C tables against C20 & M23 §6.1 / S-T08.
+    m23_path = root / '02-specs/modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md'
+    c20_path = root / '02-specs/contracts/M20-SUPPRESSION-PRIVACY-GATE.md'
+    modules_dir = root / '02-specs/modules'
+    if m23_path.is_file() and modules_dir.is_dir():
+        m23_txt = m23_path.read_text(encoding='utf-8')
+        m23_sec61 = _extract_heading_section(m23_txt, r'6\.1\b', 3)
+        m23_role_lines = '\n'.join(ln for ln in m23_sec61.splitlines() if 'privacy_erasure_system_role' in ln)
+        m23_st08_lines = '\n'.join(ln for ln in m23_txt.splitlines() if ln.startswith('|') and 'S-T08' in ln)
+        c20_erasure_lines = ''
+        if c20_path.is_file():
+            c20_erasure_lines = '\n'.join(
+                ln for ln in c20_path.read_text(encoding='utf-8').splitlines()
+                if 'M20.SubjectErasureExecuted' in ln and 'Nhóm A Content-Immutable' in ln
+            )
+        for mpath in sorted(modules_dir.glob('M*-*.md')):
+            mod_m = re.match(r'^(M\d{2})-', mpath.name)
+            if not mod_m:
+                continue
+            mod_id = mod_m.group(1)
+            sec42 = _extract_heading_section(mpath.read_text(encoding='utf-8'), r'4\.2\b', 3)
+            if not sec42:
+                continue
+            stop_b = re.search(r'^(?:####\s*B\.|>\s*\*\*Các Thực thể Tham chiếu)', sec42, re.M | re.I)
+            if stop_b:
+                sec42 = sec42[:stop_b.start()]
+            for line in sec42.splitlines():
+                sline = line.strip()
+                if not sline.startswith('|') or re.match(r'^\|[\s:-]+(?:\|[\s:-]+)*\|?$', sline):
+                    continue
+                cells = [c.strip() for c in re.split(r'(?<!\\)\|', sline.strip('|'))]
+                if len(cells) < 3:
+                    continue
+                idx = 1 if cells[0].isdigit() and len(cells) >= 4 else 0
+                tmatch = re.search(r'`([A-Z][A-Za-z0-9_]+)`', cells[idx])
+                if not tmatch:
+                    continue
+                tname = tmatch.group(1)
+                qualified = f'{mod_id}.{tname}'
+                is_content_immutable_scrub = (
+                    'redacted_deletion_ledger_ids' in sline
+                    and bool(re.search(r'Content-Immutable', sline, re.I))
+                )
+                if is_content_immutable_scrub:
+                    if qualified not in m23_role_lines:
+                        issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (6.1): missing Content-Immutable table {qualified} in privacy_erasure_system_role allowlist')
+                    if qualified not in m23_st08_lines:
+                        issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (S-T08): missing Content-Immutable table {qualified} in S-T08 allowlist')
+                    if c20_erasure_lines and qualified not in c20_erasure_lines:
+                        issues.append(f'M20-SUPPRESSION-PRIVACY-GATE.md (3.2): missing Content-Immutable table {qualified} in SubjectErasureExecuted allowlist')
+                elif mod_id in {'M07', 'M08', 'M09', 'M10', 'M17', 'M15', 'M11', 'M12'} and re.search(r'Nhóm\s+C\b', sline):
+                    wave_lbl = 'Wave 4' if mod_id in {'M15', 'M11', 'M12'} else 'Wave 3'
+                    if qualified not in m23_role_lines:
+                        issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (6.1): missing {wave_lbl} Nhóm C exclusion {qualified}')
+                    if qualified not in m23_st08_lines:
+                        issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (S-T08): missing {wave_lbl} Nhóm C exclusion {qualified}')
     return issues
 
 
