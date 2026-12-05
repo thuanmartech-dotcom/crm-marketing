@@ -804,6 +804,99 @@ Tóm tắt ngắn.
             strict_issues,
         )
 
+    def test_wave5_modules_pass_unexempted_user_flow_and_ba_v2(self) -> None:
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        for fname in (
+            'M04-JOURNEY-AUTOMATION.md',
+            'M05-REFERRAL-LOYALTY.md',
+            'M06-AI-COPILOT-GOVERNED.md',
+            'M18-BI-REPORTING-EXPANSION.md',
+        ):
+            self.assertNotIn(fname, vms.LEGACY_EXEMPT_MODULES)
+            self.assertNotIn(fname, vms.PRE_USER_FLOW_MODULES)
+            self.assertNotIn(fname, vms.PRE_BA_V2_MODULES)
+            res = vms.check_module_file(
+                vms.SPECS / 'modules' / fname,
+                self.baseline_sha,
+                owned_map,
+                known_surface=self.real_surface,
+                required_funcs_map=req_funcs,
+                registered_gaps=self.real_gaps,
+            )
+            self.assertTrue(res['passed'], f'{fname}: {res}')
+            self.assertTrue(res['has_user_flow'], fname)
+            self.assertTrue(res['has_ba_v2'], fname)
+            self.assertEqual(res['user_flow_issues'], [])
+            self.assertEqual(res['ba_v2_issues'], [])
+
+    def test_wave5_manifest_drift_symmetry_auto_strict_and_step20b_guard(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        original_read_text = Path.read_text
+
+        # 1. Manifest drift on wave5_specs (M18/C18) is caught (M18 is no longer legacy-exempt)
+        def stale_wave5_manifest(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave5_specs']['M18'] = 'Not_Started'
+                data['wave5_specs'].pop('C18', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            return txt
+
+        with patch.object(Path, 'read_text', stale_wave5_manifest):
+            res_w5 = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_w5['passed'])
+        self.assertTrue(
+            any('wave5_specs[M18] is Not_Started' in x for x in res_w5['issues']),
+            res_w5['issues'],
+        )
+        self.assertTrue(
+            any('M18-METRIC-FACTS-EXPORT.md' in x and 'C18' in x for x in res_w5['issues']),
+            res_w5['issues'],
+        )
+
+        # 2. Intra-Wave 5 undeclared event drift is caught in default mode
+        def broken_intra_wave5(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'M18-METRIC-FACTS-EXPORT.md':
+                return txt.replace(
+                    '`M06.AiInferenceJobStatusChanged`',
+                    '`M06.AiInferenceJobStatusChanged`, `M06.NonExistentAiEvent`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', broken_intra_wave5):
+            intra_issues = vms._check_cross_contract_symmetry(strict_wave5=False)
+        self.assertTrue(
+            any('M06.NonExistentAiEvent' in x for x in intra_issues),
+            intra_issues,
+        )
+
+        # 3. strict_wave5 respects explicit M16 Pending Step 20b Back-Sync tags on C06 and passes clean repo
+        strict_issues = vms._check_cross_contract_symmetry(strict_wave5=True)
+        self.assertEqual(strict_issues, [])
+
+        # 4. Auto-enables full Wave 5 cross-wave symmetry when wave5_specs is promoted to Reviewed (Conditional)
+        def reviewed_w5_with_missing_upstream_consumer(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave5_specs']['M04'] = 'Reviewed (Conditional)'
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            if p.name == 'M01-IDENTITY-PROFILE-EVENTS.md':
+                return txt.replace('`M04`', '`M99`')
+            return txt
+
+        with patch.object(Path, 'read_text', reviewed_w5_with_missing_upstream_consumer):
+            auto_strict_issues = vms._check_cross_contract_symmetry(strict_wave5=False)
+        self.assertTrue(
+            any('M04' in x and 'M01.' in x for x in auto_strict_issues),
+            auto_strict_issues,
+        )
+
 
 if __name__ == '__main__':
     unittest.main()

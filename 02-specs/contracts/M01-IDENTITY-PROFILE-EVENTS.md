@@ -5,7 +5,7 @@
 - **Status:** `Reviewed (v1.0 — Quyết định Tầng 1 BLK-M01-01..04 chốt 2026-11-17; đã chỉnh hậu Fresh-Context Re-Audit & GM-04/05/07 theo DEC-20261118-WAVE1-2-GRILL-ME; Chủ dự án ký nâng Reviewed toàn Wave 2 ngày 2026-11-18; Documentation-Only)`
 - **Approved_Scope:** `Wave 2 M01 Public Identity & Profile Events Contract (C01 v1.0; 6 Sync Ports + 6 Published Events; Documentation-Only — application_tests: Not Run)`
 - **Approved_By:** `Chủ dự án`
-- **Decision_Ref:** `DEC-20261117-M01-CLARIFY-A1-A4; DEC-20261118-WAVE1-2-GRILL-ME; OWNER-SIGNOFF-WAVE2-REVIEWED-20261118; CR-20261122-M09-AR-FINANCE-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT`
+- **Decision_Ref:** `DEC-20261117-M01-CLARIFY-A1-A4; DEC-20261118-WAVE1-2-GRILL-ME; OWNER-SIGNOFF-WAVE2-REVIEWED-20261118; CR-20261122-M09-AR-FINANCE-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`
 - **Approved_At:** `2026-11-18` *(đồng bộ additive `M12` VoC/Recovery/CAPA [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md): `2026-11-22`; đồng bộ đóng Wave 4 `M11/M12/M15` `GM4-05`: `2026-11-23`; đồng bộ additive `M18` BI [C18](M18-METRIC-FACTS-EXPORT.md): `2026-12-04`)*
 - **Consumers:** `M02`, `M03`, `M04` ([M04](../modules/M04-JOURNEY-AUTOMATION.md) / [C04](M04-JOURNEY-ARBITRATION-EVENTS.md)), `M05` ([M05](../modules/M05-REFERRAL-LOYALTY.md) / [C05](M05-REFERRAL-LOYALTY-EVENTS.md)), `M06` ([M06](../modules/M06-AI-COPILOT-GOVERNED.md) / [C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md)), `M07`, `M08`, `M09`, `M11` ([M11](../modules/M11-TICKETS-SLA-INCIDENTS.md) / [C11](M11-TICKET-SLA-EVENTS.md)), `M12` ([M12](../modules/M12-VOC-CSAT-CX-RECOVERY.md) / [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md)), `M13`, `M14`, `M15` ([M15](../modules/M15-BRIEF-STRATEGY-IMC-LAUNCH.md) / [C15](M15-CAMPAIGN-LAUNCH-EVENTS.md)), `M18` ([M18](../modules/M18-BI-REPORTING-EXPANSION.md) / [C18](M18-METRIC-FACTS-EXPORT.md)), `M19`, `M20`, `M21`, `M24`
 - **Baseline:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`v1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`)
@@ -168,7 +168,9 @@ Dùng cho `M03-F01` (tiếp nhận hội thoại cần gắn danh tính hoặc q
 
 ### 2.2. Cổng 2 — `LookupAuthorizedProfileBatch` (`M01-F01/F03`, `C24-F01/F06`, `OC03`)
 
-Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm tắt đã lọc quyền và mask PII của `Contacts` / `Accounts` trong đúng `workspace_id` của phiên. Tự động resolve `MERGED_ALIAS` sang `survivor_id` khi `resolve_merged_aliases = true`, hoặc trả `identity_status = MERGED_ALIAS` khi `resolve_merged_aliases = false`.
+Dùng cho `M02`, `M03`, **`M05`**, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm tắt đã lọc quyền và mask PII của `Contacts` / `Accounts` trong đúng `workspace_id` của phiên. Tự động resolve `MERGED_ALIAS` sang `survivor_id` khi `resolve_merged_aliases = true`, hoặc trả `identity_status = MERGED_ALIAS` khi `resolve_merged_aliases = false`.
+
+- **Tín hiệu chống gian lận tùy chọn (`include_anti_fraud_signals` — `[PROPOSED]`, `decision_ref: DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`, `GM5-03`, `AUD-W5-C06`):** Cờ tùy chọn `include_anti_fraud_signals` (mặc định `false`) **CHỈ được cấp cho `M05 SERVICE_PRINCIPAL` hoặc `DATA_STEWARD`**; mọi yêu cầu đặt `include_anti_fraud_signals = true` từ `PORTAL_CLIENT` (hoặc caller ngoài danh sách được phép) bắt buộc từ chối ngay **`403 AUTH_RBAC_FORBIDDEN`**. Khi `include_anti_fraud_signals = true` và caller hợp lệ, `M01` điền bổ sung `contacts[].(primary_account_id, has_shared_hotline, email_domain_normalized)` và `accounts[].tax_code_hash_sha256` trích từ các cột có sẵn (`Contact_Account_Roles.is_primary`, `Contact_Points.is_shared_hotline`, `Accounts.tax_id_lookup_hash`) phục vụ cổng chống gian lận `M05-F02` mà không lộ PII nguyên văn.
 
 #### Input Schema (`LookupAuthorizedProfileBatchInput`)
 
@@ -183,6 +185,7 @@ Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm 
     "account_ids": ["uuid"],
     "include_masked_contact_points": "boolean",
     "resolve_merged_aliases": "boolean",
+    "include_anti_fraud_signals": "boolean (optional, default false — [PROPOSED] GM5-03: CHỈ cấp cho M05 SERVICE_PRINCIPAL hoặc DATA_STEWARD; trả 403 AUTH_RBAC_FORBIDDEN cho PORTAL_CLIENT)",
     "correlation_id": "uuid (NN)"
   }
 }
@@ -204,6 +207,9 @@ Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm 
         "primary_phone_masked": "string | null",
         "primary_email_masked": "string | null",
         "account_roles_count": "integer",
+        "primary_account_id": "uuid | null (chỉ điền khi include_anti_fraud_signals = true & caller hợp lệ từ Contact_Account_Roles.is_primary = true)",
+        "has_shared_hotline": "boolean | null (chỉ điền khi include_anti_fraud_signals = true & caller hợp lệ từ Contact_Points.is_shared_hotline)",
+        "email_domain_normalized": "string | null (chỉ điền khi include_anti_fraud_signals = true & caller hợp lệ — domain lowercase của email chính)",
         "has_active_legal_hold": "boolean",
         "row_version": "integer"
       }
@@ -216,6 +222,7 @@ Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm 
         "tax_country": "string | null (char(2))",
         "tax_scheme": "string | null",
         "tax_verification_status": "UNVERIFIED | VERIFIED | EXEMPT",
+        "tax_code_hash_sha256": "string | null (char(64) — chỉ điền khi include_anti_fraud_signals = true & caller hợp lệ từ Accounts.tax_id_lookup_hash)",
         "lifecycle_stage": "TARGET | ACTIVE | INACTIVE | ARCHIVED",
         "account_tier": "string | null",
         "has_active_legal_hold": "boolean",
@@ -241,6 +248,7 @@ Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm 
     "account_ids": ["eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"],
     "include_masked_contact_points": true,
     "resolve_merged_aliases": true,
+    "include_anti_fraud_signals": false,
     "correlation_id": "99999999-9999-4999-8999-999999999999"
   },
   "LookupAuthorizedProfileBatchOutput": {
@@ -255,6 +263,9 @@ Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm 
         "primary_phone_masked": "090***567",
         "primary_email_masked": null,
         "account_roles_count": 1,
+        "primary_account_id": null,
+        "has_shared_hotline": null,
+        "email_domain_normalized": null,
         "has_active_legal_hold": false,
         "row_version": 1
       }
@@ -267,6 +278,7 @@ Dùng cho `M02`, `M03`, `M06`, `M11`, `M13`, `M18`, `M21`, `M24` tra cứu tóm 
         "tax_country": "VN",
         "tax_scheme": "VN_MST",
         "tax_verification_status": "VERIFIED",
+        "tax_code_hash_sha256": null,
         "lifecycle_stage": "ACTIVE",
         "account_tier": "SME",
         "has_active_legal_hold": false,
@@ -712,7 +724,7 @@ Giao diện thực thi hoặc trình duyệt kép hợp nhất danh tính giữa
 | `C01-T01` | `ResolveOrCreateProvisionalContact` | Hai Zalo OA / Page khác nhau (`connection_id` khác) có cùng `provider_subject_id` $\rightarrow$ tạo `2` `Channel_Identities` & `2` Contact riêng biệt (`OC02`) | Not Run / No Repo | N/A (Docs-Only) | Not Run |
 | `C01-T02` | `ResolveOrCreateProvisionalContact` | Replay cùng `idempotency_key` với payload giống trả lại `contact_id` cũ; payload khác trả `409 IDEMPOTENCY_PAYLOAD_CONFLICT`; race cùng key khóa theo unique index (`M01-AC01`) | Not Run / No Repo | N/A (Docs-Only) | Not Run |
 | `C01-T03` | `ResolveOrCreateProvisionalContact` | Signed read/status/spam (`M19.InboundEventPersisted`) KHÔNG gọi `CREATE_PROVISIONAL_IF_MISSING` (`RV11`); nếu lưu `RECORD_ANONYMOUS_OR_QUARANTINE` chỉ ghi `Channel_Identities(contact_id = NULL)` tới khi promote nghiệp vụ (`5.18 L2895`) | Not Run / No Repo | N/A (Docs-Only) | Not Run |
-| `C01-T04` | `LookupAuthorizedProfileBatch` & `QueryFederatedTimeline360` | Hai `CLIENT` workspace dùng cùng email $\rightarrow$ cô lập hoàn toàn `404 RESOURCE_NOT_FOUND_OR_DENIED`; `client_version > db_version` $\rightarrow$ `401`; `client_version < db_version` $\rightarrow$ reload live ACL `M14`; Timeline không lộ count (`OC03`, `U17`) | Not Run / No Repo | N/A (Docs-Only) | Not Run |
+| `C01-T04` | `LookupAuthorizedProfileBatch` & `QueryFederatedTimeline360` | Hai `CLIENT` workspace dùng cùng email $\rightarrow$ cô lập hoàn toàn `404 RESOURCE_NOT_FOUND_OR_DENIED`; `client_version > db_version` $\rightarrow$ `401`; `client_version < db_version` $\rightarrow$ reload live ACL `M14`; Timeline không lộ count (`OC03`, `U17`); cờ `include_anti_fraud_signals = true` chỉ cấp `primary_account_id`, `has_shared_hotline`, `email_domain_normalized`, `tax_code_hash_sha256` cho `M05 SERVICE_PRINCIPAL` / `DATA_STEWARD` và trả `403 AUTH_RBAC_FORBIDDEN` cho `PORTAL_CLIENT` (`GM5-03`) | Not Run / No Repo | N/A (Docs-Only) | Not Run |
 | `C01-T05` | `M01.ContactMerged` & `M01.ContactUnmerged` | Merge giữ `origin_contact_id`, không đổi chủ chứng từ đã chốt (`L444`), cấm `OR` consent; Undo Merge khôi phục `identity_status` pre-merge (không tự nâng `PROVISIONAL` thành `VERIFIED`), giữ message mới ở `survivor` với `REASSIGN_REVIEW_REQUIRED` (`OC12`, `CX-U20`) | Not Run / No Repo | N/A (Docs-Only) | Not Run |
 | `C01-T06` | `BindOrVerifyIdentityEvidence` | Sai `expected_target_version` trả HTTP `409 CONTACT_VERSION_CONFLICT`; đúng version trả `200 OK` (`INV-28`); hồ sơ đã xóa trả `422 SUBJECT_ALREADY_ERASED_OR_SUPPRESSED`; vướng `Legal_Hold` trả `422 LEGAL_HOLD_OPERATION_BLOCKED` | Not Run / No Repo | N/A (Docs-Only) | Not Run |
 | `C01-T07` | `ResolveOrCreateProvisionalContact` (`GM-04`, `GM-05`, `INV-18`) | Khách mới nhắn tin qua `M03` chưa qua Triage nhận `lifecycle_stage = "SUBSCRIBER"`; UI truyền `default_country_code = "VN"` chuẩn hóa `09xx -> +849xx` trả `200 OK`, trong khi API nền thiếu mã vùng & thiếu `default_country_code` trả `422 INVALID_PHONE_MISSING_COUNTRY_CODE`; `CUTOVER_INFLIGHT` trùng SĐT trả `CONFLICT_CANDIDATE_QUEUED` + `suppress_automation_on_cutover = true`, cấm mặc định `Consent = GRANTED` và chặn `422 PARTNER_BUYER_SCOPE_FORBIDDEN` với bản ghi `M21` | Not Run / No Repo | N/A (Docs-Only) | Not Run |

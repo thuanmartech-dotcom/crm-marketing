@@ -1,6 +1,6 @@
 # Sổ Tra cứu Bề mặt Hợp đồng & Thực thể Toàn Hệ thống (`CONTRACTS-REGISTRY`)
 
-<!-- source-sha256: 9e72b5e3a8eb5e213da6f218352846e1128582e852577b1464e01aff2b0261b3 -->
+<!-- source-sha256: 4d304b3bc2a20a41331768a8e6c33b65f0c810c5fb3c42e0001b6ec94c911388 -->
 > **Tệp tự sinh bởi [build_module_context.py](../05-tools/build_module_context.py) — không sửa tay trực tiếp.**  
 > **Mục đích:** Chỉ mục tóm tắt Command, Event, Bảng SSoT, Enum và ADR; kích thước thay đổi theo nguồn. Các ô có `...` **chỉ bắt buộc mở đọc tiếp tại file nguồn đối với các Contract và ADR nằm trong danh sách liên quan trực tiếp (Lớp 2) của `context-<Mxx>.md`** (các module/contract ngoài phạm vi chỉ tra cứu tóm tắt tại đây và mở `Read-on-Demand` khi phát sinh điểm nối mới), giúp giữ context gọn mà không cần đọc lại toàn văn file `modules/` cũ. Khi cần sửa ngược (*Backward Drift*), cập nhật additive vào `contracts/*.md`, ghi `[PENDING-BACKSYNC]` vào [PROGRESS.md](../03-planning/agent/PROGRESS.md) và chạy lại `--build-registry`.
 
@@ -22,11 +22,13 @@
 | ↳ |  | C02-P04 / QueryAuthorizedPipelineContext / Query | `QueryAuthorizedPipelineContextInput`, `QueryAuthorizedPipelineContextOutput`, `ExampleQueryAuthorizedPipelineContextInput`, `E`... |
 | ↳ |  | C02-P05 / ListOpenPipelineItemsForPrincipal / M14-F06 | `ListOpenPipelineItemsForPrincipalInput`, `ListOpenPipelineItemsForPrincipalOutput`, `ExampleListOpenPipelineItemsForPrincipalI`... |
 | ↳ |  | C02-P06 / TransferPipelineOwnership / M14-F06 | `TransferPipelineOwnershipInput`, `TransferPipelineOwnershipOutput`, `ExampleTransferPipelineOwnershipInput`, `ExampleTransferP`... |
+| ↳ |  | C02-P07 / CreateAiApprovedActivity / Command | `CreateAiApprovedActivityInput`, `CreateAiApprovedActivityOutput`, `ExampleCreateAiApprovedActivityInput`, `ExampleCreateAiAppr`... |
 | [M03-INBOX-TRIAGE-HANDOFF](contracts/M03-INBOX-TRIAGE-HANDOFF.md) | `1.0` | TriageConversationSubject | `tenant_id`, `workspace_id`, `conversation_id`, `episode_no`, `triage_outcome`, `target_domain`, `existing_subject_type`, `exis`... |
 | ↳ |  | LinkOrUnlinkBusinessSubject | `tenant_id`, `workspace_id`, `action`, `conversation_id`, `expected_conversation_version`, `subject_type`, `target_entity_id`,... |
 | ↳ |  | SendScopedMessageFromDomain | `tenant_id`, `workspace_id`, `conversation_id`, `inbox_id`, `caller_module`, `channel`, `visibility`, `message_category`, `resp`... |
 | ↳ |  | ListOpenConversationsForPrincipal / TransferConversationOwnership | `tenant_id`, `workspace_id`, `mode`, `source_principal_id`, `include_resolved_dormant`, `cursor`, `page_size`, `target_principa`... |
 | ↳ |  | QueryAuthorizedConversationContext | `tenant_id`, `workspace_id`, `conversation_id`, `requester_domain`, `requester_principal_type`, `execution_mode`, `expected_per`... |
+| ↳ |  | C03-P06 / UpsertAiApprovedConversationDraft / Command | `tenant_id`, `workspace_id`, `caller_module`, `actor_type`, `reviewer_principal_id`, `expected_permission_version`, `conversati`... |
 | [M04-JOURNEY-ARBITRATION-EVENTS](contracts/M04-JOURNEY-ARBITRATION-EVENTS.md) | `1.0` | C04-P01 / QueryAuthorizedJourneyAndSegmentContext / M04-F01..06 | `tenant_id`, `workspace_id`, `legal_entity_id`, `branch_id`, `caller_principal_id`, `caller_actor_type`, `expected_permission_v`... |
 | ↳ |  | C04-P02 / ManageJourneyVersionLifecycle | `tenant_id`, `workspace_id`, `legal_entity_id`, `branch_id`, `business_line_id`, `actor_principal_id`, `actor_type`, `expected_`... |
 | ↳ |  | C04-P03 / EvaluateJourneyEntryAndEnrollment | `tenant_id`, `workspace_id`, `legal_entity_id`, `branch_id`, `business_line_id`, `actor_principal_id`, `actor_type`, `expected_`... |
@@ -41,13 +43,13 @@
 | ↳ |  | C05-P05 / ManageReferralPayoutBatchAndReversal / M05-F04 | `tenant_id`, `workspace_id`, `legal_entity_id`, `branch_id`, `business_line_id`, `actor_principal_id`, `expected_permission_ver`... |
 | ↳ |  | C05-P06 / ManageLoyaltyPointsReservationAndRedemption / M05-F07 | `tenant_id`, `workspace_id`, `legal_entity_id`, `actor_principal_id`, `expected_permission_version`, `idempotency_key`, `reques`... |
 | ↳ |  | C05-P07 / ManageAdvocateReviewAndCaseStudyAttestation / P2 | `tenant_id`, `workspace_id`, `legal_entity_id`, `actor_principal_id`, `expected_permission_version`, `idempotency_key`, `reques`... |
-| ↳ |  | C05-P08 / QueryReferralPeriodCloseReadiness / TransferReferralOwnership | `tenant_id`, `workspace_id`, `legal_entity_id`, `caller_principal_id`, `mode`, `finance_period_id`, `period_start`, `period_end`... |
+| ↳ |  | C05-P08 / QueryReferralPeriodCloseReadiness / TransferReferralOwnership | `tenant_id`, `workspace_id`, `legal_entity_id`, `caller_principal_id`, `expected_permission_version`, `mode`, `finance_period_i`... |
 | [M06-AI-COPILOT-PROVENANCE-EVENTS](contracts/M06-AI-COPILOT-PROVENANCE-EVENTS.md) | `1.0` | Query | `tenant_id`, `workspace_id`, `acting_user_principal_id`, `expected_permission_version`, `artifact_type`, `target_resource_type`... |
 | ↳ |  | Command | `tenant_id`, `workspace_id`, `acting_user_principal_id`, `expected_permission_version`, `task_type`, `purpose_code`, `source_re`... |
 | ↳ |  | Command | `tenant_id`, `workspace_id`, `reviewer_principal_id`, `reviewer_permission_version`, `draft_id`, `action`, `expected_draft_vers`... |
 | ↳ |  | `C06-P04 VerifyAiDraftApprovalToken` (`Query / Verification Port`) | `tenant_id`, `workspace_id`, `caller_module`, `approval_request_id`, `draft_id`, `draft_content_sha256`, `signed_verification_t`... |
-| ↳ |  | `C06-P05 EvaluateExplainableLeadScore` (`Command / Query`) | `tenant_id`, `workspace_id`, `actor_id`, `lead_id`, `scoring_mode`, `override_request`, `correlation_id`, `lead_score_id`, `rul`... |
-| ↳ |  | Query | `tenant_id`, `workspace_id`, `acting_user_principal_id`, `expected_permission_version`, `query_text`, `allowed_source_modules`,... |
+| ↳ |  | ENABLE_M06_RULE_SCORING_P1 / SL07A | `tenant_id`, `workspace_id`, `actor_id`, `lead_id`, `scoring_mode`, `override_request`, `correlation_id`, `lead_score_id`, `rul`... |
+| ↳ |  | Query / SL07A / SL07B | `tenant_id`, `workspace_id`, `acting_user_principal_id`, `expected_permission_version`, `query_text`, `allowed_source_modules`,... |
 | ↳ |  | Command | `tenant_id`, `workspace_id`, `actor_id`, `action`, `config_id`, `inference_job_id`, `vendor_code`, `target_circuit_state`, `exp`... |
 | ↳ |  | `C06-P08 ListOpenAiGovernanceItemsForPrincipal / TransferAiGovernanceOwnership` (`M14-F`... | `tenant_id`, `workspace_id`, `operation`, `source_principal_id`, `case_type`, `target_custodian_id`, `handover_request_id`, `co`... |
 | [M07-QUOTE-COMMITMENT](contracts/M07-QUOTE-COMMITMENT.md) | `1.0` | C07-P01 / QueryAuthorizedQuoteContext / Query | `tenant_id`, `workspace_id`, `actor_principal_id`, `actor_type`, `quote_id`, `quote_revision_id`, `include_lines`, `include_sow`... |
@@ -183,14 +185,14 @@
 | `M03` | **`M03.ResponseTargetBreached`** | `crm.m03.inbox.sla.breached`: `conversation_id`, `sla_episode_id`, `business_subject_id`, `clock_type`, `due_at`... | `M02`, `M11` (`C11` `2-Way Synced Wave 4`), `M16` (gọi `C16.CreateTaskByBusinessKey` nế... |
 | `M04` | `M04.JourneyVersionLifecycleChanged` | `journey_id`, `journey_code`, `journey_version_id`, `version_no`, `previous_status`, `new_status`, `transitioned`... | `M23` (`C23` — kiểm toán `self_approved_in_pilot_mode` ở `SOLO_PILOT` theo `INV-22` & ``... |
 | `M04` | `M04.JourneyInstanceEnrolled` | `journey_instance_id`, `journey_id`, `pinned_version_id`, `entry_dedup_key`, `trigger_event_type`, `contact_id`,... | `M01` (`C01` — đồng bộ `CUSTOMER_360_TIMELINE` / `JOURNEY_EVENT`), `M15` (`C15` — đối c... |
-| `M04` | `M04.JourneyStepExecutedOrHeld` | `step_execution_id`, `journey_instance_id`, `journey_id`, `pinned_version_id`, `step_code`, `step_kind`, `step_s`... | `M03` (`C03` — đồng bộ ngữ cảnh tin gửi qua `M04_JOURNEY`), `M24` (`M24-F05` cảnh báo S... |
-| `M04` | `M04.FrequencyArbitrationRecorded` | `frequency_reservation_id`, `journey_id`, `journey_instance_id`, `step_execution_id`, `cap_scope`, `arbitration_`... | `M12` (`C12` — đồng bộ trọng tài tần suất giữa khảo sát VoC và hành trình tự động), `M2`... |
+| `M04` | `M04.JourneyStepExecutedOrHeld` | `step_execution_id`, `journey_instance_id`, `journey_id`, `pinned_version_id`, `step_code`, `step_kind`, `step_s`... | `M03` (`C03` — đồng bộ ngữ cảnh hiển thị read-only lên CS Inbox; không dùng route gửi ``... |
+| `M04` | `M04.FrequencyArbitrationRecorded` | `frequency_reservation_id`, `caller_module`, `external_caller_ref_id?`, `contact_id`, `policy_version_id`, `jour`... | `M12` (`C12` — đồng bộ trọng tài tần suất giữa khảo sát VoC và hành trình tự động), `M2`... |
 | `M04` | `M04.JourneyInstanceCompletedOrExited` | `journey_instance_id`, `journey_id`, `pinned_version_id`, `contact_id`, `account_id`, `contract_id`, `final_stat`... | `M01` (`C01` — cập nhật `CUSTOMER_360_TIMELINE`), `M02` (`C02` — đối chiếu kết thúc chu... |
-| `M04` | `M04.AudienceSegmentRefreshed` | `segment_id`, `segment_code`, `owner_user_id`, `purpose_code`, `member_count`, `added_count`, `removed_count`, ``... | `M15` (`C15` — đồng bộ quy mô & độ tươi phân khúc mục tiêu chiến dịch tại `SL07`), `M24`... |
+| `M04` | `M04.AudienceSegmentRefreshed` | `segment_id`, `segment_code`, `owner_user_id`, `purpose_code`, `member_count`, `added_count`, `removed_count`, ``... | `M15` (`C15` — đồng bộ quy mô & độ tươi phân khúc mục tiêu chiến dịch tại `SL07A`), `M2`... |
 | `M05` | `M05.ReferralSubmittedOrEligibilityChanged` | `workspace_id`, `referral_id`, `referral_number`, `referrer_kind`, `referrer_contact_id`, `buyer_contact_id` *(``... | `M01` (`C01-P05` `REFERRAL`), `M02` (`C02`), `M04` (`C04`), **`M18` (`C18` — 2-Way Sync... |
-| `M05` | `M05.ReferralAttributionLockedOrAmended` | `workspace_id`, `referral_id`, `attribution_lock_id`, `lock_version`, `contract_id`, `beneficiary_route`, `c10_c`... | `M07` (`C07`), `M08` (`C08`), `M10` (`C10` — `U23-R`), **`M18` (`C18` — 2-Way Synced Wa... |
+| `M05` | `M05.ReferralAttributionLockedOrAmended` | `workspace_id`, `referral_id`, `attribution_lock_id`, `lock_version`, `contract_id` *(`uuid / null`)*, `bound_qu`... | `M07` (`C07`), `M08` (`C08`), `M10` (`C10` — `U23-R`), **`M18` (`C18` — 2-Way Synced Wa... |
 | `M05` | `M05.ReferralRewardPostedOrReversed` | `workspace_id`, `legal_entity_id`, `referral_id`, `attribution_lock_id`, `reward_ledger_entry_id`, `entry_type`,... | `M09` (`C09`), `M10` (`C10`), **`M18` (`C18` — 2-Way Synced Wave 5)**, `M24` (`M24-F05`... |
-| `M05` | `M05.ReferralPayoutBatchStatusChanged` | `workspace_id`, `legal_entity_id`, `payout_batch_id`, `batch_code`, `finance_period_id`, `batch_status`, `gross_`... | `M09` (`C09`), **`M18` (`C18` — 2-Way Synced Wave 5)**, `M23` (`M23-F05`), `M24` (`M24-`... |
+| `M05` | `M05.ReferralPayoutBatchStatusChanged` | `workspace_id`, `legal_entity_id`, `payout_batch_id`, `payout_batch_item_ids[]`, `batch_code`, `finance_period_i`... | `M09` (`C09`), **`M18` (`C18` — 2-Way Synced Wave 5)**, `M23` (`M23-F05`), `M24` (`M24-`... |
 | `M05` | `M05.LoyaltyPointsPostedOrReserved` | `workspace_id`, `loyalty_account_id`, `contact_id`, `loyalty_ledger_entry_id`, `point_reservation_id`, `entry_ty`... | `M01` (`C01-P05` `LOYALTY`), `M04` (`C04`), `M07` (`C07`), **`M18` (`C18` — 2-Way Synce... |
 | `M05` | `M05.AdvocateAttestationUpdatedOrRevoked` | `workspace_id`, `attestation_id`, `advocate_contact_id`, `advocate_account_id`, `attestation_kind`, `target_plat`... | `M01` (`C01-P05` `ADVOCACY`), `M04` (`C04`), **`M06` (`C06` — 2-Way Synced Wave 5 — `Ma`... |
 | `M06` | `M06.AiInferenceJobStatusChanged` | `inference_job_id`, `task_type`, `job_status`, `vendor_code`, `failure_reason_code`, `actor_id`, `prompt_tokens?`... | `M23` (`M23-F06`), `M24` (`M24-F05/F06`), **`M18` (`C18` — 2-Way Synced Wave 5)** |
@@ -262,7 +264,7 @@
 | `M15` | `M15.CampaignLifecycleTransitioned` | `campaign_id`, `campaign_code`, `campaign_purpose_scope`, `economic_scope`, `contract_id`, `order_id`, `budget_i`... | `M02` (đối chiếu `source_campaign_ref` cho `AGENCY_OWN_ACQUISITION`), **`M04` (`C04` —... |
 | `M15` | `M15.CampaignDailySpendRecorded` | `campaign_spend_daily_id`, `campaign_id`, `campaign_purpose_scope`, `budget_id`, `media_funding_auth_id`, `ad_ch`... | `M17` (`C17`), **`M18` (`C18` — 2-Way Synced Wave 5 — `CAC/ROAS/CPL`)**, `M24` (`M24-F06`) |
 | `M15` | `M15.ExperimentConcludedOrStopped` | `experiment_id`, `campaign_id`, `primary_kpi_code`, `observed_sample_size`, `min_required_sample_size`, `elapsed`... | **`M18` (`C18` — 2-Way Synced Wave 5)**, `M24` (`M24-F05`, `M24-F06`) |
-| `M15` | `M15.LearningItemSanitizedAndPublished` | `learning_item_id`, `source_module` (`M15 / M12 / M18`), `source_capa_id` (`uuid?`), `source_snapshot_id` (`uuid`... | **`M06` (`C06` — 2-Way Synced Wave 5 — nạp chỉ mục RAG qua `C20-P02` khi `ENABLE_M15_LE`... |
+| `M15` | `M15.LearningItemSanitizedAndPublished` | `learning_item_id`, `source_module` (`M15 / M12 / M18`), `source_capa_id` (`uuid?`), `source_snapshot_id` (`uuid`... | **`M06` (`C06` — 2-Way Synced Wave 5 — nạp chỉ mục RAG qua `C20-P02` ở `SL07B` khi `ENA`... |
 | `M16` | `M16.TaskCreated` | `task_id`, `workspace_id`, `work_type`, `visibility_scope` (`PRIVATE / PERSONAL / TEAM / PROJECT / EXPLICIT / WO`... | `M24-F06`, `M24-F05`, `M21`, `M11`, `M02`, `M03`, `M18` |
 | `M16` | `M16.TaskDeadlineOrAssignmentChanged` | `task_id`, `workspace_id`, `work_type`, `source_module`, `source_business_key`, `previous_due_at`, `effective_du`... | `M02`, `M24-F05`, `M24-F06`, `M18`, `M11` |
 | `M16` | `M16.TaskLifecycleOrStageChanged` | `task_id`, `workspace_id`, `project_id`, `deliverable_id`, `work_type`, `previous_lifecycle`, `new_lifecycle`, ``... | `M24-F06`, `M24-F05`, `M18`, `M02`, `M03`, `M11`, `M21` |
@@ -289,11 +291,11 @@
 | `M18` | `M18.ClosedLoopConversionExportStatusChanged` | `platform_export_intent_id`, `outcome_event_id`, `provider_code`, `dataset_binding_id`, `adjustment_kind`, `dedu`... | `M15` (`C15` — hiển thị độ phủ closed-loop trên chiến dịch), `M19`, `M20`, `M23` (`C23`... |
 | `M18` | `M18.ScheduledReportDeliveryExecuted` | `schedule_id`, `scheduled_slot_utc`, `m23_export_request_id?`, `m24_async_export_job_id?`, `asset_version_id?`,... | `M23` (`M23-F06/F07`), `M24` (`C24` — gửi thông báo chứa link `SEC03` qua `M24-F05` & c... |
 | `M19` | `M19.InboundEventPersisted` | `inbound_event_id`, `connection_id`, `provider`, `event_type`, `source_mode` (`LIVE / BACKFILL / REPLAY`), `sour`... | `M03`, `M01`, `M02`, `M09`, **`M15`** *(`P1` `SL07`)*, `M16`, `M21`, `M22` |
-| `M19` | `M19.OutboundDispatchResulted` | `outbound_intent_id`, `message_id`, `source_domain_ref`, `external_task_id`, `external_version`, `echo_operation`... | `M03`, `M04`, **`M05`** *(`C05` `P1` OFF ở `SL07`)*, `M07`, `M08`, `M12`, `M09`, **`M10`... |
+| `M19` | `M19.OutboundDispatchResulted` | `outbound_intent_id`, `message_id`, `source_domain_ref`, `external_task_id`, `external_version`, `echo_operation`... | `M03`, `M04`, **`M05`** *(`C05` `P1` OFF ở `SL07A`)*, `M07`, `M08`, `M12`, `M09`, **`M1`... |
 | `M19` | `M19.MessageReceiptUpdated` *(từ `Message_Status_Events` `ENTITY-L2823`... | `message_status_event_id`, `provider_event_id`, `outbound_intent_id`, `message_id`, `connection_id`, `channel`,... | `M03`, `M20`, `M04`, **`M05`**, `M12` |
 | `M19` | `M19.ConnectionHealthChanged` | `connection_id`, `provider`, `old_status`, `new_status` (`ACTIVE / DEGRADED / REAUTHORIZATION_REQUIRED / PAUSED`... | `M03`, `M16`, **`M18`** (`C18`), `M21`, `M22`, `M23-F08` |
 | `M19` | `M19.SyncCoverageGapReported` | `connection_id`, `checkpoint_id`, `stream_key`, `coverage_from`, `coverage_to`, `coverage_status` (`COMPLETE / P`... | `M03`, **`M15`**, `M16`, **`M18`** (`C18`), `M21`, `M23-F08` |
-| `M20` | `M20.EndpointSuppressed` | `suppression_id`, `parent_suppression_group_id`, `scope_tenant_wide`, `channel`, `endpoint_lookup_hash`, `hmac_k`... | `M19`, `M01`, `M03`, `M04`, **`M05`**, `M11`, `M12`, `M13`, `M21` |
+| `M20` | `M20.EndpointSuppressed` | `suppression_id`, `parent_suppression_group_id`, `scope_tenant_wide`, `channel`, `endpoint_lookup_hash`, `hmac_k`... | `M19`, `M01`, `M03`, `M04`, **`M05`**, `M11`, `M12`, `M13`, **`M18`**, `M21` |
 | `M20` | `M20.SubjectErasureExecuted` | `privacy_request_id`, `deletion_ledger_id`, `subject_hmac_sha256`, **`erased_subject_refs` (`[{"subject_type": "`... | `M01`, `M02`, **`M03`**, **`M04`**, **`M05`**, **`M06`**, **`M07`**, **`M08`**, **`M09`... |
 | `M20` | `M20.LegalHoldChanged` | `legal_hold_id`, `hold_code`, `target_scope_type` (`TENANT / WORKSPACE / CONTACT / ACCOUNT / LEAD / DEAL / ACTIV`... | `M14`, **`M01`**, **`M02`**, **`M03`**, **`M04`**, **`M05`**, **`M06`**, **`M07`**, **``... |
 | `M20` | `M20.DataIncidentEscalated` | `incident_id`, `severity` (`S1 / S2 / S3`), `awareness_at`, `notification_due_at`, `affected_connection_ids[]`,... | `M14`, `M19`, `M23-F08`, `M23-F02`, **`M04`**, **`M05`**, **`M06`** (`C06`), **`M11`**,... |
@@ -353,9 +355,9 @@
 | `M03` | **`M12.RecoveryCaseCreatedOrTriaged`**, **`M12.RecoveryCallbackRefusalRecorded`**, **`M12.Re`... | `C12`: Khi `M12` mở ca khắc phục `Recovery_Cases` gắn hội thoại gốc, `M03` liên kết `RECOVERY_CASE` (`recovery_case_id`) t... |
 | `M03` | **`M04.JourneyStepExecutedOrHeld`** (`C04`) | `C04`: Đồng bộ ngữ cảnh bước chăm sóc tự động theo hành trình đã gửi hoặc đang giữ (`HELD`) gắn với hội thoại/khách hàng t... |
 | `M03` | **`M06.AiDraftLifecycleUpdated`** (`C06`) | `C06`: Luồng ghi nội dung nháp phản hồi sạch Markdown Zero-Click (`INT28`) vào **`M03.Conversation_Drafts`** cá nhân của đ... |
-| `M04` | `M01.ContactMerged`, `M01.ContactUnmerged`, `M01.ContactProfileUpdated`, `M01.AccountRoleCha`... | (1) `ContactMerged` (`CX-U20`): nếu cả `survivor_id` và `merged_contact_id` đang cùng chạy trong một `journey_id`, giữ ins... |
+| `M04` | `M01.ContactMerged`, `M01.ContactUnmerged`, `M01.ContactProfileUpdated`, `M01.AccountRoleCha`... | (1) `ContactMerged` (`CX-U20`): nếu cả `survivor_id` và `merged_contact_id` đang cùng chạy trong cùng `(journey_id, subjec`... |
 | `M04` | `M02.LeadCreated`, `M02.LeadStatusOrHandoverChanged`, `M02.DealWonHandedOff`, `M02.DealLostO`... | (1) `LeadCreated` & `LeadStatusOrHandoverChanged`: xét điều kiện vào kịch bản `Lead tải tài liệu` / nuôi dưỡng qua `C04-P0`... |
-| `M04` | `M03.MessageDeliveryOrReadRecorded` | Đồng bộ trạng thái giao/đọc tin nhắn cho các bước hành trình gửi qua hội thoại Inbox `C03-P03 (caller_module = 'M04_JOURNE`... |
+| `M04` | `M03.MessageDeliveryOrReadRecorded` | Nhận biết khách hàng hoặc CS đã trao đổi/giao-đọc tin nhắn trên CS Inbox nhằm dừng hoặc kiểm dịch bước chăm sóc tự động ti... |
 | `M04` | `M07.QuoteSentToCustomer`, `M07.QuoteAccepted`, `M07.QuoteExpiredOrRejected` | Điều phối kịch bản `P0` *"Báo giá chưa phản hồi sau 2 ngày làm việc"* (`Master L615`): `QuoteSentToCustomer` đăng ký insta... |
 | `M04` | `M08.ContractActivated`, `M08.NoticeDeadlineApproaching`, `M08.ContractCancelledOrTerminated` | (1) `ContractActivated`: kích hoạt kịch bản `Onboarding` (`Master L616`) khi `source_mode = 'LIVE'` & `suppress_automation`... |
 | `M04` | `M09.ObligationCreatedOrAdjusted`, `M09.RefundReservedOrConfirmed` | (1) `ObligationCreatedOrAdjusted`: khi `dispute_active = true` hoặc `dunning_paused_by_dispute = true` hoặc `suppress_auto`... |
@@ -368,11 +370,11 @@
 | `M04` | `M17.CampaignProjectHealthUpdated` | Đọc trường chuẩn **`upsell_eligible`** (`boolean`): khi `upsell_eligible = false`, kiểm dịch/tạm dừng ngay các hành trình... |
 | `M04` | `M19.OutboundDispatchResulted`, `M19.MessageReceiptUpdated` | Đối chiếu kết quả gửi thực tế cho `source_domain_ref = 'm04_step'`: chuyển suất `Send_Frequency_Reservations` sang `CONSUM`... |
 | `M04` | `M20.EndpointSuppressed`, `M20.SubjectErasureExecuted`, `M20.LegalHoldChanged`, `M20.DataInc`... | (1) `EndpointSuppressed`: gọi `C04-P05` thoát ngay nhánh tiếp thị khớp `(channel, endpoint_lookup_hash, hmac_key_version,`... |
-| `M04` | `M23.ApprovalDecisionRecorded`, `M23.FeatureFlagUpdated` | (1) `ApprovalDecisionRecorded`: đồng bộ quyết định duyệt `JOURNEY_VERSION_ACTIVATION_APPROVAL` kiểm CAS `row_version` (`IN`... |
+| `M04` | `M23.ApprovalDecisionRecorded`, `M23.FeatureFlagUpdated` | (1) `ApprovalDecisionRecorded`: đồng bộ quyết định duyệt `JOURNEY_VERSION_ACTIVATION_APPROVAL` và `JOURNEY_UNKNOWN_OUTCOME`... |
 | `M04` | `M24.BulkCommandBatchCompleted`, `M24.QueueBackpressureStateChanged` | (1) `BulkCommandBatchCompleted`: ghi nhận kết quả thực thi lô bulk pause/cancel instance hoặc xác nhận hoàn tất Dry-Run pr... |
 | `M04` | `M05.ReferralSubmittedOrEligibilityChanged`, `M05.LoyaltyPointsPostedOrReserved`, `M05.Advoc`... | Điều phối hành trình chăm sóc người giới thiệu (`LIVE`), kịch bản nhắc điểm sắp hết hạn (`P2`) và thoát ngay nhánh mời Adv... |
 | `M04` | `M06.AiLeadScoreComputedOrOverridden` (`C06`) | Đồng bộ read-only `total_score`, `coverage_pct`, `unknown_factors[]`, `tier_label`, `human_override_tier`, `rule_policy_ve`... |
-| `M05` | `M01.ContactMerged` | Cập nhật con trỏ về `survivor_id` (giữ `origin_*_contact_id`); nếu `referrer` & `buyer` chập về cùng `survivor_id` thì chu... |
+| `M05` | `M01.ContactMerged` | Cập nhật con trỏ về `survivor_id` (giữ `origin_*_contact_id`); nếu `referrer` & `buyer` chập về cùng `survivor_id` thì bật... |
 | `M05` | `M01.ContactUnmerged` | Đánh dấu rà soát lại các `Referrals` / `Loyalty_Accounts` phát sinh sau `merged_at`, bảo toàn nguyên vẹn suppression & sna... |
 | `M05` | `M02.LeadCreated` | Liên kết `linked_m02_lead_id` cho Lead mang `source_channel = 'REFERRAL'` (chặn tự sinh thưởng nếu `intake_mode != 'LIVE'`... |
 | `M05` | `M02.LeadConvertedToDeal` | Gắn `linked_m02_deal_id` và tái kiểm va chạm Deal mở độc lập trên `M05-F02` (`M05-AC01`, `CMO-U26`). |
@@ -380,17 +382,17 @@
 | `M05` | `M02.DealLostOrReopened` | Đóng hoặc mở lại theo dõi cơ hội gắn với `Referrals` mà không xóa dấu vết giới thiệu. |
 | `M05` | `M04.JourneyInstanceEnrolled` | Đồng bộ trạng thái hành trình chăm sóc người giới thiệu / lời mời Advocate (`P2`). |
 | `M05` | `M04.JourneyInstanceCompletedOrExited` | Ghi nhận kết thúc/thoát nhánh mời Advocate hoặc nhắc bổ sung chứng cứ giới thiệu. |
-| `M05` | `M04.AudienceSegmentRefreshed` | Cập nhật tập đối tượng đủ điều kiện mời chương trình giới thiệu/Advocate (`SL07 / P2`). |
-| `M05` | `M07.QuoteAccepted` | Đánh dấu `benefit_grant_token` (nếu có gắn qua cổng duyệt `QUOTE_DISCOUNT_EXCEPTION`) chuyển sang `CONSUMED_ON_QUOTE` (vẫn... |
-| `M05` | `M07.QuoteSuperseded` | Chuyển liên kết `benefit_grant_token` sang revision mới hoặc nhả giữ chỗ điểm `P2` nếu revision mới bỏ ưu đãi. |
-| `M05` | `M07.QuoteExpiredOrRejected` | Nhả `benefit_grant_token` (`RELEASED_EXPIRED`) và hoàn lại `Loyalty_Point_Reservations` (`P2`) nếu chưa dùng. |
+| `M05` | `M04.AudienceSegmentRefreshed` | Cập nhật tập đối tượng đủ điều kiện mời chương trình giới thiệu/Advocate (`SL07A / P2`). |
+| `M05` | `M07.QuoteAccepted` | Đánh dấu `benefit_grant_token` (đã bind qua `C05-P04 VERIFY_AND_BIND_BENEFIT_TOKEN` & duyệt `QUOTE_DISCOUNT_EXCEPTION`) ch... |
+| `M05` | `M07.QuoteSuperseded` | Chuyển liên kết `benefit_grant_token` (`bound_quote_id`) sang revision mới hoặc nhả giữ chỗ điểm `P2` nếu revision mới bỏ... |
+| `M05` | `M07.QuoteExpiredOrRejected` | Nhả `benefit_grant_token` (`RELEASED_EXPIRED`, gỡ `bound_quote_id`) và hoàn lại `Loyalty_Point_Reservations` (`P2`) nếu ch... |
 | `M05` | `M07.QuoteLostOrVoided` | Hủy hiệu lực `benefit_grant_token` và giải phóng giữ chỗ điểm `P2` liên kết. |
-| `M05` | `M08.ContractActivated` | Kích hoạt `C05-P04 LockReferralAttribution` cho hồ sơ `ELIGIBLE` (bỏ qua tự động hóa nếu `suppress_automation_on_cutover =`... |
+| `M05` | `M08.ContractActivated` | Kích hoạt `C05-P04 LOCK_ATTRIBUTION (contract_id NN)` cho hồ sơ `ELIGIBLE` và chuyển `Referrals.status = 'ATTRIBUTION_LOCK`... |
 | `M05` | `M08.ContractCancelledOrTerminated` | Hủy quyền hưởng chưa thực thu (`VOIDED_ON_CONTRACT_CANCEL` khi `VOID_BEFORE_EFFECTIVE`) và gắn cảnh báo kiểm tra nếu `disp`... |
-| `M05` | `M09.AllocationCommittedOrReversed` | **Nguồn sổ cái duy nhất (`BLK-M05-03/04`):** `ALLOCATE` (`Scope 2`, `opening_balance_no_live_commission = false`) tính thư... |
-| `M05` | `M09.RefundReservedOrConfirmed` | Với `ALLOCATED_REVERSAL` đang `RESERVED / DISPATCHED_PENDING_P1 / UNKNOWN_OUTCOME`: đặt cờ `Referrals.payout_hold_refund_p`... |
+| `M05` | `M09.AllocationCommittedOrReversed` | **Nguồn sổ cái duy nhất (`BLK-M05-03/04`, `GM5-03`):** `ALLOCATE` (`Scope 2`, `opening_balance_no_live_commission = false`... |
+| `M05` | `M09.RefundReservedOrConfirmed` | Với `ALLOCATED_REVERSAL` đang `RESERVED / DISPATCHED_PENDING_P1 / UNKNOWN_OUTCOME`: thêm `refund_reservation_id` vào mảng... |
 | `M05` | `M09.FinancePeriodClosed` | Đồng bộ trạng thái khóa sổ kỳ `COMMISSION` (`409 PERIOD_CLOSED_USE_OPEN_PERIOD_ADJUSTMENT` cho mọi bút toán trễ). |
-| `M05` | `M10.PolicySnapshotAndPoolLocked` | Đồng bộ xác nhận `c10_commission_pool_id` và kiểm trần quỹ `HUNTER + REFERRAL` trên `Referral_Attribution_Locks` (`U23-R`). |
+| `M05` | `M10.PolicySnapshotAndPoolLocked` | Đồng bộ xác nhận `c10_commission_pool_id` và kiểm trần quỹ `HUNTER + REFERRAL` hai chiều trên `Referral_Attribution_Locks`... |
 | `M05` | `M10.CommissionEntryPostedOrReversed` | Cập nhật trạng thái đối chiếu readonly cho tuyến nhân sự nội bộ (`INTERNAL_M10_COMMISSION_POOL`). |
 | `M05` | `M12.FeedbackRecorded` | Khi `ENABLE_M05_ADVOCATE_REVIEWS_P2 = ON`: xét đề cử Promoter đã xác thực (`NPS >= 9` / `CSAT >= 4`, `cutover_origin_mode`... |
 | `M05` | `M12.RecoveryCaseCreatedOrTriaged` | Cách ly ngay khách hàng đang có ca phục hồi khiếu nại mở khỏi danh sách mời Advocate/Testimonial (`CX-U14`). |
@@ -402,36 +404,36 @@
 | `M05` | `M19.OutboundDispatchResulted` | Với `m05_payout` (`PAYMENT_EXECUTION`, `allow_auto_retry = false`): nếu `UNKNOWN_OUTCOME` khóa cứng `PAYOUT_LOCKED_UNKNOWN`... |
 | `M05` | `M19.MessageReceiptUpdated` | Cập nhật trạng thái biên nhận thông báo giới thiệu / lời mời Advocate (`DELIVERED / FAILED / COMPLAINED`). |
 | `M05` | `M20.EndpointSuppressed` | Chặn gửi lời mời Referral/Advocate mới, gọi `C19-P07 (caller_module = 'M05')` hủy lời mời chờ pre-socket (`INT17`), nhưng... |
-| `M05` | `M20.SubjectErasureExecuted` | Thực thi `INV-27` (`Lane 3 SELECT ... FOR UPDATE`) trên `4` bảng `Nhóm A Content-Immutable` (`Referrals`, `Referral_Payout`... |
-| `M05` | `M20.LegalHoldChanged` | Đồng bộ `active_legal_hold_ids uuid[]` trên `8` bảng `Nhóm A` của `M05` và quét xóa bù `pending_erasure_ledger_ids[]` khi... |
+| `M05` | `M20.SubjectErasureExecuted` | **Tức thì (bất kể `active_legal_hold_ids[]` hay `CONTRACT_ACCOUNTING`)** hạ `rag_grounding_allowed = false` trên `Advocate`... |
+| `M05` | `M20.LegalHoldChanged` | Đồng bộ `active_legal_hold_ids uuid[]` trên `9` bảng `Nhóm A` của `M05` (`Referral_Payout_Batch_Items` đồng bộ theo `REFER`... |
 | `M05` | `M20.DataIncidentEscalated` | Tạm đóng băng xuất bản mới `Advocate_Review_Attestations` và trích xuất danh sách đối tác khi có sự cố dữ liệu `S1/S2`. |
 | `M05` | `M23.ApprovalDecisionRecorded` | Áp dụng kết quả duyệt `REFERRAL_PAYOUT_BATCH_APPROVAL`, `REFERRAL_DISPUTE_RESOLUTION_APPROVAL`, `REFERRAL_ATTRIBUTION_OVER`... |
 | `M05` | `M23.AssetScanStatusUpdated` | Mở khóa chứng từ UNC chi thưởng, bằng chứng nguồn giới thiệu và bản ký Case Study khi `scan_status == 'CLEAN'` (cách ly nế... |
 | `M05` | `M23.FeatureFlagUpdated` | Đồng bộ trạng thái các cờ `ENABLE_M05_EXTERNAL_BANK_PAYOUT_P1`, `ENABLE_M05_LOYALTY_POINTS_P2`, `ENABLE_M05_ADVOCATE_REVIE`... |
-| `M05` | `M24.QueueBackpressureStateChanged` | Giãn nhịp sweeper hết hạn giữ chỗ điểm và lô `FIFO` trên `Lane 3` khi hệ thống báo áp lực tải cao (`NFR04`). |
+| `M05` | `M24.QueueBackpressureStateChanged` | Giãn nhịp sweeper hết hạn giữ chỗ điểm và lô `FIFO` (`C24-P04 task_type = 'M05_LOYALTY_EXPIRY_SWEEP'`) trên `Lane 3` khi h... |
 | `M06` | `M14.PermissionVersionBumped` (`C14`) | Hủy job `QUEUED/DISPATCHING` của principal bị thu hồi (`CANCELLED_ACL_REVOKED`, `RV17`, `INT23`); vô hiệu hóa `AI_Draft_Ap`... |
 | `M06` | `M14.UserOffboardingLocked` (`C14`) | Khi `case_type = 'OFFBOARD'`: hủy ngay toàn bộ `AI_Inference_Jobs` đang chạy/chờ, vô hiệu `AI_Drafts` chưa apply & phiên ``... |
 | `M06` | `M14.WorkHandoverAssigned` (`C14`) | Khi `handover_status = 'CONFIRMED'`: chuyển owner các `AI_Prompt_And_Model_Configs` (`DRAFT/REVIEWED`) sang `to_recipient_`... |
-| `M06` | `M14.WorkspaceActivated` (`C14`) | Khởi tạo trạng thái mặc định `ENABLE_M06_AI_COPILOT_P1 = OFF` trên workspace mới (chặn `PORTAL_CLIENT` tuyệt đối; không tự... |
+| `M06` | `M14.WorkspaceActivated` (`C14`) | Khởi tạo trạng thái mặc định cả `4` cờ `M06` (`ENABLE_M06_RULE_SCORING_P1`, `ENABLE_M06_AI_COPILOT_P1`, `ENABLE_M06_RAG_KN`... |
 | `M06` | `M20.SubjectErasureExecuted` (`C20`) | Trên `Lane 3`, `privacy_erasure_system_role` lấy `SELECT ... FOR UPDATE` scrub đa chủ thể theo `INV-27` trên **`M06.AI_Dra`... |
-| `M06` | `M20.LegalHoldChanged` (`C20`) | Cập nhật `active_legal_hold_ids uuid[]` trên các bảng `Nhóm A` thuộc phạm vi `AI_*`; khi mảng về `0`, tự động kích hoạt qu... |
+| `M06` | `M20.LegalHoldChanged` (`C20`) | Cập nhật `active_legal_hold_ids uuid[]` trên các bảng `Nhóm A` thuộc phạm vi `AI_*` (gồm `AI_Inference_Jobs`); khi mảng về... |
 | `M06` | `M20.DataIncidentEscalated` (`C20`) | Khi khớp `affected_vendor_flow_ids[]` hoặc sự cố `S1/S2`: đóng băng gọi vendor, mở Circuit Breaker `OPEN`, chuyển `QUEUED/`... |
-| `M06` | `M23.FeatureFlagUpdated` (`C23`) | Thực thi `Feature Flag Closure` (`RV20`, `WF-U04`) cho `ENABLE_M06_AI_COPILOT_P1`, `ENABLE_M06_PREDICTIVE_OR_AGENTIC_P2`,... |
-| `M06` | `M23.ApprovalDecisionRecorded` (`C23`) | Mở khóa kích hoạt `AI_Prompt_And_Model_Configs -> ACTIVE` (`AI_MODEL_POLICY_ACTIVATION`) hoặc xác nhận điều kiện `AI_DRAFT`... |
+| `M06` | `M23.FeatureFlagUpdated` (`C23`) | Thực thi `Feature Flag Closure` (`RV20`, `WF-U04`, `GM5-08`) cho `ENABLE_M06_RULE_SCORING_P1`, `ENABLE_M06_AI_COPILOT_P1`,... |
+| `M06` | `M23.ApprovalDecisionRecorded` (`C23`) | Mở khóa kích hoạt `AI_Prompt_And_Model_Configs -> ACTIVE` (`AI_MODEL_POLICY_ACTIVATION`), hoặc với luồng ngoại lệ duyệt ké... |
 | `M06` | `M23.AssetScanStatusUpdated` (`C23`) | Cho phép `M06-F03` tiếp nhận recording/đính kèm khi `scan_status == 'CLEAN'`; hủy ngay job chờ nếu `INFECTED` hoặc `FAILED`... |
 | `M06` | `M24.QueueBackpressureStateChanged` (`C24`) | Tự động giãn nhịp tiêu thụ `AI_Inference_Jobs` và `AI_RAG_REINDEX` trên `LANE_3` khi `LANE_1` chịu tải bão (`GAP-18`). |
 | `M06` | `M01.ContactMerged` (`C01`) | Cập nhật ánh xạ `contact_id` trên `AI_Lead_Scores` và xóa cache ngữ cảnh cũ mà không hợp nhất dữ liệu vượt workspace hay h... |
 | `M06` | `M01.ContactUnmerged` (`C01`) | Tách lại tham chiếu `contact_id` trên `AI_Lead_Scores` và vô hiệu hóa AI cache của 2 hồ sơ liên quan. |
-| `M06` | `M02.LeadCreated` (`C02`) | Nếu `ENABLE_M06_AI_COPILOT_P1 = ON` và không phải `BACKFILL_HISTORY`/`CUTOVER_INFLIGHT`: tính điểm khởi tạo `RULE_V1` (`M0`... |
+| `M06` | `M02.LeadCreated` (`C02`) | Nếu **`ENABLE_M06_RULE_SCORING_P1 = ON`** (`SL07A` thuần PG, `0` token/`0` vendor) và không phải `BACKFILL_HISTORY`/`CUTOV`... |
 | `M06` | `M02.LeadStatusOrHandoverChanged` (`C02`) | Tính lại `AI_Lead_Scores (RULE_V1)` và đánh dấu `EXPIRED_STALE` các `AI_Drafts` chưa apply bám version cũ của Lead. |
 | `M06` | `M02.DealStageOrHoldChanged` (`C02`) | Cập nhật ngữ cảnh gợi ý `DISCOVERY_OR_SOW_SUGGEST` và vô hiệu hóa token duyệt cũ nếu `target_resource_version` của Deal đổ... |
 | `M06` | `M02.ActivityRecorded` (`C02`) | Cập nhật tín hiệu `engagement` cho `M06-F04` (bỏ qua nếu `activity_type == 'AI_DRAFT'` chính `M06` vừa áp dụng để tránh vò... |
 | `M06` | `M03.MessageReceived` (`C03`) | Cập nhật tín hiệu tương tác cho `M06-F04` (`RULE_V1`); tuyệt đối không tự động kích hoạt LLM khi không có yêu cầu tường mi... |
 | `M06` | `M04.JourneyVersionLifecycleChanged` (`C04`) | Đồng bộ siêu dữ liệu kịch bản hành trình đang hoạt động phục vụ gợi ý `next best action` không mâu thuẫn lịch chăm sóc. |
 | `M06` | `M04.AudienceSegmentRefreshed` (`C04`) | Làm mới ngữ cảnh phân khúc read-only phục vụ giải thích mức độ phù hợp (`M06-F04`). |
-| `M06` | `M05.AdvocateAttestationUpdatedOrRevoked` (`C05`) | Chỉ lập chỉ mục `P2_APPROVED_CASE_STUDY` khi `ENABLE_M05_ADVOCATE_REVIEWS_P2 = ON` & `rag_grounding_allowed == true`; ngay... |
+| `M06` | `M05.AdvocateAttestationUpdatedOrRevoked` (`C05`) | Chỉ lập chỉ mục `P2_APPROVED_CASE_STUDY` khi `ENABLE_M06_RAG_KNOWLEDGE_P1 = ON`, `ENABLE_M05_ADVOCATE_REVIEWS_P2 = ON` & ``... |
 | `M06` | `M07.QuoteRevisionApproved` (`C07`) | Nạp phần phạm vi SOW sạch `BOPLA` (`C07-P01`, loại bỏ 100% `cost/margin`) vào `AI_Knowledge_Chunks` đúng `workspace_id` củ... |
-| `M06` | `M07.QuoteSuperseded` (`C07`) | Vô hiệu hóa tức thì (`is_active = false`) chunk của revision cũ và làm mất hiệu lực các `AI_Drafts` bám version cũ (`Maste`... |
+| `M06` | `M07.QuoteSuperseded` (`C07`) | Vô hiệu hóa tức thì (`is_active = false, archived_at = now()`) chunk của revision cũ và làm mất hiệu lực các `AI_Drafts` b... |
 | `M06` | `M11.TicketCreatedOrTriaged` (`C11`) | Làm mới ngữ cảnh ticket sạch `Zero-Disclosure` cho các yêu cầu soạn nháp phản hồi `M06-F05/F07` (cấm cam kết hoàn tiền chư... |
 | `M06` | `M11.TicketResolvedOrReopened` (`C11`) | Đánh dấu `EXPIRED_STALE` các `AI_Drafts` phản hồi mở bám trạng thái cũ của Ticket. |
 | `M06` | `M12.FeedbackRecorded` (`C12`) | Đồng bộ tín hiệu VoC đã xác minh làm ngữ cảnh đọc cho `M06-F04`/`M06-F05` (không tự gửi trả lời khách). |
@@ -450,7 +452,7 @@
 | `M07` | `M19.OutboundDispatchResulted` | Khi `M07` xếp hàng `C19-P02` trong DB transaction gửi fallback ngoài thread `M03`, cập nhật `Quote_Revisions.dispatch_stat`... |
 | `M07` | `M20.SubjectErasureExecuted`, `M20.LegalHoldChanged` | Trên **`Lane 3`** với `SELECT ... FOR UPDATE`, đối chiếu đa nguồn (`erased_subject_refs[]`, `subject_hmac_sha256`, `hmac_k`... |
 | `M07` | `M23.ApprovalDecisionRecorded`, `M23.AssetScanStatusUpdated`, `M23.FeatureFlagUpdated` | Cập nhật `Quote_Approval_Dimensions` theo CAS `row_version`; mở khóa gửi/duyệt khi PDF/scan `CLEAN`; áp dụng `M07_QUOTE_GA`... |
-| `M07` | `M05.ReferralAttributionLockedOrAmended`, `M05.LoyaltyPointsPostedOrReserved` | Xác nhận hiệu lực `benefit_grant_token` / `issued_benefit_grant_token` (`P2`) gắn vào bản nháp `Quotes` / `Quote_Revisions`... |
+| `M07` | `M05.ReferralAttributionLockedOrAmended`, `M05.LoyaltyPointsPostedOrReserved` + **`C05-P04 (`... | Khi bất kỳ Báo giá nào (gồm cả Quote bán mới `NEW_BUSINESS` tại `M07-F02` lẫn Gia hạn/CR qua `C07-P03`) gắn `benefit_grant`... |
 | `M08` | `M01.ContactMerged`, `M01.ContactUnmerged`, `M01.AccountRoleChanged` | Đồng bộ ánh xạ `signer_contact_id` / `buyer_contact_id` trên Hợp đồng `DRAFT / IN_LEGAL_REVIEW`; giữ nguyên bất biến `Sign`... |
 | `M08` | `M02.DealWonHandedOff`, `M02.DealLostOrReopened` | Tiếp nhận snapshot Deal `WON` (`QUOTE_ACCEPTED` hoặc grandfathered `FAST_TRACK_APPROVED` `GM-09B`) khử trùng theo `(deal_i`... |
 | `M08` | `M07.QuoteAccepted`, `M07.QuoteSuperseded`, `M07.QuoteExpiredOrRejected`, `M07.QuoteLostOrVo`... | Liên kết Quote `ACCEPTED` (gồm cả Quote Gia hạn `origin_kind = CONTRACT_RENEWAL` theo `GM3-02` & Quote CR `ADDENDUM`) vào... |
@@ -490,7 +492,7 @@
 | `M10` | **`M17.ActualCostRecordedOrReversed`** *(Giá vốn & True-up `PRODUCTION` — `RV18`, `CMO-U17`)* | Chỉ xử lý khi `cost_category = 'PRODUCTION'` (các `cost_category` khác là `NO-OP` tại `M10`): đọc `cost_actual_entry_id` (... |
 | `M10` | `M16.DeliverableAccepted` | Cập nhật bằng chứng nghiệm thu (`deliverable_id`, `acceptance_id`, `accepted_at`) cho các dòng `Commission_Entries` đang ở... |
 | `M10` | `M12.QualityGateEvidenceEvaluated` | Tiếp nhận tín hiệu đánh giá chất lượng/CSAT cho `QUALITY_BONUS_COMPONENT` / `HOLDBACK` (giữ `OFF` ở `SL05` theo `GM3-07`,... |
-| `M10` | `M05.ReferralAttributionLockedOrAmended`, `M05.ReferralRewardPostedOrReversed` | Đồng bộ `attribution_lock_id`, `beneficiary_route` (`INTERNAL_M10_COMMISSION_POOL` vs `EXTERNAL_M05_REWARD_LEDGER`) và `ex`... |
+| `M10` | `M05.ReferralAttributionLockedOrAmended`, `M05.ReferralRewardPostedOrReversed` | Đồng bộ `attribution_lock_id`, `beneficiary_route` (`INTERNAL_M10_COMMISSION_POOL` vs `EXTERNAL_M05_REWARD_LEDGER`) vào `C`... |
 | `M10` | `M22` Payroll & Offboarding (`hr.payroll.locked.v1`, `hr.salary.settled.v1`, `hr.offboarding`... | Khi bật `SL11`: đồng bộ chốt/chi lương `M22_PAYROLL_ROUTE` qua `C10-P04` (`H-T33`, `H-T38 + BR-H16`; khi nhận `hr.payroll.`... |
 | `M10` | `M14.PermissionVersionBumped`, `M14.UserOffboardingLocked`, `M14.WorkHandoverAssigned` | Thu hồi cache BOPLA/legal-entity scope (`client_version > db_version -> 401`); bàn giao 2 pha (`PHASE_1_CUSTODIAN_LOCK / P`... |
 | `M10` | `M19.OutboundDispatchResulted` | Khóa tắt cứng ở `SL05` (`ENABLE_M10_DIRECT_PAYOUT_BANK_P1 = OFF`); khi bật `P1`, cập nhật trạng thái lệnh chi ngân hàng (``... |
@@ -577,7 +579,7 @@
 | `M18` | **Wave 1/1.5 — `C14` (`4` events):** `M14.PermissionVersionBumped`, `M14.UserOffboardingLock`... | Xóa tức thì cache BI & bộ lọc dropdown của principal bị thu hồi (`INV-25`, `E09`); loại tự động nhân sự bị khóa nghỉ việc... |
 | `M18` | **Wave 1/1.5 — `C16` (`10` events — `0` chạm `C16`):** `M16.TaskCreated`, `M16.TaskDeadlineO`... | Tính `11` chỉ số KPI quản lý công việc & `Capacity 8.5` (`Unassigned age`, `Acceptance latency`, `Due-cohort completion`,... |
 | `M18` | **Wave 1/1.5 — `C19` (`3` events):** `M19.OutboundDispatchResulted`, `M19.ConnectionHealthCh`... | Cập nhật trạng thái `Platform_Export_Intents` (`PROVIDER_ACCEPTED != MATCHED_ATTRIBUTED`, đóng băng `UNKNOWN_OUTCOME` cấm... |
-| `M18` | **Wave 1/1.5 — `C20` (`3` events):** `M20.SubjectErasureExecuted`, `M20.LegalHoldChanged`, ``... | Thực thi scrub PII đa chủ thể trên thuyết minh `Report_Snapshots` qua `Lane 3 SELECT ... FOR UPDATE` dưới `privacy_erasure`... |
+| `M18` | **Wave 1/1.5 — `C20` (`4` events):** `M20.SubjectErasureExecuted`, `M20.LegalHoldChanged`, ``... | Thực thi scrub PII đa chủ thể trên đúng `3` thành phần có thực của `Report_Snapshots` (`gap_explanation_notes`, `restateme`... |
 | `M18` | **Wave 1/1.5 — `C23` (`3` events):** `M23.FeatureFlagUpdated`, `M23.ApprovalDecisionRecorded`... | Đồng bộ cờ `ENABLE_M18_*_P1` / `P2`; áp quyết định duyệt `M23-F04` cho `KPI_Definitions`, `O07`, `GAP-M18-01`, `Data_Quali`... |
 | `M18` | **Wave 1/1.5 — `C24` (`2` events):** `M24.AsyncExportJobCompleted`, `M24.QueueBackpressureSt`... | Khi `M24.AsyncExportJobCompleted` (đã trung hòa CSV/Unicode formula & đóng watermark), cập nhật `Report_Schedules` và phát... |
 | `M18` | **Wave 2 — `C01` (`3` events):** `M01.ContactMerged`, `M01.ContactUnmerged`, `M01.AccountRol`... | Hợp nhất hoặc tách lại định danh tham chiếu cho phễu `lead unique` (`O01`) và `Data_Quality_Issues` mà không ghi đè dòng ``... |
@@ -705,31 +707,32 @@
 | `M03` | `Call_Sessions` | `Nhóm A` | — | Enums: RINGING/CONNECTED/WRAP_UP/COMPLETED/MISSED/NO_ANSWER/FAILED. **`Nhóm A` (`Workspace-Scoped Mutable`).** Tách rời vòng đời khỏi `Conversations.status` (`OM-G07`). Tắt VoIP Callbar l... |
 | `M03` | `Agent_Channel_Capacity_States` | `Nhóm A` | — | Enums: ZALO/FACEBOOK/TELEGRAM/EMAIL/VOICE_CALL; AVAILABLE/BUSY/AWAY/OFFLINE/OFFBOARDING. **`Nhóm A` (`Workspace-Scoped Mutable`).** Cập nhật đồng bộ theo transaction với `Conversation_Ass`... |
 | `M03` | `Inbox_Backfill_Reconcile_Jobs` | `Nhóm A` | — | Enums: BACKFILL/RECONCILE; QUEUED/RUNNING/RETRY_WAITING/UNKNOWN_OUTCOME/EXPIRED_CANCELLED/COMP.... **`Nhóm A` (`Workspace-Scoped Worker State — ADR-005 / INV-26`).** Đủ 6 cột Lease/Fencin... |
-| `M03` | `Conversation_Drafts` | `Nhóm A` | — | Enums: ZALO/FACEBOOK/TELEGRAM/EMAIL/VOICE_CALL. **`Nhóm A` (`Workspace-Scoped Personal RLS`).** Cô lập RLS theo `author_principal_id = app.current_principal_id`; `BCC` khởi tạo rỗng (`L14`... |
+| `M03` | `Conversation_Drafts` | `Nhóm A` | — | Enums: ZALO/FACEBOOK/TELEGRAM/EMAIL/VOICE_CALL. **`Nhóm A` (`Workspace-Scoped Personal RLS`).** Cô lập RLS theo `author_principal_id = app.current_principal_id` *(riêng cổng `C03-P06 Upse`... |
 | `M03` | `Conversation_Lifecycle_Events` | `Nhóm C` | — | **`Nhóm C` (`Append-Only Immutable Audit Log`).** Tuân thủ `ADR-004:36` (`REVOKE UPDATE/DELETE`, sửa sai chỉ ghi bù bằng `supersedes_id`) & `Redact-Before-Insert`... |
 | [M04](modules/M04-JOURNEY-AUTOMATION.md) | `Journeys` | `Nhóm A` | `ENTITY-L2781` | Enums: LEAD_CONTENT_DOWNLOAD / QUOTE_NO_RESPONSE / CONTRACT_ONBOARDING / C.... `journey_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id u`... |
 | `M04` | `Journey_Versions` | `Nhóm A` | `ENTITY-L2781` | Enums: SINGLE_ENTRY_EVER / RE_ENTRY_AFTER_EXIT_COOLDOWN. `journey_version_id uuid PK`, `journey_id uuid NN`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_ent`... |
 | `M04` | `Journey_Instances` | `Nhóm A` | `ENTITY-L2781` | `journey_instance_id uuid PK`, `journey_id uuid NN`, `pinned_version_id uuid NN`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entit`... |
-| `M04` | `Journey_Step_Executions` | `Nhóm A` | `ENTITY-L2781` | Enums: WAIT_TIMER / CREATE_C16_TASK / DISPATCH_C19_OUTBOUND / DISPATCH_C03...; WAITING / EXECUTING / COMPLETED / DEFERRED_QUIET_HOURS / SUPPRESSED.... `step_execution_id uuid PK`, `journe`... |
+| `M04` | `Journey_Step_Executions` | `Nhóm A` | `ENTITY-L2781` | Enums: WAIT_TIMER / CREATE_C16_TASK / DISPATCH_C19_OUTBOUND / BRANCH_EVAL_P1; WAITING / EXECUTING / COMPLETED / DEFERRED_QUIET_HOURS / SUPPRESSED.... `step_execution_id uuid PK`, `journey`... |
 | `M04` | `Send_Frequency_Reservations` | `Nhóm A` | — | `frequency_reservation_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NN`, `business_line_id uuid NULL`, ``... |
 | `M04` | `Journey_Execution_Logs` | `Nhóm C` | — | `execution_log_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NN`, `business_line_id uuid NULL`, `journey_`... |
 | `M04` | `Audience_Segments` | `Nhóm A` | — | Enums: ON_DEMAND_LANE3 / SCHEDULED_LANE3; DRAFT / REFRESH_QUEUED_LANE3 / ACTIVE_READY / PAUSED / ARCHIVED. `segment_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uu`... |
 | `M04` | `Segment_Memberships` | `Nhóm A` | — | Enums: ACTIVE_MEMBER / EXCLUDED_SUPPRESSED / EXPIRED. `segment_membership_id uuid PK`, `segment_id uuid NN`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_ent`... |
 | [M05](modules/M05-REFERRAL-LOYALTY.md) | `Referral_Codes` | `Nhóm A` | `ENTITY-L2782` | Enums: REFERRER_INTERNAL / REFERRER_EXTERNAL_CONTACT / REFERRER_EXTERNAL_P...; ACTIVE / PAUSED / REVOKED / EXPIRED. `referral_code_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`... |
-| `M05` | `Referrals` | `Nhóm A` | `ENTITY-L2782` | Enums: B2B / B2C; SUBMITTED / PENDING_VERIFICATION / ELIGIBLE / PENDING_POLICY_FAIL_C...; SUBMITTED / UNDER_REVIEW / NOT_ELIGIBLE_PER_PROGRAM_POLICY / REWARD.... `referral_id uuid PK`, `r`... |
-| `M05` | `Referral_Attribution_Locks` | `Nhóm A` | `ENTITY-L2782` | Enums: LOCKED_ACTIVE / SUPERSEDED_BY_AMENDMENT / VOIDED_ON_CONTRACT_CANCEL; INTERNAL_M10_COMMISSION_POOL / EXTERNAL_M05_REWARD_LEDGER; PERCENT_ELIGIBLE_SERVICE_NET / FIXED_MILESTONE. `att`... |
+| `M05` | `Referrals` | `Nhóm A` | `ENTITY-L2782` | Enums: B2B / B2C; SUBMITTED / UNDER_REVIEW / NOT_ELIGIBLE_PER_PROGRAM_POLICY / REWARD.... `referral_id uuid PK`, `referral_code_id uuid NULL`, `tenant_id uuid NN`, `workspace_id uuid NN`,... |
+| `M05` | `Referral_Attribution_Locks` | `Nhóm A` | `ENTITY-L2782` | Enums: PRE_CONTRACT_TOKEN_ISSUED / LOCKED_ACTIVE / SUPERSEDED_BY_AMENDMENT...; INTERNAL_M10_COMMISSION_POOL / EXTERNAL_M05_REWARD_LEDGER; PERCENT_ELIGIBLE_SERVICE_NET / FIXED_MILESTONE. ``... |
 | `M05` | `Referral_Reward_Ledger` | `Nhóm C` | `ENTITY-L2782` | Enums: EARN / REVERSE / CLAWBACK_ADJUSTMENT / PAYOUT_SETTLED_MARK / REFUND.... `reward_ledger_entry_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal`... |
 | `M05` | `Referral_Payout_Batches` | `Nhóm A` | `ENTITY-L2782` | Enums: DRAFT / PENDING_TAX_POLICY / PENDING_APPROVAL / APPROVED_PENDING_SE.... `payout_batch_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity`... |
+| `M05` | `Referral_Payout_Batch_Items` | `Nhóm A` | `ENTITY-L2782` | Enums: DRAFT / APPROVED / PAID / CANCELLED. `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NN`, `business_line_id uuid NULL`, `pay`... |
 | `M05` | `Referral_Disputes` | `Nhóm A` | `ENTITY-L2782` | Enums: EXISTING_CUSTOMER_OR_DEAL_CLASH / SHARED_HOTLINE_VERIFICATION / REL...; OPEN / UNDER_INVESTIGATION / PENDING_APPROVAL / RESOLVED_APPROVED /.... `referral_dispute_id uuid PK`, `refe`... |
 | `M05` | `Loyalty_Accounts` | `Nhóm A` | `ENTITY-L2782` | Enums: ACTIVE / SUSPENDED_DEBT / MERGED_CLOSED / ARCHIVED. `loyalty_account_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NN`, `bu`... |
-| `M05` | `Loyalty_Point_Reservations` | `Nhóm A` | `ENTITY-L2782` | Enums: RESERVED / REDEEMED / RELEASED / EXPIRED_TTL; QUOTE_BENEFIT_TOKEN / PARTNER_REWARD_VOUCHER. `point_reservation_id uuid PK`, `loyalty_account_id uuid NN`, `tenant_id uuid NN`, `work`... |
+| `M05` | `Loyalty_Point_Reservations` | `Nhóm A` | `ENTITY-L2782` | Enums: RESERVED / REDEEMED / RELEASED / EXPIRED_TTL; QUOTE_BENEFIT_TOKEN / PARTNER_REWARD_VOUCHER; ISSUED / BOUND_TO_QUOTE / CONSUMED_ON_QUOTE / RELEASED_EXPIRED. `point_reservation_id uu`... |
 | `M05` | `Loyalty_Ledger` | `Nhóm C` | `ENTITY-L2782` | Enums: EARN / REDEEM / EXPIRE / REVERSE / DEBT_OFFSET / MERGE_OUT / MERGE_IN. `loyalty_ledger_entry_id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal`... |
 | `M05` | `Advocate_Review_Attestations` | `Nhóm A` | — | Enums: CASE_STUDY_CONSENT / TESTIMONIAL_QUOTE / PUBLIC_REVIEW_INVITATION; INTERNAL_CASE_STUDY_RAG / AGENCY_WEBSITE / GOOGLE_MAPS_GBP / FACEBO...; LOGO / QUOTE_TEXT / METRICS / PERSONAL_ID... |
 | [M06](modules/M06-AI-COPILOT-GOVERNED.md) | `AI_Prompt_And_Model_Configs` | `Nhóm B-Governance-Sensitive` | — | `id uuid PK`, `config_code varchar(80) NN`, `version_no int NN`, `task_type varchar(40) NN (CALL_TRANSCRIBE_SUMMARY/CONVERSATION_SUMMARY/REPLY_DRAFT/TASK_DRAFT/RA`... |
 | `M06` | `AI_Inference_Jobs` | `Nhóm A` | — | `id uuid PK`, `idempotency_key varchar(128) NN`, `request_hash char(64) NN`, `acting_user_principal_id uuid NN`, `expected_permission_version bigint NN`, `task_ty`... |
 | `M06` | `AI_Call_Transcripts` | `Nhóm A` | — | `id uuid PK`, `inference_job_id uuid NN`, `call_session_id uuid NN`, `recording_asset_id uuid NN`, `recording_asset_version_id uuid NN`, `model_config_version_id`... |
 | `M06` | `AI_Drafts` | `Nhóm A` | — | `id uuid PK`, `inference_job_id uuid NN`, `transcript_id uuid NULL`, `draft_type varchar(40) NN (CALL_SUMMARY/CONVERSATION_SUMMARY/REPLY_DRAFT/TASK_DRAFT/RAG_ANSW`... |
-| `M06` | `AI_Draft_Approvals_And_Applications` | `Nhóm A` | — | `id uuid PK`, `draft_id uuid NN`, `draft_version int NN`, `draft_content_sha256 char(64) NN`, `m23_approval_request_id uuid NULL`, `reviewer_principal_id uuid NN`... |
+| `M06` | `AI_Draft_Approvals_And_Applications` | `Nhóm A` | — | `id uuid PK`, `draft_id uuid NN`, `draft_version bigint NN`, `draft_content_sha256 char(64) NN`, `m23_approval_request_id uuid NULL`, `reviewer_principal_id uuid`... |
 | `M06` | `AI_Lead_Scores` | `Nhóm A` | — | `id uuid PK`, `lead_id uuid NN`, `contact_id uuid NULL`, `rule_policy_version_id uuid NN`, `scoring_mode varchar(24) NN (RULE_V1/PREDICTIVE_P2)`, `total_score num`... |
 | `M06` | `AI_Knowledge_Chunks` | `Nhóm A` | — | `id uuid PK`, `source_module varchar(16) NN (M05/M07/M11/M12/M15)`, `source_resource_type varchar(40) NN`, `source_resource_id uuid NN`, `source_version_sha256 ch`... |
 | `M06` | `AI_Usage_And_Quota_Ledger` | `Nhóm C` | — | `id uuid PK`, `inference_job_id uuid NULL`, `model_config_version_id uuid NN`, `vendor_code varchar(50) NN`, `task_type varchar(40) NN`, `prompt_tokens int NN DEF`... |
@@ -737,7 +740,7 @@
 | `M06` | `AI_Model_Backtest_Runs` | `Nhóm A` | — | `id uuid PK`, `model_config_version_id uuid NN`, `dataset_window_from timestamptz NN`, `dataset_window_to timestamptz NN`, `total_labeled_leads int NN`, `converte`... |
 | `M06` | `AI_Prompt_And_Model_Configs` | `Nhóm B` | — | `legal_entity_id` cho phép `NULL` (duy nhất ở bảng `#1` `Nhóm B` cấp Tenant, khớp `C14#L150`); không bao giờ xuất `system_prompt_template` ra sự kiện công khai |
 | `M06` | `AI_Inference_Jobs` | `Theo Master 5.1` | — | Riêng output `C06-P02`, khi trả response `job_status = 'BLOCKED_FALLBACK_MANUAL'` thì **không tạo dòng DB** (`inference_job_id = null`; `c20_decision_id = null` n... |
-| `M06` | `AI_Drafts` | `Theo Master 5.1` | — | `content_sha256` gốc giữ nguyên vĩnh viễn cho chứng cứ kiểm toán (`INV-27`); sau scrub PII ghi riêng vào `redacted_content_sha256`; sự kiện Outbox `M06.AiDraftLif`... |
+| `M06` | `AI_Drafts` | `Theo Master 5.1` | — | `draft_payload_jsonb` & `content_sha256` gốc giữ bất biến vĩnh viễn (`INV-27`); bản Reviewer biên tập từ `C06-P03 (edited_draft_payload_jsonb)` lưu tách tại `revi`... |
 | `M06` | `AI_Lead_Scores` | `Theo Master 5.1` | — | Giữ đúng 100% tên trường chuẩn trên cả `C06-P05`, `C06 §3.2`, `C02 §3.3` và `C04 §3.3` (không dùng alias cũ `rule_score_0_100` hay `score_tier`); bắt buộc truyền... |
 | `M06` | `AI_Call_Transcripts` | `Theo Master 5.1` | — | Không xuất trực tiếp cột `embedding_vector`, `chunk_tsvector` hay `segments_jsonb` chứa PII thô ra DTO công khai khi chưa qua live `C14` + `C20-P02B` |
 | [M07](modules/M07-CATALOG-QUOTING.md) | `Service_Catalog_Items` | `Nhóm B-Agency-Catalog` | — | `UNIQUE (tenant_id, legal_entity_id, catalog_code)`. Khóa cứng RLS `app.current_workspace_type IN ('AGENCY', 'SYSTEM')` (`GM3-02`); mở `SEC03` tải mẫu SOW đính kè... |
@@ -898,14 +901,14 @@
 | `M17` | `Budget_Adjustments` | `Nhóm C` | `ENTITY-L2775` | Enums: TIER_1_ENVELOPE / TIER_2_REVISION. **Append-Only (`Nhóm C`, `Redact-Before-Insert` PII Scrubber `ADR-004`):** lọc sạch PII thô trên `sanitized_justification` trước `INSERT`. `UNIQU`... |
 | `M17` | `Media_Funding_Ledger_Entries` | `Nhóm C` | `ENTITY-L2874` | Enums: M09_CASH_ALLOCATION / M09_CASH_ALLOCATION_REVERSED / M09_REFUND_HOL.... **Append-Only (`Nhóm C`, `Redact-Before-Insert` PII Scrubber `ADR-004`):** `UNIQUE (tenant_id, workspace_id,`... |
 | `M17` | `Budget_Lifecycle_Events` | `Nhóm C` | — | **Append-Only (`Nhóm C`, `Redact-Before-Insert` PII Scrubber `ADR-004`):** lọc sạch PII thô trên `event_payload_json` trước `INSERT`. Index `(tenant_id, workspace`... |
-| [M18](modules/M18-BI-REPORTING-EXPANSION.md) | `KPI_Definitions` | `Nhóm B-Governance-Sensitive` | — | Enums: DRAFT / REVIEWED / ACTIVE / RETIRED / SUPERSEDED. `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NULL`, `metric_code text NN`, `namespace text NN`, `formula_version int NN`,... |
+| [M18](modules/M18-BI-REPORTING-EXPANSION.md) | `KPI_Definitions` | `Nhóm B-Governance-Sensitive` | — | Enums: DRAFT / REVIEWED / ACTIVE / RETIRED / SUPERSEDED. `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NULL`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id`... |
 | `M18` | `KPI_Targets` | `Nhóm A` | — | Enums: DRAFT / REVIEWED / ACTIVE / RETIRED / SUPERSEDED. `metric_id uuid NN`, `formula_version int NN`, `period_type text NN`, `period_start_date date NN`, `period_end_date date NN`, `tar`... |
-| `M18` | `Metric_Facts` | `Nhóm C` | — | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `metric_id uuid NN`,... |
-| `M18` | `Touchpoints` | `Nhóm C` | — | Enums: PAID_TRACKED / ORGANIC_TRACKED / DIRECT_OBSERVED / REFERRAL_PARTNER.... `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `contact_id uuid NULL`, `account_id uuid NULL`, ``... |
-| `M18` | `Outcome_Events` | `Nhóm C` | — | Enums: LEAD_QUALIFIED / DEAL_WON / PURCHASE_CONTRACT_COMMITTED / CASH_COLL.... `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `legal_entity_id uuid NULL`, `account_id uuid NUL`... |
+| `M18` | `Metric_Facts` | `Nhóm C` | — | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, **`legal_entity_id uuid NN`** *(mặc định lấy từ `M14.Workspaces.default_legal_en`... |
+| `M18` | `Touchpoints` | `Nhóm C` | — | Enums: PAID_TRACKED / ORGANIC_TRACKED / DIRECT_OBSERVED / REFERRAL_PARTNER.... `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, **`legal_entity_id uuid NN`... |
+| `M18` | `Outcome_Events` | `Nhóm C` | — | Enums: LEAD_QUALIFIED / DEAL_WON / PURCHASE_CONTRACT_COMMITTED / CASH_COLL.... `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, **`legal_entity_id uuid NN`... |
 | `M18` | `Data_Quality_Issues` | `Nhóm A` | — | Enums: LOW / MEDIUM / HIGH / CRITICAL; OPEN / ASSIGNED / FIXED / [[VERIFIED]] / ACCEPTED_EXCEPTION. `issue_dedup_key text NN`, `issue_category text NN`, `severity text NN` (`LOW / MEDIUM`... |
 | `M18` | `Report_Snapshots` | `Nhóm A` | — | Enums: CAMPAIGN_PERFORMANCE_UC16 / EXECUTIVE_SUMMARY / COMPANY_CONSOLIDATE...; DRAFT / RECONCILED / PUBLISHED / SUPERSEDED. `report_code text NN`, `report_type text NN` (`CAMPAIGN_PERFORM`... |
-| `M18` | `Attribution_Credits` | `Nhóm C` | — | Enums: FIRST_TOUCH / LAST_TOUCH. `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `outcome_event_id uuid NN`, `touchpoint_id uuid NULL`, `model_code text NN` (`FIRST_TOUCH / LAS`... |
+| `M18` | `Attribution_Credits` | `Nhóm C` | — | Enums: FIRST_TOUCH / LAST_TOUCH. `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, **`legal_entity_id uuid NN`** *(mặc định lấy từ `M14.Workspaces.default_`... |
 | `M18` | `Platform_Export_Intents` | `Nhóm A` | — | Enums: META_CAPI / GOOGLE_ADS; INITIAL_CONVERSION / RESTATEMENT / RETRACTION; QUEUED / DISPATCHED_TO_C19 / PROVIDER_ACCEPTED / REJECTED / UNKNOWN.... `outcome_event_id uuid NN`, `provider`... |
 | `M18` | `Adhoc_Report_Queries` | `Nhóm A` | — | Enums: PRIVATE_OWNER / SHARED_WORKSPACE_ROLE. `query_name text NN`, `description text NULL`, `query_ast_json jsonb NN`, `referenced_metric_ids uuid[] NN`, `visibility_scope text NN` (`PRI`... |
 | `M18` | `Report_Schedules` | `Nhóm A` | — | Enums: PDF / XLSX / CSV; ACTIVE / PAUSED / PAUSED_OWNER_OFFBOARDED / RETIRED. `schedule_name text NN`, `source_report_code text NN`, `adhoc_query_id uuid NULL`, `cron_expression text NN`,... |

@@ -1,8 +1,8 @@
 {
-  "task_id": "CRM-SPECS-WAVE5-M18-STAGE2-COMPLETE-24OF24-20261204",
-  "status": "Wave 5 All 4/4 Modules Completed at Draft_Complete (M04 -> M05 -> M06 -> M18 — 24/24 Modules Specified): M18 Stage 2 completed per DEC-20261204-M18-GRILL-ME (M18-BI-REPORTING-EXPANSION.md upgraded to Draft_Complete & removed from all 3 exemptions in 05-tools/verify_module_spec.py + C18 Draft Surface Frozen + CR-20261204-M18-BI-REPORTING-ALIGNMENT Applied & Archived across 20 Wave 1-5 pairs with [PENDING-BACKSYNC] = 0) — ready for Wave 5 Closing wave-audit + /grill-me sign-off; Wave 1, Wave 1.5 & Wave 2 Reviewed + Wave 3 & Wave 4 Closed Reviewed (Conditional); 0 touch to 00-master/ & SL01/M16/C16 Simple Mode; Master v1.9 SHA-256 preserved; application not implemented",
-  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL01, M01/C01, M03/C03, M02/C02, M13/C13 — synced via CR-20261122-WAVE3-BACKSYNC-CLOSING, CR-20261122-M15-CAMPAIGN-ALIGNMENT, CR-20261122-M11-TICKET-SLA-ALIGNMENT, CR-20261122-M12-VOC-RECOVERY-ALIGNMENT, CR-20261123-WAVE4-CLOSING-ALIGNMENT, CR-20261123-M04-JOURNEY-ALIGNMENT, CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT, CR-20261204-M06-AI-COPILOT-ALIGNMENT & CR-20261204-M18-BI-REPORTING-ALIGNMENT) | Reviewed (Conditional) (Wave 3: M07/C07, M08/C08, M09/C09, M10/C10 & M17/C17 — signed off 2026-11-22; Wave 4: M15/C15, M11/C11 & M12/C12 — signed off 2026-11-23 per DEC-20261123-WAVE4-GRILL-ME & OWNER-SIGNOFF-WAVE4-REVIEWED-20261123) | Wave 5 Draft_Complete 4/4 Ready for Wave-Audit (M04 = Draft_Complete, C04 = Draft (Surface Frozen) per DEC-20261123-M04-GRILL-ME; M05 = Draft_Complete, C05 = Draft (Surface Frozen) per DEC-20261123-M05-GRILL-ME; M06 = Draft_Complete, C06 = Draft (Surface Frozen) per DEC-20261204-M06-GRILL-ME; M18 = Draft_Complete, C18 = Draft (Surface Frozen) per DEC-20261204-M18-GRILL-ME)",
-  "implementation_readiness": "Blocked_By_Open_Policy_Gaps (GAP-01, GAP-02/18 ADR-010, O01..07, O08b, O08c [O08a closed per GM-08], W-O01..07, GAP-M15-01..03, GAP-M11-01..03, GAP-M12-01..03, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03 & GAP-M18-01..03 Fail-Closed; GAP-M16-07 closed; 24/24 module specs authored, Wave 5 closing wave-audit & Wave 6 slices pending; application tests Not Run)",
+  "task_id": "CRM-SPECS-WAVE5-CLOSED-REVIEWED-CONDITIONAL-20261205",
+  "status": "Wave 5 Closed — Reviewed (Conditional) Signed Off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205: Session 2 Fresh-Context Re-Audit (Model: 'inherit') resolved 5/5 Round-1 HIGH + technical MEDIUM/LOW across M04/C04, M05/C05, M06/C06, M18/C18 & archived CR-20261205-WAVE5-REAUDIT-HOTFIX ([PENDING-BACKSYNC] = 0, 0 bytes touch to 00-master/ & SL01/M16/C16) -> Round 2 GO (0 CRITICAL | 0 HIGH); all 4/4 Wave 5 pairs promoted to Reviewed (Conditional) with policy parameters Fail-Closed in M23.Policy_Versions = DRAFT pending Luong C v5; 24/24 module specs complete, unlocking Wave 6 Step 20b; Documentation-Only, application tests Not Run",
+  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL01, M01/C01, M03/C03, M02/C02, M13/C13 — synced via CR-20261122-WAVE3-BACKSYNC-CLOSING, CR-20261122-M15-CAMPAIGN-ALIGNMENT, CR-20261122-M11-TICKET-SLA-ALIGNMENT, CR-20261122-M12-VOC-RECOVERY-ALIGNMENT, CR-20261123-WAVE4-CLOSING-ALIGNMENT, CR-20261123-M04-JOURNEY-ALIGNMENT, CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT, CR-20261204-M06-AI-COPILOT-ALIGNMENT, CR-20261204-M18-BI-REPORTING-ALIGNMENT, CR-20261205-WAVE5-CLOSING-ALIGNMENT & CR-20261205-WAVE5-REAUDIT-HOTFIX) | Reviewed (Conditional) (Wave 3: M07/C07, M08/C08, M09/C09, M10/C10 & M17/C17 — signed off 2026-11-22; Wave 4: M15/C15, M11/C11 & M12/C12 — signed off 2026-11-23 per DEC-20261123-WAVE4-GRILL-ME & OWNER-SIGNOFF-WAVE4-REVIEWED-20261123; Wave 5: M04/C04, M05/C05, M06/C06 & M18/C18 — signed off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205)",
+  "implementation_readiness": "Blocked_By_Open_Policy_Gaps (GAP-01, GAP-02/18 ADR-010, O01..07, O08b, O08c [O08a closed per GM-08], W-O01..07, GAP-M15-01..03, GAP-M11-01..03, GAP-M12-01..03, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03, GAP-M18-01..03 & GAP-M20-06..07 Fail-Closed on Luong C v5; GAP-M16-07 closed; 24/24 module specs complete [Wave 1-2 Reviewed, Wave 3-5 Reviewed (Conditional)], Wave 6 Step 20b bridge & slices pending; application tests Not Run)",
   "wave1_specs": {
     "M14": "Reviewed",
     "C14": "Reviewed",
@@ -49,14 +49,14 @@
     "C12": "Reviewed (Conditional)"
   },
   "wave5_specs": {
-    "M04": "Draft_Complete",
-    "C04": "Draft (Surface Frozen)",
-    "M05": "Draft_Complete",
-    "C05": "Draft (Surface Frozen)",
-    "M06": "Draft_Complete",
-    "C06": "Draft (Surface Frozen)",
-    "M18": "Draft_Complete",
-    "C18": "Draft (Surface Frozen)"
+    "M04": "Reviewed (Conditional)",
+    "C04": "Reviewed (Conditional)",
+    "M05": "Reviewed (Conditional)",
+    "C05": "Reviewed (Conditional)",
+    "M06": "Reviewed (Conditional)",
+    "C06": "Reviewed (Conditional)",
+    "M18": "Reviewed (Conditional)",
+    "C18": "Reviewed (Conditional)"
   },
   "wave4_stage1_status": {
     "M15_completion_plan": "../modules/M15-COMPLETION-PLAN.md",
@@ -73,21 +73,21 @@
     "wave5_plan": "../waves/WAVE-5-PLAN.md",
     "M04_completion_plan": "../modules/M04-COMPLETION-PLAN.md",
     "M04_research_dossier": "../research/m04-research-20261123.md",
-    "M04_clarify_gate": "Closed Stage 2 — 5/5 BLK-M04-01..05 = Option A (DEC-20261123-M04-GRILL-ME, 2026-11-23); M04-JOURNEY-AUTOMATION.md (Draft_Complete) + C04 (Draft (Surface Frozen)) + CR-20261123-M04-JOURNEY-ALIGNMENT.md (Applied & Archived, [PENDING-BACKSYNC] = 0)",
+    "M04_clarify_gate": "Closed — Reviewed (Conditional) signed off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205",
     "M05_completion_plan": "../modules/M05-COMPLETION-PLAN.md",
     "M05_research_dossier": "../research/m05-research-20261123.md",
-    "M05_clarify_gate": "Closed Stage 2 — 5/5 BLK-M05-01..05 = Option A (DEC-20261123-M05-GRILL-ME, 2026-11-23); M05-REFERRAL-LOYALTY.md (Draft_Complete) + C05 (Draft (Surface Frozen)) + CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT.md (Applied & Archived, [PENDING-BACKSYNC] = 0)",
+    "M05_clarify_gate": "Closed — Reviewed (Conditional) signed off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205",
     "M06_completion_plan": "../modules/M06-COMPLETION-PLAN.md",
     "M06_research_dossier": "../research/m06-research-20261123.md",
-    "M06_clarify_gate": "Closed Stage 2 — 5/5 BLK-M06-01..05 = Option A (DEC-20261204-M06-GRILL-ME, 2026-12-04); M06-AI-COPILOT-GOVERNED.md (Draft_Complete) + C06 (Draft (Surface Frozen)) + CR-20261204-M06-AI-COPILOT-ALIGNMENT.md (Applied & Archived, [PENDING-BACKSYNC] = 0, 0 touch to 00-master/ & SL01/M16/C16)",
+    "M06_clarify_gate": "Closed — Reviewed (Conditional) signed off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205",
     "M18_completion_plan": "../modules/M18-COMPLETION-PLAN.md",
     "M18_research_dossier": "../research/m18-research-20261204.md",
-    "M18_clarify_gate": "Closed Stage 2 — 5/5 BLK-M18-01..05 = Option A (DEC-20261204-M18-GRILL-ME, 2026-12-04); M18-BI-REPORTING-EXPANSION.md (Draft_Complete, removed from all 3 verify_module_spec.py exemptions) + C18 (Draft (Surface Frozen)) + CR-20261204-M18-BI-REPORTING-ALIGNMENT.md (Applied & Archived across 20 Wave 1-5 pairs, [PENDING-BACKSYNC] = 0, 0 touch to 00-master/ & SL01/M16/C16)"
+    "M18_clarify_gate": "Closed — Reviewed (Conditional) signed off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205"
   },
   "baseline_version": "1.9",
   "baseline_sha256": "b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c",
   "baseline_path": "../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md",
-  "proposed_next_slice": "Open clean Wave 5 Closing Audit Session (crm-pm-governance mode wave-audit across M04/C04, M05/C05, M06/C06, M18/C18 + cross-wave contracts) -> /grill-me Wave 5 closing sign-off to promote all 4 Wave 5 pairs to Reviewed (Conditional), then unlock Wave 6 Step 20b (UX-IA-DESIGN-SYSTEM.md + ADR-010 + single Step 20b CR for SL01/M16/C16 & Wave 1/1.5 UF-Mxx-* + master-sync v2.0)",
+  "proposed_next_slice": "Wave 6 Step 20b Unlocked (Wave 5 Closed Reviewed (Conditional) 2026-12-05): (1) Author 01-architecture/UX-IA-DESIGN-SYSTEM.md (+ wireframes for 5-6 core operational screens & backfill Wave 1/1.5 UF-Mxx-*); (2) Author 01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md (closing GAP-02/18 on Single-Cluster PG-First); (3) Execute single Step 20b OpenSpec CR for SL01/M16/C16 Simple Mode & C16 §3.2 Pending Step 20b Back-Sync; (4) Execute Owner-approved crm-pm-governance master-sync (v1.9 -> v2.0) before Step 21 M21/M22 cross-contract review & Step 22 SL00, SL02..SL07A/SL07B slice decomposition",
   "read_first": [
     "../../AGENTS.md",
     "../../01-architecture/INVARIANTS.md",
@@ -103,7 +103,7 @@
     "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md before reading Master v1.9 or requirements.json",
     "Targeted Master source sections from build_module_context packet",
     "Only must-read 2-Way Graph Filtered contracts in 02-specs/contracts/*.md and related ADRs listed in Layer 2 of context-<Mxx>.md (other contracts/ADRs use CONTRACTS-REGISTRY.md summary unless Read-on-Demand is triggered)",
-    "03-planning/audits/wave1-2-grill-me-decisions-20261118.md (GM-01..10), wave3-grill-me-decisions-20261122.md (GM3-01..10) & wave4-grill-me-decisions-20261123.md (GM4-01..08) for settled cross-wave rules",
+    "03-planning/audits/wave1-2-grill-me-decisions-20261118.md (GM-01..10), wave3-grill-me-decisions-20261122.md (GM3-01..10), wave4-grill-me-decisions-20261123.md (GM4-01..08) & wave5-grill-me-decisions-20261205.md (GM5-01..09) for settled cross-wave rules",
     "Completed module specs & slices only by targeted line range when CONTRACTS-REGISTRY.md is insufficient",
     "Archived CRs (02-specs/changes/archive/*), 02-specs/README.md, 02-specs/FUNCTION-CATALOG.md, tests & 04-research reports"
   ],
@@ -149,9 +149,9 @@
     "context_loader": "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md --check-tokens at Pha 0; Wave 1 guards auto-injected"
   },
   "next_actions": [
-    "Run Wave 5 Closing Audit (crm-pm-governance mode wave-audit across M04/C04, M05/C05, M06/C06 & M18/C18 + 22 contracts) in a clean session, align any final cross-wave decisions via /grill-me, and sign off Wave 5 to Reviewed (Conditional) before opening Wave 6 Step 20b",
-    "Collect Finance/Accounting, Legal, CMO, Head of CX, AI Owner, Data Steward & Delivery/AdOps responses in parallel on Luong C v4 (03-planning/gates/wave3-finance-legal-questionnaire-20261118.md) and Wave 5 policy parameters (O01, O06, O07, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03, GAP-M18-01..03) before Stage-Gate SL03..SL07; any schema/contract change on Reviewed / Reviewed (Conditional) Wave 1-4 specs MUST go through an OpenSpec CR-*",
-    "Keep Wave 1/1.5, Wave 2, Wave 3 & Wave 4 Reviewed locks intact (with SL01 and M16/C16 Simple Mode reserved for Step 20b CR at Start of Wave 6, and Master v1.9 SHA-256 preserved until End of Wave 5 / Start of Wave 6)",
+    "Launch Wave 6 Step 20b Bridge Phase: (a) author 01-architecture/UX-IA-DESIGN-SYSTEM.md (+ wireframes for 5-6 core screens) & 01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md (closing GAP-02/18); (b) execute single Step 20b OpenSpec CR for SL01/M16/C16 Simple Mode, C16 §3.2 Pending Step 20b Back-Sync & Wave 1/1.5 UF-Mxx-* backfill; (c) upon explicit Owner command, execute crm-pm-governance master-sync (Master v1.9 -> v2.0 from MDQ-01..24)",
+    "Collect Finance/Accounting, Legal, CMO, Head of CX, AI Owner / Tech Lead, Data Steward & Delivery/AdOps responses in parallel on Luong C v5 (03-planning/gates/wave3-finance-legal-questionnaire-20261118.md) and Wave 5 policy parameters (O01, O06, O07, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03, GAP-M18-01..03, GAP-M20-06..07) before Stage-Gate SL03..SL07A/SL07B; any schema/contract change on Reviewed / Reviewed (Conditional) specs MUST go through an OpenSpec CR-*",
+    "Keep Wave 1/1.5, Wave 2, Wave 3, Wave 4 & Wave 5 Reviewed / Reviewed (Conditional) locks intact (with SL01 and M16/C16 Simple Mode reserved for the single Step 20b CR, and Master v1.9 SHA-256 preserved until explicit Owner-approved master-sync)",
     "Maintain Documentation-Only phase strictly (application_write_scope: null, application_tests: Not Run)"
   ],
   "note": "Manifest guides context and planned scope; it is not filesystem enforcement. Relative links resolve from 03-planning/agent/.",

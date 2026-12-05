@@ -539,8 +539,8 @@ def find_unknown_cross_module_refs(mod_id: str | None, text: str, known_surface:
     return sorted(unknown)
 
 
-def _check_cross_contract_symmetry(strict_wave4: bool = False) -> list[str]:
-    """Rule 4 (GM3-09 / AUD-W3-M09 / Wave 4): Cross-contract enum & event consumer symmetry checks."""
+def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: bool = False) -> list[str]:
+    """Rule 4 (GM3-09 / AUD-W3-M09 / Wave 4 / Wave 5): Cross-contract enum & event consumer symmetry checks."""
     issues: list[str] = []
     contracts_dir = SPECS / 'contracts'
     modules_dir = SPECS / 'modules'
@@ -617,19 +617,30 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False) -> list[str]:
                     if bad_proj:
                         issues.append(f'C24 references unknown M24 Read_Model_Projections enum(s): {bad_proj}')
 
-    # 4d. Wave 3 & Wave 4 Published vs Subscribed event existence & consumer-list symmetry across contracts.
+    # 4d. Wave 3, Wave 4 & Wave 5 Published vs Subscribed event existence & consumer-list symmetry across contracts.
     wave3_mods = {'M07', 'M08', 'M09', 'M10', 'M17'}
     wave4_mods = {'M15', 'M11', 'M12'}
+    wave5_mods = {'M04', 'M05', 'M06', 'M18'}
     enforce_full_wave4 = strict_wave4
+    enforce_full_wave5 = strict_wave5
     manifest_for_sym = PLANNING / 'agent' / 'active-task.json'
-    if not enforce_full_wave4 and manifest_for_sym.exists():
+    if manifest_for_sym.exists():
         try:
-            w4_map = json.loads(manifest_for_sym.read_text(encoding='utf-8')).get('wave4_specs', {})
-            if any(
-                str(w4_map.get(k, '')).startswith(('Reviewed', 'Ready'))
-                for k in ('M15', 'C15', 'M11', 'C11', 'M12', 'C12')
-            ):
-                enforce_full_wave4 = True
+            sym_manifest = json.loads(manifest_for_sym.read_text(encoding='utf-8'))
+            if not enforce_full_wave4:
+                w4_map = sym_manifest.get('wave4_specs', {})
+                if any(
+                    str(w4_map.get(k, '')).startswith(('Reviewed', 'Ready'))
+                    for k in ('M15', 'C15', 'M11', 'C11', 'M12', 'C12')
+                ):
+                    enforce_full_wave4 = True
+            if not enforce_full_wave5:
+                w5_map = sym_manifest.get('wave5_specs', {})
+                if any(
+                    str(w5_map.get(k, '')).startswith(('Reviewed', 'Ready'))
+                    for k in ('M04', 'C04', 'M05', 'C05', 'M06', 'C06', 'M18', 'C18')
+                ):
+                    enforce_full_wave5 = True
         except Exception:
             pass
     pub_consumers: dict[str, str] = {}
@@ -679,7 +690,9 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False) -> list[str]:
                     in_wave3_scope = (sub_mod in wave3_mods) or (prod_mod in wave3_mods)
                     in_wave4_intra = (sub_mod in wave4_mods) and (prod_mod in wave4_mods)
                     in_wave4_full = enforce_full_wave4 and ((sub_mod in wave4_mods) or (prod_mod in wave4_mods))
-                    if not (in_wave3_scope or in_wave4_intra or in_wave4_full):
+                    in_wave5_intra = (sub_mod in wave5_mods) and (prod_mod in wave5_mods)
+                    in_wave5_full = enforce_full_wave5 and ((sub_mod in wave5_mods) or (prod_mod in wave5_mods))
+                    if not (in_wave3_scope or in_wave4_intra or in_wave4_full or in_wave5_intra or in_wave5_full):
                         continue
                     prod_contract_exists = any(contracts_dir.glob(f'{prod_mod}-*.md'))
                     if not prod_contract_exists:
@@ -701,9 +714,13 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False) -> list[str]:
     return issues
 
 
-def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False) -> dict:
-    """Check manifest status sync and cross-document semantic invariants (W1-01..W1-05, GM3-09 & Wave 4)."""
-    issues: list[str] = context_issues() + wave_guard_issues() + _check_cross_contract_symmetry(strict_wave4=strict_wave4)
+def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, strict_wave5: bool = False) -> dict:
+    """Check manifest status sync and cross-document semantic invariants (W1-01..W1-05, GM3-09, Wave 4 & Wave 5)."""
+    issues: list[str] = (
+        context_issues()
+        + wave_guard_issues()
+        + _check_cross_contract_symmetry(strict_wave4=strict_wave4, strict_wave5=strict_wave5)
+    )
     manifest_path = PLANNING / 'agent' / 'active-task.json'
     plan_path = PLANNING / 'DECOMPOSITION-PLAN.md'
     specs_readme_path = SPECS / 'README.md'
@@ -1762,6 +1779,7 @@ def main() -> int:
     parser.add_argument('--file', help='Optional single spec file path (relative to repo root or absolute).')
     parser.add_argument('--strict-all', action='store_true', help='Enforce standard spec sections on legacy/CR modules & slices too.')
     parser.add_argument('--strict-wave4', action='store_true', help='Enforce full Wave 4 cross-wave contract consumer symmetry even before Wave 4 Reviewed promotion.')
+    parser.add_argument('--strict-wave5', action='store_true', help='Enforce full Wave 5 cross-wave contract consumer symmetry even before Wave 5 Reviewed promotion.')
     parser.add_argument('--require-user-flow', action='store_true', help='Enforce UF-Mxx-01 + User Flow trace table even on pre-upgrade modules.')
     parser.add_argument('--require-ba-v2', action='store_true', help='Enforce BA v2 practical elements (Complexity, 4.5 Role/Masking, UX/Templates, Cutover) even on pre-upgrade modules.')
     parser.add_argument('--transcript', help='Optional explicit transcript JSONL path of THIS session for token telemetry.')
@@ -1833,7 +1851,9 @@ def main() -> int:
     skill_results = [check_basic_doc_file(p) for p in skill_files]
     registry_results = [check_basic_doc_file(registry_file)] if registry_file.exists() else []
     coverage = compute_trace_coverage(module_files, owned_map)
-    cross_doc_consistency = check_cross_doc_consistency(baseline_sha, strict_wave4=args.strict_wave4)
+    cross_doc_consistency = check_cross_doc_consistency(
+        baseline_sha, strict_wave4=args.strict_wave4, strict_wave5=args.strict_wave5
+    )
 
     all_results = module_results + slice_results + contract_results + change_results + skill_results + registry_results
     all_passed = all(r['passed'] for r in all_results) and cross_doc_consistency['passed']

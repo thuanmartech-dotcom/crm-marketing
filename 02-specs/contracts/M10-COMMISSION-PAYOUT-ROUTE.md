@@ -7,9 +7,9 @@
 - **Producer:** `M10` ([M10-COMMISSIONS-PAYOUTS.md](../modules/M10-COMMISSIONS-PAYOUTS.md))
 - **Approved_Scope:** `Schema & Architecture Reviewed (Conditional — Policy Parameters Fail-Closed in M23.Policy_Versions = DRAFT pending Luong C v2; SL05 PG-First Manual UNC Payout Batch [9/10 Active Tables] + Frozen Exclusive Payout Route Interface cho SL11 HR-C M22-F18; Documentation-Only — application_tests: Not Run)`
 - **Approved_By:** `Chủ dự án (Project Owner)`
-- **Decision_Ref:** `M10-Stage1-2-20261122 (BLK-M10-01..05 Option A); CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-WAVE3-BACKSYNC-CLOSING; ADR-002..005; ADR-009; INV-01..28; DEC-20261118-WAVE1-2-GRILL-ME; DEC-20261122-WAVE3-GRILL-ME; OWNER-SIGNOFF-WAVE3-REVIEWED-20261122; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261122-M12-GRILL-ME; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT`
+- **Decision_Ref:** `M10-Stage1-2-20261122 (BLK-M10-01..05 Option A); CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-WAVE3-BACKSYNC-CLOSING; ADR-002..005; ADR-009; INV-01..28; DEC-20261118-WAVE1-2-GRILL-ME; DEC-20261122-WAVE3-GRILL-ME; OWNER-SIGNOFF-WAVE3-REVIEWED-20261122; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261122-M12-GRILL-ME; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`
 - **Approved_At:** `2026-11-22`
-- **Consumers:** `M09` (`Reviewed (Conditional)` — `C09-P06 CLOSE_PERIOD (COMMISSION)` gọi `C10-P06`), `M08` (`Reviewed (Conditional)` — subscribe `M10.PolicySnapshotAndPoolLocked`), `M17` (`Reviewed (Conditional)` — phát `M17.ActualCostRecordedOrReversed` vào `C10 §3.3`), `M02`, `M07` (`Reviewed (Conditional)`), `M14`, `M16`, `M19`, `M20`, `M23`, `M24`; **`M12` (`Draft — Surface Frozen` — [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) 2-Way Synced Wave 4 qua `CR-20261122-M12-VOC-RECOVERY-ALIGNMENT` — phát `M12.QualityGateEvidenceEvaluated` tới `C10-P03` giữ `NO_SURVEY_RESPONSE -> PendingEvidence` `CEO-U16`/`RV18`, nhánh `QUALITY_BONUS` giữ `OFF` ở `SL05`)**; **`M05` (`Draft — Surface Frozen` — [C05](M05-REFERRAL-LOYALTY-EVENTS.md) 2-Way Synced Wave 5 qua `CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT` — khóa `REFERRAL` pool & `external_referral_pool_reserved_ratio` chống cộng trùng `U23-R`)**; **`M18` (`Draft — Surface Frozen` — [C18](M18-METRIC-FACTS-EXPORT.md) 2-Way Synced Wave 5 cho P&L `M18-F08` tách `Preview / Earned / Payable / Paid`)**; `M22` *(`M22-F18/20/22` `SL11 HR-C` Payroll Route — Pending Consumer Verification at Wave 6)*
+- **Consumers:** `M09` (`Reviewed (Conditional)` — `C09-P06 CLOSE_PERIOD (COMMISSION)` gọi `C10-P06`), `M08` (`Reviewed (Conditional)` — subscribe `M10.PolicySnapshotAndPoolLocked`), `M17` (`Reviewed (Conditional)` — phát `M17.ActualCostRecordedOrReversed` vào `C10 §3.3`), `M02`, `M07` (`Reviewed (Conditional)`), `M14`, `M16`, `M19`, `M20`, `M23`, `M24`; **`M12` (`Draft — Surface Frozen` — [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) 2-Way Synced Wave 4 qua `CR-20261122-M12-VOC-RECOVERY-ALIGNMENT` — phát `M12.QualityGateEvidenceEvaluated` tới `C10-P03` giữ `NO_SURVEY_RESPONSE -> PendingEvidence` `CEO-U16`/`RV18`, nhánh `QUALITY_BONUS` giữ `OFF` ở `SL05`)**; **`M05` (`Draft — Surface Frozen` — [C05](M05-REFERRAL-LOYALTY-EVENTS.md) 2-Way Synced Wave 5 qua `CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT` & `CR-20261205-WAVE5-CLOSING-ALIGNMENT` — khóa `REFERRAL` pool nội bộ & gọi `RESERVE_EXTERNAL_REFERRAL_CAP` truyền `external_referral_pool_reserved_ratio` hoặc `external_referral_fixed_cap_amount` + `currency_code` kiểm trần hai chiều `U23-R`)**; **`M18` (`Draft — Surface Frozen` — [C18](M18-METRIC-FACTS-EXPORT.md) 2-Way Synced Wave 5 cho P&L `M18-F08` tách `Preview / Earned / Payable / Paid`)**; `M22` *(`M22-F18/20/22` `SL11 HR-C` Payroll Route — Pending Consumer Verification at Wave 6)*
 - **Master Baseline SHA-256:** `b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`
 - **Version:** `1.0.0`
 - **Scope:** `Documentation-Only` | `SL05 PG-First MVP Thin-Slice (9/10 Active Tables, Commission_Disputes deferred to SL05b)` + `SL11 HR-C Payroll Route Interface (Frozen)`
@@ -40,7 +40,7 @@
 | Port ID | Tên Port | Loại | Caller chính | Mục tiêu |
 | :--- | :--- | :--- | :--- | :--- |
 | `C10-P01` | `QueryAuthorizedCommissionStatement` | Query (`RO`) | `AGENCY_SALES`, `ACCOUNT_MANAGER`, `SALES_MANAGER`, `FINANCE_ACCOUNTING`, `FINANCE_APPROVER`, `CEO_OWNER`, **`M18` (`C18` — 2-Way Synced Wave 5)**, `M22`, `M24` | Đọc bảng kê hoa hồng cá nhân/tổng hợp kèm công thức `Policy_Snapshot`, phần loại trừ `Media/VAT` từ `6` trường phẳng `C09`, trạng thái `Pending*`, cờ giữ chi trả và lịch sử thanh toán đã áp **BOPLA & Non-Disclosure** (chặn cứng `PORTAL_CLIENT` `403/404` `CEO-U17`). |
-| `C10-P02` | `FreezePolicySnapshotAndLockPoolShares` | Command (`RW`) | `M02`, `M07`, `M08`, `FINANCE_ACCOUNTING`, `SALES_MANAGER`, **`M05` (`C05` — 2-Way Synced Wave 5)** | Đóng băng `Policy_Snapshots` từ `M23.Policy_Versions = ACTIVE` (hoặc ghi `PendingPolicy` khi `O07` `DRAFT`), chốt `Commission_Pools` & `Commission_Pool_Shares` (`SUM(share_ratio) = 1.000000`, khóa `external_referral_pool_reserved_ratio` chống double-dip `M05` `U23-R`, sửa sau khóa ép `M23-F04`). |
+| `C10-P02` | `FreezePolicySnapshotAndLockPoolShares` | Command (`RW`) | `M02`, `M07`, `M08`, `FINANCE_ACCOUNTING`, `SALES_MANAGER`, **`M05` (`C05` — 2-Way Synced Wave 5)** | Đóng băng `Policy_Snapshots` từ `M23.Policy_Versions = ACTIVE` (hoặc ghi `PendingPolicy` khi `O07` `DRAFT`), chốt `Commission_Pools` & `Commission_Pool_Shares` (`SUM(share_ratio) = 1.000000`, hỗ trợ `RESERVE_EXTERNAL_REFERRAL_CAP` với `shares = []` truyền `external_referral_pool_reserved_ratio` hoặc `external_referral_fixed_cap_amount` + `currency_code` kiểm trần hai chiều `U23-R` bất kể `M05` hay `M10` khóa trước, sửa sau khóa ép `M23-F04`). |
 | `C10-P03` | `EvaluateEarnedAndApproveCommissionPayable` | Command (`RW`) | `M10` Worker (`M16`/`M17`/`M12` `[C12]` evidence), `FINANCE_ACCOUNTING`, `FINANCE_APPROVER`, `CEO_OWNER` | Đánh giá chuyển `Preview -> Earned` (tách `BASE_COMMISSION` vs `QUALITY_BONUS_COMPONENT`/`HOLDBACK`, tính bù `PendingCostBasis` khi nhận giá vốn `PRODUCTION` từ `M17`, giữ `PendingEvidence` khi `M12.QualityGateEvidenceEvaluated` báo `NO_SURVEY_RESPONSE` hoặc thiếu nghiệm thu `CEO-U16`/`RV18`), và duyệt `Earned -> Approved -> Payable` qua `M23-F04` (`Maker != Checker`, hỗ trợ duyệt theo lô kỳ ở `SL05`, cấm sửa `Commission_Entries.amount`). |
 | `C10-P04` | `ReserveReleaseOrSettleCommissionPayout` | Command (`RW`) | `FINANCE_ACCOUNTING`, `FINANCE_APPROVER`, **`M22-F18` (`POST /commission-links/reserve; /release; /settle` `CONTRACT-L3063`)**, `M19` (`P1` OFF) | Quản trị **tuyến chi trả duy nhất (`M10_DIRECT_FINANCE XOR M22_PAYROLL_ROUTE`)** trên `Commission_Payout_Reservations`, lập lô UNC `P0` (`Payout_Batches` theo `entry_ids[]`), ghi nhận chi trả `PARTIAL/FINAL` (`Payout_Settlement_Events`), khóa vĩnh viễn khi `UNKNOWN_OUTCOME` (`H-T33`, `H-T38 + BR-H16`, `INV-26`). |
 | `C10-P05` | `PostCommissionAdjustmentOrDispute` | Command (`RW`) | `FINANCE_ACCOUNTING`, `FINANCE_APPROVER`, `AGENCY_SALES` (mở dispute bản thân ở `SL05b+`) | Ghi bút toán điều chỉnh `CREDIT/DEBIT` (`Commission_Adjustments`) ở kỳ `COMMISSION OPEN` (Hybrid Split bảo vệ `locked_inflight_reserved`, hậu `Paid` / nhân sự đã nghỉ `H-T34` / kỳ đóng `U12`/`CEO-U13`, true-up cost `PRODUCTION` từ `M17` `CMO-U17`, cấm tự trừ lương cơ bản `M22` `E03`), xử lý `Commission_Disputes` (`E06`) và `CUTOVER_DRY_RUN / CUTOVER_COMMIT`. |
@@ -184,7 +184,7 @@
 - **Quy tắc Khóa cứng (`BLK-M10-01/02`, `GM3-03/07`, `DB01`, `FA01`, `M10-AC03`, `U23-R`):**
   1. Nếu `M23.Policy_Versions` cho chính sách hoa hồng `O07` chưa đạt `ACTIVE` (`[OPEN-GAP: GAP-M10-01]`): `FREEZE_POLICY_SNAPSHOT` **tuyệt đối không tự tạo tỷ lệ giả** — trả `snapshot_state = 'PENDING_POLICY_FAIL_CLOSED'` (hoặc `422 POLICY_SNAPSHOT_PENDING` khi ép chốt `ACTIVE`) và gắn nhãn chờ cho giao dịch.
   2. `Policy_Snapshots` có `snapshot_hash_sha256` bất biến ngay khi được tham chiếu bởi bất kỳ `Commission_Entries` nào; sửa `M23.Policy_Versions` tương lai tuyệt đối không thay đổi bản ghi snapshot đã đóng băng (`FA01`, `E01`).
-  3. `LOCK_POOL_SHARES` ép kiểm tra `SUM(share_ratio) = 1.000000` (`numeric(10,6)`, mỗi `share_ratio > 0`) trên từng `(contract_id, order_id, pool_kind, share_version)`; nhánh `REFERRAL` tắt cứng ở `SL05` (`GM3-07`) và mở đồng bộ `2` chiều ở `SL07` (`Wave 5`, `C05-P04`): tuyến nhân sự nội bộ (`REFERRER_INTERNAL`) chốt vào `pool_kind = 'REFERRAL'`, còn tuyến đối tác/khách ngoài đăng ký `external_referral_pool_reserved_ratio` (`>= 0`) để khóa cứng trần tổng chi phí kết hợp `HUNTER + REFERRAL <= combined_acquisition_cap_ratio` theo `Policy_Snapshot` (`U23-R`, `BLK-M05-03`).
+  3. `LOCK_POOL_SHARES` ép kiểm tra `SUM(share_ratio) = 1.000000` (`numeric(10,6)`, mỗi `share_ratio > 0`) trên từng `(contract_id, order_id, pool_kind, share_version)`; nhánh `REFERRAL` tắt cứng ở `SL05` (`GM3-07`) và mở đồng bộ `2` chiều ở `SL07` (`Wave 5`, `C05-P04`): tuyến nhân sự nội bộ (`REFERRER_INTERNAL`) chốt vào `pool_kind = 'REFERRAL'` qua `LOCK_POOL_SHARES`, còn tuyến đối tác/khách ngoài (`EXTERNAL_M05_REWARD_LEDGER`) gọi **`operation = 'RESERVE_EXTERNAL_REFERRAL_CAP'`** (`[PROPOSED]`, `decision_ref: DEC-20261205-WAVE5-GRILL-ME`, `CR-20261205-WAVE5-CLOSING-ALIGNMENT`): cho phép `shares = []` (đầu ra trả `share_sum_verified = null`), bắt buộc `referral_attribution_ref_id (NN)` kết hợp `external_referral_pool_reserved_ratio` (`>= 0` cho `PERCENT_ELIGIBLE_SERVICE_NET`) **hoặc** `external_referral_fixed_cap_amount` (`> 0`, kiểm quantum `DB04`/`FA06`) + `currency_code` (cho `FIXED_MILESTONE`), và **thực thi kiểm trần kết hợp `HUNTER + REFERRAL <= combined_acquisition_cap_ratio` (hoặc trần quy đổi theo `Policy_Snapshot` `U23-R`, `BLK-M05-03`) hai chiều bất kể `M05` (`RESERVE_EXTERNAL_REFERRAL_CAP`) hay `M10` (`LOCK_POOL_SHARES`) khóa trước**.
   4. `AMEND_LOCKED_POOL_SHARES` sau khi đã khóa bắt buộc `approval_request_id` (`M23-F04 APPROVED`, `action_type = 'COMMISSION_POOL_SHARE_CHANGE'`, `Maker != Checker`) + lý do; chỉ sinh `share_version + 1` cho các phân bổ mới sau `effective_from`, **tuyệt đối không sửa đè quyền hưởng lịch sử đã ghi sổ (`M10-AC03`, `CEO-U15`, `OC18`)**.
 - **Input Schema:**
 
@@ -199,20 +199,22 @@
   "idempotency_key": "string(128) (NN)",
   "request_hash": "string(64) (NN — SHA-256 payload chuẩn hóa)",
   "correlation_id": "uuid (NN)",
-  "operation": "enum(FREEZE_POLICY_SNAPSHOT | LOCK_POOL_SHARES | AMEND_LOCKED_POOL_SHARES, NN)",
+  "operation": "enum(FREEZE_POLICY_SNAPSHOT | LOCK_POOL_SHARES | AMEND_LOCKED_POOL_SHARES | RESERVE_EXTERNAL_REFERRAL_CAP, NN)",
   "deal_id": "uuid | null",
   "contract_id": "uuid (NN)",
   "order_id": "uuid | null",
   "policy_code": "string(80) (NN — ví dụ M10_AGENCY_COMMISSION_POLICY)",
   "pool_kind": "enum(HUNTER | RENEWAL | REFERRAL, NN)",
   "expected_pool_row_version": "integer | null",
-  "referral_attribution_ref_id": "uuid | null (chỉ dùng khi pool_kind = REFERRAL hoặc đối chiếu M05 C05-P04 Wave 5)",
-  "external_referral_pool_reserved_ratio": "decimal_string | null (numeric(10,6) >= 0 — tùy chọn từ M05 C05-P04 cho tuyến đối tác/khách ngoài để khóa trần kết hợp HUNTER + REFERRAL <= combined_acquisition_cap_ratio theo U23-R, giữ nguyên SUM(shares[].share_ratio) = 1.000000 trên pool nội bộ)",
+  "referral_attribution_ref_id": "uuid | null (bắt buộc NN khi operation = RESERVE_EXTERNAL_REFERRAL_CAP hoặc pool_kind = REFERRAL từ M05 C05-P04)",
+  "external_referral_pool_reserved_ratio": "decimal_string | null (numeric(10,6) >= 0 — bắt buộc cho RESERVE_EXTERNAL_REFERRAL_CAP khi M05 dùng PERCENT_ELIGIBLE_SERVICE_NET; kiểm trần kết hợp U23-R hai chiều bất kể M05 hay M10 khóa trước)",
+  "external_referral_fixed_cap_amount": "decimal_string | null (numeric(18,2) > 0, chặn NaN/Infinity và nguyên đồng khi VND — bắt buộc cho RESERVE_EXTERNAL_REFERRAL_CAP khi M05 dùng FIXED_MILESTONE; kiểm trần kết hợp U23-R hai chiều bất kể M05 hay M10 khóa trước)",
+  "currency_code": "string(3) | null (ISO 4217 allowlist ACTIVE — bắt buộc NN khi external_referral_fixed_cap_amount != null)",
   "shares": [
     {
-      "beneficiary_user_id": "uuid (NN)",
+      "beneficiary_user_id": "uuid (NN — bắt buộc khi LOCK_POOL_SHARES / AMEND_LOCKED_POOL_SHARES; mảng shares cho phép rỗng [] khi operation = RESERVE_EXTERNAL_REFERRAL_CAP)",
       "contributor_role": "enum(PRIMARY_HUNTER | CO_HUNTER | RENEWAL_AM | REFERRER_INTERNAL, NN)",
-      "share_ratio": "decimal_string (NN — numeric(10,6) > 0, tổng toàn mảng bắt buộc = 1.000000)"
+      "share_ratio": "decimal_string (NN — numeric(10,6) > 0, tổng toàn mảng bắt buộc = 1.000000 khi LOCK_POOL_SHARES / AMEND_LOCKED_POOL_SHARES)"
     }
   ],
   "approval_request_id": "uuid | null (bắt buộc NN + APPROVED khi AMEND_LOCKED_POOL_SHARES hoặc OVERRIDE)",
@@ -230,7 +232,7 @@
   "snapshot_hash_sha256": "string(64) | null",
   "commission_pool_id": "uuid (NN)",
   "share_version": "integer >= 1 (NN)",
-  "share_sum_verified": "decimal_string (NN — luôn 1.000000)",
+  "share_sum_verified": "decimal_string | null (luôn '1.000000' khi LOCK_POOL_SHARES / AMEND_LOCKED_POOL_SHARES; trả null khi operation = 'RESERVE_EXTERNAL_REFERRAL_CAP')",
   "pool_status": "enum(PENDING_POLICY | LOCKED | SUPERSEDED_BY_NEW_VERSION, NN)",
   "idempotent_replay": "boolean (NN)",
   "pool_row_version": "integer (bigint NN)",
@@ -259,6 +261,9 @@
   "pool_kind": "HUNTER",
   "expected_pool_row_version": null,
   "referral_attribution_ref_id": null,
+  "external_referral_pool_reserved_ratio": null,
+  "external_referral_fixed_cap_amount": null,
+  "currency_code": null,
   "shares": [
     {
       "beneficiary_user_id": "55555555-5555-4555-8555-555555555521",
@@ -291,6 +296,51 @@
   "idempotent_replay": false,
   "pool_row_version": 1,
   "correlation_id": "cccccccc-cccc-4ccc-8ccc-cccccccc1002"
+}
+```
+
+- **Example Bổ sung (`RESERVE_EXTERNAL_REFERRAL_CAP` — `M05` `FIXED_MILESTONE`, `shares = []`, `share_sum_verified = null`, `[PROPOSED]`, `decision_ref: DEC-20261205-WAVE5-GRILL-ME`):**
+
+```json
+{
+  "input": {
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "workspace_id": "22222222-2222-4222-8222-222222222222",
+    "legal_entity_id": "11111111-1111-4111-8111-111111111102",
+    "actor_principal_id": "05050505-0505-4505-8505-050505050001",
+    "actor_type": "SERVICE_PRINCIPAL",
+    "expected_permission_version": 18,
+    "idempotency_key": "idem-m05-reserve-ext-cap-sow-2026-0042",
+    "request_hash": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a11002",
+    "correlation_id": "cccccccc-cccc-4ccc-8ccc-cccccccc1009",
+    "operation": "RESERVE_EXTERNAL_REFERRAL_CAP",
+    "deal_id": "dddddddd-dddd-4ddd-8ddd-dddddddd0042",
+    "contract_id": "dddddddd-dddd-4ddd-8ddd-ddddddddddd1",
+    "order_id": "99999999-9999-4999-8999-999999990801",
+    "policy_code": "M10_AGENCY_COMMISSION_POLICY",
+    "pool_kind": "REFERRAL",
+    "expected_pool_row_version": null,
+    "referral_attribution_ref_id": "05050505-0505-4505-8505-050505059001",
+    "external_referral_pool_reserved_ratio": null,
+    "external_referral_fixed_cap_amount": "5000000",
+    "currency_code": "VND",
+    "shares": [],
+    "approval_request_id": null,
+    "evidence_asset_version_id": null,
+    "reason": "Giu cho tran thuong gioi thieu doi tac ngoai FIXED_MILESTONE chong double-dip U23-R"
+  },
+  "output": {
+    "policy_snapshot_id": "10101010-1010-4010-8010-101010101001",
+    "snapshot_state": "FROZEN_ACTIVE",
+    "snapshot_hash_sha256": "9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a",
+    "commission_pool_id": "10101010-1010-4010-8010-101010102009",
+    "share_version": 1,
+    "share_sum_verified": null,
+    "pool_status": "LOCKED",
+    "idempotent_replay": false,
+    "pool_row_version": 1,
+    "correlation_id": "cccccccc-cccc-4ccc-8ccc-cccccccc1009"
+  }
 }
 ```
 
@@ -893,7 +943,7 @@
 | **`M17.ActualCostRecordedOrReversed`** *(Giá vốn & True-up `PRODUCTION` — `RV18`, `CMO-U17`)* | `M17` | Chỉ xử lý khi `cost_category = 'PRODUCTION'` (các `cost_category` khác là `NO-OP` tại `M10`): đọc `cost_actual_entry_id` (làm `verified_production_cost_ref_id`), `contract_id`, `order_id`, `order_line_id`, `currency_code`, `accounting_date`, `reference_closed_period_id`, `entry_type` (`STANDARD_ACTUAL \| FINAL_SETTLEMENT \| TRUE_UP_DELTA \| REVERSAL`), `entry_direction` (`DEBIT \| CREDIT`), `actual_amount`, `cost_basis_status`, và **tự ánh xạ `accounting_date` vào kỳ `M09.Finance_Periods (ledger_kind = 'COMMISSION')` đang `OPEN`** qua `C09-P08 AcquireOpenFinancePeriodFence (ledger_kind = 'COMMISSION', SELECT ... FOR KEY SHARE)` (**tuyệt đối không phụ thuộc `finance_period_id` của sổ `COST_BUDGET` bên `M17`**; nếu kỳ `COMMISSION` chứa `accounting_date` đã `CLOSED` hoặc có `reference_closed_period_id`, định tuyến vào kỳ `COMMISSION OPEN` kế tiếp). Nếu dòng `PRODUCTION` (`PERCENT_OF_GROSS_MARGIN`) đang ở `PendingCostBasis` thì chèn Superseding Entry `BASE` chính thức (`amount > 0`) và xét `Preview -> Earned` (`RV18`); nếu là biến động chi phí sau chốt (`TRUE_UP_DELTA` / `REVERSAL`) thì ghi `Commission_Adjustments (PRODUCTION_COST_TRUE_UP)` idempotent theo `cost_actual_entry_id` ở kỳ `COMMISSION OPEN` (`CMO-U17`). | [C17](M17-MEDIA-FUNDING-EVENTS.md) |
 | `M16.DeliverableAccepted` | `M16` | Cập nhật bằng chứng nghiệm thu (`deliverable_id`, `acceptance_id`, `accepted_at`) cho các dòng `Commission_Entries` đang ở `PendingEvidence` (phần phụ thuộc nghiệm thu của `M10-F04`); không tự duyệt chi trả (`M10-F05`). | [C16](M16-TASK-CORE-COMMANDS.md) |
 | `M12.QualityGateEvidenceEvaluated` | `M12` | Tiếp nhận tín hiệu đánh giá chất lượng/CSAT cho `QUALITY_BONUS_COMPONENT` / `HOLDBACK` (giữ `OFF` ở `SL05` theo `GM3-07`, đối chiếu `[OPEN-GAP: GAP-M10-02]` & `[OPEN-GAP: GAP-M12-03]`): khi `quality_evidence_status == 'NO_SURVEY_RESPONSE'` hoặc thiếu phản hồi giữ cứng **`PendingEvidence`**, tuyệt đối không mặc định `quality_factor = 1.0` hay tự cho 100% khi khách im lặng (`CEO-U16`, `RV18`, `CR-20261122-M12-VOC-RECOVERY-ALIGNMENT`). | [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) |
-| `M05.ReferralAttributionLockedOrAmended`, `M05.ReferralRewardPostedOrReversed` | `M05` | Đồng bộ `attribution_lock_id`, `beneficiary_route` (`INTERNAL_M10_COMMISSION_POOL` vs `EXTERNAL_M05_REWARD_LEDGER`) và `external_referral_pool_reserved_ratio` vào `C10-P02` (tắt cứng ở `SL05` theo `GM3-07`, mở ở `SL07` Wave 5), khóa trần tổng chi phí thu hút kết hợp `HUNTER + REFERRAL` chống cộng trùng hai tuyến (`U23-R`, `H-T33`, `CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT`). | [C05](M05-REFERRAL-LOYALTY-EVENTS.md) |
+| `M05.ReferralAttributionLockedOrAmended`, `M05.ReferralRewardPostedOrReversed` | `M05` | Đồng bộ `attribution_lock_id`, `beneficiary_route` (`INTERNAL_M10_COMMISSION_POOL` vs `EXTERNAL_M05_REWARD_LEDGER`) vào `C10-P02` (tắt cứng ở `SL05` theo `GM3-07`, mở ở `SL07` Wave 5): tuyến nội bộ gọi `LOCK_POOL_SHARES`, tuyến đối tác/khách ngoài gọi `RESERVE_EXTERNAL_REFERRAL_CAP` (`shares = []`, `share_sum_verified = null`, truyền `external_referral_pool_reserved_ratio` cho `PERCENT_ELIGIBLE_SERVICE_NET` hoặc `external_referral_fixed_cap_amount` + `currency_code` cho `FIXED_MILESTONE`), khóa trần tổng chi phí thu hút kết hợp `HUNTER + REFERRAL` hai chiều bất kể `M05` hay `M10` khóa trước (`U23-R`, `H-T33`, `CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT`, `CR-20261205-WAVE5-CLOSING-ALIGNMENT`). | [C05](M05-REFERRAL-LOYALTY-EVENTS.md) |
 | `M22` Payroll & Offboarding (`hr.payroll.locked.v1`, `hr.salary.settled.v1`, `hr.offboarding.effective.v1`) *(Stub — Pending Wave 6)* | `M22` *(Wave 6)* | Khi bật `SL11`: đồng bộ chốt/chi lương `M22_PAYROLL_ROUTE` qua `C10-P04` (`H-T33`, `H-T38 + BR-H16`; khi nhận `hr.payroll.locked.v1` bật cờ `m22_payroll_run_locked = true` bảo vệ trong Hybrid Split `GM3-03`); khi `hr.offboarding.effective.v1` hiệu lực, giữ nguyên quyền hưởng lịch sử (`OC18`, `H-T34`) và tự động chuyển khoản `DEBIT` vượt trần / không còn hoa hồng bù trừ sang case `FINANCE_CLAWBACK_SETTLEMENT_REVIEW` (`E03`). | [M22](../modules/M22-HUMAN-RESOURCES.md) *(Pending Wave 6)* |
 | `M14.PermissionVersionBumped`, `M14.UserOffboardingLocked`, `M14.WorkHandoverAssigned` | `M14` | Thu hồi cache BOPLA/legal-entity scope (`client_version > db_version -> 401`); bàn giao 2 pha (`PHASE_1_CUSTODIAN_LOCK \| PHASE_2_CONFIRMED_HANDOVER`) các `Commission_Disputes` đang mở qua `C10-P07` (`source_subtype = 'COMMISSION_DISPUTE_OWNER'`) mà **tuyệt đối không thay đổi `Commission_Pool_Shares` hay quyền hưởng lịch sử (`M10-AC03`, `CEO-U15`, `OC18`, `INT15`)**. | [C14](M14-PRINCIPAL-ACCESS-DECISION.md) |
 | `M19.OutboundDispatchResulted` | `M19` | Khóa tắt cứng ở `SL05` (`ENABLE_M10_DIRECT_PAYOUT_BANK_P1 = OFF`); khi bật `P1`, cập nhật trạng thái lệnh chi ngân hàng (`ACCEPTED -> SETTLE_PAYOUT`; `UNKNOWN_OUTCOME -> khóa vĩnh viễn Commission_Payout_Reservations` `H-T38 + BR-H16`, `INV-26`). | [C19](M19-DURABLE-INGEST-OUTBOX.md) |
@@ -908,7 +958,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `C10-T01` | `C10-P01` | (a) `AGENCY_SALES` A gửi `beneficiary_user_id = B` để đọc bảng kê đồng nghiệp; (b) `PORTAL_CLIENT` gọi `C10-P01` mở bảng kê hợp đồng của mình (`CEO-U17`, `Master L904`) | (a) Bị chặn `403 FORBIDDEN` hoặc ép `SELF_ONLY_MASKED` chỉ trả dòng của A, ẩn hoàn toàn tỷ trọng/số tiền đồng nghiệp; (b) `PORTAL_CLIENT` bị chặn cứng `404 RESOURCE_NOT_FOUND_OR_DENIED` | `Not Run` |
 | `C10-T02` | `C10-P02` | (a) `O07` `M23.Policy_Versions` ở trạng thái `DRAFT`; (b) Sửa tỷ lệ `M23.Policy_Versions` v2 sau khi Deal cũ đã đóng băng `Policy_Snapshots` v1 (`DB01`, `FA01`, `E01`) | (a) Trả `snapshot_state = PENDING_POLICY_FAIL_CLOSED`, chặn chuyển `Preview -> Payable` bằng `422 POLICY_SNAPSHOT_PENDING`; (b) Bản ghi cũ giữ nguyên `Policy_Snapshots` v1 & `snapshot_hash_sha256`, không bị đổi theo v2 | `Not Run` |
-| `C10-T03` | `C10-P02` | (a) Gửi `LOCK_POOL_SHARES` với tổng tỷ trọng `0.950000` hoặc `1.100000`; (b) Sửa tỷ trọng đã khóa khi thiếu `M23-F04 APPROVED` (`E02`, `M10-AC03`) | (a) Từ chối `422 POOL_SHARE_SUM_INVALID`; (b) Từ chối `422 APPROVAL_REQUIRED_M23_F04`; khi có duyệt tạo `share_version = 2` mà bảo toàn quyền hưởng lịch sử `share_version = 1` | `Not Run` |
+| `C10-T03` | `C10-P02` | (a) Gửi `LOCK_POOL_SHARES` với tổng tỷ trọng `0.950000` hoặc `1.100000`; (b) Sửa tỷ trọng đã khóa khi thiếu `M23-F04 APPROVED` (`E02`, `M10-AC03`); (c) `M05` gọi `RESERVE_EXTERNAL_REFERRAL_CAP` (`shares = []`, `referral_attribution_ref_id NN`) với `external_referral_pool_reserved_ratio` (`PERCENT_ELIGIBLE_SERVICE_NET`) hoặc `external_referral_fixed_cap_amount` + `currency_code` (`FIXED_MILESTONE`) theo cả hai thứ tự (`M05` khóa trước `M10` và `M10` khóa trước `M05`, `U23-R`, `CR-20261205-WAVE5-CLOSING-ALIGNMENT`) | (a) Từ chối `422 POOL_SHARE_SUM_INVALID`; (b) Từ chối `422 APPROVAL_REQUIRED_M23_F04`; khi có duyệt tạo `share_version = 2` mà bảo toàn quyền hưởng lịch sử `share_version = 1`; (c) Chấp nhận `shares = []` và trả `share_sum_verified = null` khi trong trần `U23-R`; từ chối `422` khi thiếu `referral_attribution_ref_id`, sai quantum tiền tệ `VND` hoặc vượt trần kết hợp `HUNTER + REFERRAL` ở bất kỳ thứ tự khóa nào | `Not Run` |
 | `C10-T04A` | `M09.AllocationCommittedOrReversed` (`200 OK` 6 Flat Fields & Replay) | (a) Nhận phân bổ `6` trường phẳng gồm `service_net = 50.000.000`, `media_net = 30.000.000`, `tax_component = 5.000.000`, `eligible_service_net = 50.000.000` và chia `3` người tỷ trọng `1/3` (`U10`, `RV09`); (b) Replay sự kiện `100` lần (`M10-AC02`, `U11`, `INV-28`) | (a) Tính đúng trên `50.000.000 SERVICE` (`MEDIA/VAT = 0`), chia `Largest Remainder` khớp từng `VND` theo `tie_break_key`; (b) `99` lần replay trả `NO-OP` qua `entry_key` unique, tổng hoa hồng không nhân đôi | `Not Run` |
 | `C10-T04B` | `M09.*` Exclusion & `422` Guards | Nhận sự kiện: (a) chỉ `MEDIA_PASS_THROUGH` (`CEO-U12`, `M10-AC01`), (b) `Obligation_Adjustments` Write-off (`CEO-U14`, `RV07`), (c) `InvoiceAllocationLinked` (`CEO-U11`), (d) `opening_balance_no_live_commission = true`, (e) `NaN`/`500.5 VND` (`DB04`, `FA06`, `INV-28`) | (a)–(d) Tạo `0` bút toán hoa hồng mới (`NO-OP`); (e) Bị chặn trước cast `422 CURRENCY_OR_QUANTUM_REJECTED` | `Not Run` |
 | `C10-T05` | `C10-P03` & `M17.ActualCostRecordedOrReversed` (`CEO-U16`, `RV18`, `M10-F05`) | (a) Khách chưa trả lời khảo sát CSAT `M12` sau `15` ngày (`CEO-U16`); (b) Thiếu chi phí `PRODUCTION` xác minh sau đó nhận `M17.ActualCostRecordedOrReversed (cost_category = 'PRODUCTION', accounting_date)` (`RV18`); (c) Approver cố sửa `Commission_Entries.amount` trong bước duyệt (`M10-F05`) | (a) `BASE_COMMISSION` chạy bình thường, riêng `QUALITY_BONUS_COMPONENT` giữ `PendingEvidence` (không mặc định `1.0`); (b) Giữ `PendingCostBasis` rồi tự map `accounting_date` vào kỳ `COMMISSION OPEN` chèn Superseding Entry; (c) Chặn `422 IMMUTABLE_ENTRY_AMOUNT` | `Not Run` |

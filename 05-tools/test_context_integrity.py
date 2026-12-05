@@ -275,6 +275,58 @@ class ContextIntegrityTests(unittest.TestCase):
             wg_nhom_c = ci.wave_guard_issues()
         self.assertTrue(any('Wave 4 Nhóm C exclusion M11.Ticket_SLA_Ledger' in s for s in wg_nhom_c), wg_nhom_c)
 
+    def test_wave5_two_way_graph_filtering_and_m23_erasure_and_nhom_c_guards(self):
+        with patch.object(loader, 'context_issues', lambda: []):
+            packet_m04 = loader.build_module_context_packet('M04')
+            packet_m05 = loader.build_module_context_packet('M05')
+            packet_m06 = loader.build_module_context_packet('M06')
+            packet_m18 = loader.build_module_context_packet('M18')
+        self.assertIn('02-specs/contracts/M04-JOURNEY-ARBITRATION-EVENTS.md', packet_m04)
+        self.assertIn('02-specs/contracts/M05-REFERRAL-LOYALTY-EVENTS.md', packet_m05)
+        self.assertIn('02-specs/contracts/M06-AI-COPILOT-PROVENANCE-EVENTS.md', packet_m06)
+        self.assertIn('02-specs/contracts/M18-METRIC-FACTS-EXPORT.md', packet_m18)
+
+        original_read_text = Path.read_text
+
+        # Missing Wave 5 Nhóm A Content-Immutable tables (M06.AI_Drafts, M18.Report_Snapshots) in M23 must be caught
+        def mutated_m23_missing_wave5_immutable(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return txt.replace('M06.AI_Drafts', 'M06.Removed_Immutable').replace(
+                    'M18.Report_Snapshots', 'M18.Removed_Immutable'
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_wave5_immutable):
+            wg_imm = ci.wave_guard_issues()
+        self.assertTrue(any('M06.AI_Drafts' in s for s in wg_imm), wg_imm)
+        self.assertTrue(any('M18.Report_Snapshots' in s for s in wg_imm), wg_imm)
+
+        # Missing Wave 5 Nhóm C Append-Only exclusions in M23 must be caught
+        def mutated_m23_missing_wave5_nhom_c(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return (
+                    txt.replace('M04.Journey_Execution_Logs', 'M04.Removed_NhomC')
+                    .replace('M05.Referral_Reward_Ledger', 'M05.Removed_NhomC')
+                    .replace('M06.AI_Usage_And_Quota_Ledger', 'M06.Removed_NhomC')
+                    .replace('M18.Metric_Facts', 'M18.Removed_NhomC')
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_wave5_nhom_c):
+            wg_nhom_c = ci.wave_guard_issues()
+        for tbl in (
+            'M04.Journey_Execution_Logs',
+            'M05.Referral_Reward_Ledger',
+            'M06.AI_Usage_And_Quota_Ledger',
+            'M18.Metric_Facts',
+        ):
+            self.assertTrue(
+                any(f'Wave 5 Nhóm C exclusion {tbl}' in s for s in wg_nhom_c),
+                f'Missing guard for {tbl}: {wg_nhom_c}',
+            )
+
 
 if __name__ == '__main__':
     unittest.main()

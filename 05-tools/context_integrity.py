@@ -46,7 +46,6 @@ def context_issues(root=ROOT, check_registry=True):
     manifest_path = root / '03-planning/agent/active-task.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
     legacy_modules = {
-        'M18-BI-REPORTING-EXPANSION.md',
         'M21-PARTNER-BUSINESS-RESULTS.md',
         'M22-HUMAN-RESOURCES.md',
     }
@@ -317,8 +316,11 @@ def wave_guard_issues(root=ROOT):
                         issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (S-T08): missing Content-Immutable table {qualified} in S-T08 allowlist')
                     if c20_erasure_lines and qualified not in c20_erasure_lines:
                         issues.append(f'M20-SUPPRESSION-PRIVACY-GATE.md (3.2): missing Content-Immutable table {qualified} in SubjectErasureExecuted allowlist')
-                elif mod_id in {'M07', 'M08', 'M09', 'M10', 'M17', 'M15', 'M11', 'M12'} and re.search(r'Nhóm\s+C\b', sline):
-                    wave_lbl = 'Wave 4' if mod_id in {'M15', 'M11', 'M12'} else 'Wave 3'
+                elif mod_id in {'M07', 'M08', 'M09', 'M10', 'M17', 'M15', 'M11', 'M12', 'M04', 'M05', 'M06', 'M18'} and re.search(r'Nhóm\s+C\b', sline):
+                    wave_lbl = (
+                        'Wave 5' if mod_id in {'M04', 'M05', 'M06', 'M18'}
+                        else ('Wave 4' if mod_id in {'M15', 'M11', 'M12'} else 'Wave 3')
+                    )
                     if qualified not in m23_role_lines:
                         issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (6.1): missing {wave_lbl} Nhóm C exclusion {qualified}')
                     if qualified not in m23_st08_lines:

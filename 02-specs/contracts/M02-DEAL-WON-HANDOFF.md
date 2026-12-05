@@ -5,7 +5,7 @@
 - **Phạm vi & Trạng thái:** `Reviewed (v1.0 — Đã đồng bộ GM-01, GM-03, GM-04, GM-05, GM-09A, GM-09B theo DEC-20261118-WAVE1-2-GRILL-ME; Chủ dự án phê duyệt nâng Reviewed toàn Wave 2 ngày 2026-11-18; Documentation-Only)` *(Khóa bề mặt `v1.0` ở Wave 2; tuân thủ `INV-04`, `INV-05`, `INV-06`, `INV-14`, `INV-18`, `INV-23`, `INV-25`, `INV-26`, `INV-27`, `INV-28`; các tham số mở `[OPEN-GAP: O01]`, `[OPEN-GAP: O07]`, `[OPEN-GAP: GAP-06]`, `[OPEN-GAP: W-O03]`, `[OPEN-GAP: GAP-M02-01..05]` giữ `Fail-Closed` hoặc chạy theo `Safe Default` đã duyệt)*
 - **Approved_Scope:** `Wave 2 — M02 Lead, Deal Pipeline & Deal Won Handoff Public Contract (C02 v1.0; Documentation-Only — application_tests: Not Run)`
 - **Approved_By:** `Chủ dự án`
-- **Decision_Ref:** `Clarify Pha 2 M02 (A1..A5 — 2026-11-17); CR-20261117-M02-PIPELINE-ALIGNMENT; DEC-20261118-WAVE1-2-GRILL-ME; OWNER-SIGNOFF-WAVE2-REVIEWED-2026-11-18; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT`
+- **Decision_Ref:** `Clarify Pha 2 M02 (A1..A5 — 2026-11-17); CR-20261117-M02-PIPELINE-ALIGNMENT; DEC-20261118-WAVE1-2-GRILL-ME; OWNER-SIGNOFF-WAVE2-REVIEWED-2026-11-18; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`
 - **Approved_At:** `2026-11-18`
 - **Phiên bản:** `v1.0` (`schema_version = "1.0"`, additive-only compatibility)
 - **Module cung cấp (`SSoT Provider`):** `M02` — Quản trị Lead & Phễu Bán hàng ([M02-LEAD-DEAL-PIPELINE.md](../modules/M02-LEAD-DEAL-PIPELINE.md), đối chiếu thuật ngữ tại [GLOSSARY.md](../../01-architecture/GLOSSARY.md) & Biên bản [wave1-2-grill-me-decisions-20261118.md](../../03-planning/audits/wave1-2-grill-me-decisions-20261118.md))
@@ -18,18 +18,18 @@
 
 | Thành phần | Quy định Hợp đồng Công khai `C02` |
 |---|---|
-| **Meaning** | `C02` là **Hợp đồng Công khai Vòng đời Nhu cầu & Cơ hội Bán hàng (`M02`)**, cung cấp **6 cổng đồng bộ nội bộ** (`IntakeLeadFromChannel`, `ClaimOrReassignLead`, `ConvertLeadToDeal`, `QueryAuthorizedPipelineContext`, `ListOpenPipelineItemsForPrincipal`, `TransferPipelineOwnership`) và **8 sự kiện miền Lane 2** qua `M23-F12` (`ADR-005`) bao gồm payload snapshot thương mại `M02.DealWonHandedOff` phục vụ bàn giao sang `M07` ([C07](M07-QUOTE-COMMITMENT.md)) / `M08` ([C08](M08-START-AUTHORIZATION.md)), `M01`, `M03`, **`M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) — 2-Way Synced Wave 5)**, **`M05` ([C05](M05-REFERRAL-LOYALTY-EVENTS.md) — 2-Way Synced Wave 5)**, **`M06` ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) — 2-Way Synced Wave 5)**, `M10` ([C10](M10-COMMISSION-PAYOUT-ROUTE.md)), `M13` ([C13](M13-APPOINTMENT-BOOKING-EVENTS.md)), `M14`, `M15` ([C15](M15-CAMPAIGN-LAUNCH-EVENTS.md)), `M16`, **`M18` ([C18](M18-METRIC-FACTS-EXPORT.md) — 2-Way Synced Wave 5)**, `M19`, `M20`, `M23`, `M24`. |
+| **Meaning** | `C02` là **Hợp đồng Công khai Vòng đời Nhu cầu & Cơ hội Bán hàng (`M02`)**, cung cấp **7 cổng đồng bộ nội bộ** (`IntakeLeadFromChannel`, `ClaimOrReassignLead`, `ConvertLeadToDeal`, `QueryAuthorizedPipelineContext`, `ListOpenPipelineItemsForPrincipal`, `TransferPipelineOwnership`, `CreateAiApprovedActivity`) và **8 sự kiện miền Lane 2** qua `M23-F12` (`ADR-005`) bao gồm payload snapshot thương mại `M02.DealWonHandedOff` phục vụ bàn giao sang `M07` ([C07](M07-QUOTE-COMMITMENT.md)) / `M08` ([C08](M08-START-AUTHORIZATION.md)), `M01`, `M03`, **`M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) — 2-Way Synced Wave 5)**, **`M05` ([C05](M05-REFERRAL-LOYALTY-EVENTS.md) — 2-Way Synced Wave 5)**, **`M06` ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) — 2-Way Synced Wave 5)**, `M10` ([C10](M10-COMMISSION-PAYOUT-ROUTE.md)), `M13` ([C13](M13-APPOINTMENT-BOOKING-EVENTS.md)), `M14`, `M15` ([C15](M15-CAMPAIGN-LAUNCH-EVENTS.md)), `M16`, **`M18` ([C18](M18-METRIC-FACTS-EXPORT.md) — 2-Way Synced Wave 5)**, `M19`, `M20`, `M23`, `M24`. |
 | **Actor/scope** | **Provider (`SSoT`):** `M02` (`13` bảng độc lập theo `ADR-004`, không module ngoài ghi trực tiếp `INV-03`, tách hoàn toàn `M02.Activities` khỏi `M16.Tasks` theo `ADR-009`). **Actor Types Chuẩn (`C14`):** `USER \| SERVICE_PRINCIPAL \| PORTAL_CLIENT` *(worker nền chạy qua `SERVICE_PRINCIPAL` gắn `acting_mode = SYSTEM_WORKER` dưới `M14.BindDbTransactionContext`; `PORTAL_CLIENT` bị chặn `404/403` khi chạm dữ liệu Lead Queue, Deal nội bộ hay Activities của `AGENCY`)* **Callers/Consumers:** `M01`, `M03`, **`M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) — 2-Way Synced Wave 5)**, **`M05` ([C05](M05-REFERRAL-LOYALTY-EVENTS.md) — 2-Way Synced Wave 5)**, **`M06` ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) — 2-Way Synced Wave 5)**, `M07` ([C07](M07-QUOTE-COMMITMENT.md)), `M08` ([C08](M08-START-AUTHORIZATION.md)), `M10` ([C10](M10-COMMISSION-PAYOUT-ROUTE.md)), `M13` ([C13](M13-APPOINTMENT-BOOKING-EVENTS.md)), `M14`, `M15` ([C15](M15-CAMPAIGN-LAUNCH-EVENTS.md)), `M16`, `M19`, `M20`, `M23`, `M24`, **`M18` ([C18](M18-METRIC-FACTS-EXPORT.md) — 2-Way Synced Wave 5)**. Mọi truy cập buộc đi qua `M14.BindDbTransactionContext` (đủ `6` GUC Canonical: `app.current_tenant_id`, `app.current_workspace_id`, `app.current_workspace_type`, `app.current_principal_id`, `app.current_permission_version`, `app.current_acting_mode`) + `M14.EvaluateAccessDecision` trong phạm vi `(tenant_id, workspace_id, branch_id, legal_entity_id, business_line_id)` (`CX-U01`, `CR01`). |
 | **Preconditions** | 1. Principal (`USER`, `SERVICE_PRINCIPAL`) ở trạng thái `ACTIVE`, khớp `expected_permission_version` khi `execution_mode = GUARDED_EXECUTION` (`ADR-003`).<br>2. `tenant_id`, `workspace_id`, `branch_id`, `legal_entity_id`, `business_line_id` hợp lệ (`workspace_type = 'AGENCY'`, cấm để Lead lẫn đơn hàng đối tác `M21` theo `INV-18`).<br>3. `[PROPOSED]` (`decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-01`, `GM-05`): Với `IntakeLeadFromChannel`, khi `source_channel = 'M03_INBOX'` bắt buộc `conversation_id IS NOT NULL`, `episode_no >= 1` và chấp nhận hội thoại ở **cả hai trạng thái `PENDING_TRIAGE` lẫn `REOPEN_REVIEW_PENDING`**; khi `intake_mode = 'CUTOVER_INFLIGHT'` bắt buộc `suppress_automation_on_cutover = true`.<br>4. `[MASTER]` + `[PROPOSED]` (`decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-04`): `ConvertLeadToDeal` yêu cầu `Lead.status = 'QUALIFIED'` (hoặc `'CONVERTED'` khi mở Deal phụ thứ `2+`), `Lead.contact_id IS NOT NULL`, và `business_model IN ('B2B', 'B2C')` (cấm `UNKNOWN`); `B2B` bắt buộc `account_id` + tối thiểu `1` thành viên `buying_group_roles[]` được `M01.CheckContactAccountRole` xác nhận active (`Master 4.3 L2114`); `B2C` bắt buộc `buyer_contact_id` không tạo Account giả (`U05`); ở Stage `DISCOVERY` **cho phép `service_amount = "0.00"` và `media_amount = "0.00"`**, chỉ bắt buộc `(service_amount + media_amount) > 0` từ Stage `PROPOSAL` trở đi (`B2B`) hoặc `OFFER / WON` (`B2C`).<br>5. `[PROPOSED]` (`decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-09B`): `M02.DealWonHandedOff` chỉ phát sau khi thỏa `commercial_gate_mode`: hoặc `QUOTE_ACCEPTED` (`M07`), hoặc `FAST_TRACK_APPROVED` (bắc cầu `SL03`, tự khóa ngay khi `M07 Quote` hoàn tất) bắt buộc đính kèm `fast_track_quote_asset_id` PDF đã quét sạch (`M23.Assets.scan_status = 'CLEAN'`) + phê duyệt phân tầng `2` cấp qua `M23-F04` (`Sales Manager` cho Deal thường; cấp 2 **`CEO / Owner`** cho Deal vượt ngưỡng giá trị lớn ở chế độ `TEAM` `[OPEN-GAP: GAP-M02-05]`). |
-| **Input** | Xem đủ **6 cặp JSON Input Schema** tại Mục `2.1–2.6` (`IntakeLeadFromChannelInput`, `ClaimOrReassignLeadInput`, `ConvertLeadToDealInput`, `QueryAuthorizedPipelineContextInput`, `ListOpenPipelineItemsForPrincipalInput`, `TransferPipelineOwnershipInput`). Bắt buộc `idempotency_key` ở mọi Command ghi và `expected_row_version` ở mọi Command đột biến bản ghi sẵn có. |
-| **Output** | Xem đủ **6 cặp JSON Output Schema** tại Mục `2.1–2.6`: trả định danh bất biến (`lead_id`, `deal_id`, `assignment_id`, `conversion_id`), `source_episode_no`, `previous_lead_id`, `idempotent_replay`, `row_version`, và dữ liệu ngữ cảnh đã lọc ACL + che SĐT/Email trước `Claim` + ẩn tiền Deal chéo nhóm (`GM-04`, `C14.EvaluateAccessDecision`). |
-| **Errors** | - `401 AUTH_UNAUTHENTICATED_OR_SESSION_REVOKED`: sai session hoặc phát hiện DR rollback (`expected_permission_version > db_version` `ADR-003` / `C14 L140–143`).<br>- `403 AUTH_RBAC_FORBIDDEN / BULK_ACTION_FORBIDDEN_FOR_SENSITIVE_DOMAIN / PORTAL_CLIENT_FORBIDDEN`: thiếu quyền hành động ghi trên bản ghi thuộc scope nhìn thấy, hoặc vi phạm `INV-25`.<br>- **`404 RESOURCE_NOT_FOUND_OR_DENIED`** (*Non-Disclosure `U17` / `CX-U01`*): HTTP Read (`GET /v1/leads/{id}`, `GET /v1/deals/{id}`) không tồn tại, ngoài chi nhánh/Account (`CX-U01`), hoặc bị ẩn bởi Legal Hold *(trên RPC nội bộ `C02-P04` trả `authorized = false` + `deny_reason_code`, API HTTP ánh xạ thành `404`)*.<br>- **`409 CONFLICT_ALREADY_CLAIMED / CONFLICT_STALE_ROW_VERSION / CONFLICT_CONVERSION_INTENT_MISMATCH / STALE_ASSIGNMENT_OR_EPISODE_VERSION / AUTH_PERMISSION_VERSION_STALE`**: tranh claim `U02`/`M02-AC02`, sai `expected_row_version`, xung đột `conversion_key`, lệch CAS hội thoại khi gửi tin liên miền qua `C03-P03`, hoặc lệch version ở `GUARDED_EXECUTION` (`C14 L25`).<br>- `422 VALIDATION_UNKNOWN_MODEL / IDENTITY_CONFLICT_BLOCKED / MISSING_BUYING_ROLE / COMMERCIAL_AMOUNT_REQUIRED_FROM_PROPOSAL / ASSET_NOT_CLEAN / COMMERCIAL_GATE_NOT_SATISFIED / DOWNSTREAM_CONTRACT_EXISTS_USE_M08 / POLICY_MISSING_FAIL_CLOSED`: cố convert Lead `UNKNOWN` (`M02-AC01`) hoặc còn `contact_id = NULL`, sai vai trò B2B (`C01`), kéo sang `Proposal+`/`Offer+` mà giá trị thương mại `= 0` (`GM-04`), chứng từ chưa `CLEAN` (`M23`), chưa đạt gate Won 2 cấp (`GAP-M02-05` / `GM-09B`), cố reopen Deal Won đã có Contract/Order `M07/M08`, hoặc thiếu `Policy_Version = ACTIVE` (`INV-14`). |
+| **Input** | Xem đủ **7 cặp JSON Input Schema** tại Mục `2.1–2.7` (`IntakeLeadFromChannelInput`, `ClaimOrReassignLeadInput`, `ConvertLeadToDealInput`, `QueryAuthorizedPipelineContextInput`, `ListOpenPipelineItemsForPrincipalInput`, `TransferPipelineOwnershipInput`, `CreateAiApprovedActivityInput`). Bắt buộc `idempotency_key` ở mọi Command ghi, `request_hash` ở `C02-P07` và `expected_row_version` / `expected_target_resource_version` ở mọi Command đột biến hoặc ghi theo phiên bản bản ghi sẵn có. |
+| **Output** | Xem đủ **7 cặp JSON Output Schema** tại Mục `2.1–2.7`: trả định danh bất biến (`lead_id`, `deal_id`, `activity_id`, `assignment_id`, `conversion_id`), `source_episode_no`, `previous_lead_id`, `idempotent_replay`, `row_version`, và dữ liệu ngữ cảnh đã lọc ACL + che SĐT/Email trước `Claim` + ẩn tiền Deal chéo nhóm (`GM-04`, `C14.EvaluateAccessDecision`). |
+| **Errors** | - `401 AUTH_UNAUTHENTICATED_OR_SESSION_REVOKED`: sai session hoặc phát hiện DR rollback (`expected_permission_version > db_version` `ADR-003` / `C14 L140–143`).<br>- `403 AUTH_RBAC_FORBIDDEN / BULK_ACTION_FORBIDDEN_FOR_SENSITIVE_DOMAIN / PORTAL_CLIENT_FORBIDDEN / CALLER_NOT_ALLOWED_M06_ONLY`: thiếu quyền hành động ghi trên bản ghi thuộc scope nhìn thấy, vi phạm `INV-25`, hoặc caller ngoài `M06 SERVICE_PRINCIPAL` gọi `C02-P07`.<br>- **`404 RESOURCE_NOT_FOUND_OR_DENIED`** (*Non-Disclosure `U17` / `CX-U01`*): HTTP Read (`GET /v1/leads/{id}`, `GET /v1/deals/{id}`) không tồn tại, ngoài chi nhánh/Account (`CX-U01`), hoặc bị ẩn bởi Legal Hold *(trên RPC nội bộ `C02-P04` trả `authorized = false` + `deny_reason_code`, API HTTP ánh xạ thành `404`)*.<br>- **`409 CONFLICT_ALREADY_CLAIMED / CONFLICT_STALE_ROW_VERSION / CONFLICT_CONVERSION_INTENT_MISMATCH / STALE_ASSIGNMENT_OR_EPISODE_VERSION / AUTH_PERMISSION_VERSION_STALE / IDEMPOTENCY_PAYLOAD_CONFLICT / AI_DRAFT_TARGET_VERSION_OR_TOCTOU_CONFLICT`**: tranh claim `U02`/`M02-AC02`, sai `expected_row_version` / `expected_target_resource_version`, xung đột `conversion_key`, lệch `request_hash` cùng `idempotency_key`, `C06-P04` trả `INVALIDATED_TOCTOU`, lệch CAS hội thoại khi gửi tin liên miền qua `C03-P03`, hoặc lệch version ở `GUARDED_EXECUTION` (`C14 L25`).<br>- `422 VALIDATION_UNKNOWN_MODEL / IDENTITY_CONFLICT_BLOCKED / MISSING_BUYING_ROLE / COMMERCIAL_AMOUNT_REQUIRED_FROM_PROPOSAL / ASSET_NOT_CLEAN / COMMERCIAL_GATE_NOT_SATISFIED / DOWNSTREAM_CONTRACT_EXISTS_USE_M08 / POLICY_MISSING_FAIL_CLOSED / AI_DRAFT_TOKEN_INVALID_OR_EXPIRED`: cố convert Lead `UNKNOWN` (`M02-AC01`) hoặc còn `contact_id = NULL`, sai vai trò B2B (`C01`), kéo sang `Proposal+`/`Offer+` mà giá trị thương mại `= 0` (`GM-04`), chứng từ chưa `CLEAN` (`M23`), chưa đạt gate Won 2 cấp (`GAP-M02-05` / `GM-09B`), cố reopen Deal Won đã có Contract/Order `M07/M08`, token bản nháp AI `EXPIRED / FORGED_OR_REVOKED` trên `C06-P04`, hoặc thiếu `Policy_Version = ACTIVE` (`INV-14`). |
 | **Concurrency** | - Mọi mutation dùng **Optimistic CAS (`WHERE id = :id AND tenant_id = :t AND workspace_id = :w AND row_version = :expected`)**, trả `409` khi đụng độ (`INV-28`).<br>- `Lead_Assignments` khóa 1 active span duy nhất bằng partial unique index `WHERE assignment_status IN ('QUEUED', 'OFFERED', 'ACTIVE')` (`M02-AC02`, `U02`).<br>- `Conversion_Records` khóa duy nhất theo `(tenant_id, workspace_id, conversion_key)` và `(tenant_id, workspace_id, opportunity_intent_key)` (cấm `UNIQUE(lead_id)` toàn cục theo `Master L2629`, `Clarify A1`).<br>- `[PROPOSED]` (`decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-04`): `Lead_SLA_Trackers` giữ partial unique index `WHERE tracker_status IN ('RUNNING', 'PAUSED_OFFSHIFT', 'PENDING_POLICY')` và gộp toàn bộ thu hồi SLA nội bộ + phát sự kiện `M23-F12` `Lane 2` về **`1` giao dịch PostgreSQL ACID nguyên tử (`SELECT ... FOR UPDATE SKIP LOCKED` + `INV-06`)** — gỡ bỏ cơ chế tách 3 pha `http_attempted_at` / `UNKNOWN_OUTCOME` không cần thiết trên `Lead_SLA_Trackers` (chỉ áp dụng `INV-26` `lease_token` CAS & Reaper 8 nhánh cho các lệnh gọi kênh ngoài uỷ quyền qua `M03` / `M19`). |
 | **Idempotency** | - `IntakeLeadFromChannel` (`[PROPOSED]`, `decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-01`, `GM-05`): chống trùng 2 tầng — khóa kỹ thuật **`UNIQUE (tenant_id, workspace_id, source_channel, source_id, source_episode_no) WHERE source_id IS NOT NULL`** + `idempotency_key` (replay cùng `episode_no` chỉ tạo 1 Lead, 1 Assignment, trả `idempotent_replay = true` `U01`, `INT01`; khách cũ nhắn lại sau `CLOSED` mở `episode_no = 2+` tạo được `Lead` mới hợp lệ có lineage `previous_lead_id` `CMO-U01`). `intake_mode = 'BACKFILL_HISTORY'` không bật SLA live hay nurture (`OC09`); `intake_mode = 'CUTOVER_INFLIGHT'` bật `suppress_automation_on_cutover = true`, cấp ân hạn `72 giờ` cho `next_action_at` và tách riêng khỏi mẫu số chuyển đổi khách mới tháng Go-Live (`[OPEN-GAP: O01]`).<br>- `ConvertLeadToDeal`: `conversion_key = sha256(tenant_id, workspace_id, lead_id, demand_key, coalesce(opportunity_intent_key, 'PRIMARY'))` tách biệt khỏi HTTP `Idempotency-Key` (`WF-U05`); hai lệnh khác HTTP key cùng intent trả cùng `deal_id` (`M02-AC03`); Deal phụ thứ 2+ dùng `opportunity_intent_key` mới + `previous_deal_id` hợp lệ (`Clarify A1`). |
 | **Transaction** | Mọi thay đổi trạng thái Lead/Deal/Assignment/Conversion/SLA Reclaim + ghi bảng lịch sử `Nhóm C` (`Lead_Transitions` / `Deal_Stage_History`) + ghi `M23.Internal_Outbox_Events` qua `C23.PublishInternalOutboxEvent` thực hiện **trong cùng 1 PostgreSQL ACID Transaction (`INV-06`, `ADR-005`)**. Không gọi API kênh ngoài hay giữ DB lock qua tác vụ I/O (`INV-26`). |
 | **Compatibility** | `schema_version = "1.0"`. Additive-only cho trường optional mới. Bảo lưu tham số chưa chốt (`[OPEN-GAP: GAP-M02-01..05]`, `[OPEN-GAP: GAP-06]`, `[OPEN-GAP: O01]`, `[OPEN-GAP: O07]`, `[OPEN-GAP: W-O03]`) ở trạng thái `Fail-Closed` hoặc `Safe Default` nạp qua `M23.Policy_Versions`; đã khóa liên thông hai chiều với `M13` ([C13](M13-APPOINTMENT-BOOKING-EVENTS.md)), `M07` ([C07](M07-QUOTE-COMMITMENT.md)), `M08` ([C08](M08-START-AUTHORIZATION.md)), `M10` ([C10](M10-COMMISSION-PAYOUT-ROUTE.md)), `M15` ([C15](M15-CAMPAIGN-LAUNCH-EVENTS.md)), **`M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) — 2-Way Synced Wave 5)**, **`M05` ([C05](M05-REFERRAL-LOYALTY-EVENTS.md) — 2-Way Synced Wave 5)**, **`M06` ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) — 2-Way Synced Wave 5)** & **`M18` ([C18](M18-METRIC-FACTS-EXPORT.md) — 2-Way Synced Wave 5)**. |
 | **Audit/privacy** | - Mọi mutation trọng yếu (`Claim`, `Reassign`, `Handover Reject`, `Convert`, `Won`, `Lost`, `Reopen`, `Fast-Track`, `Ownership Transfer`) ghi audit qua `M23-F06`.<br>- `[PROPOSED]` (`decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-04`): Che SĐT/Email (`090***1234`, `a***@domain.com`) trong `Lead_Queues` trước khi Sales `Claim` CAS thành công; ẩn giá trị tiền của `Deal` (`service_amount`, `media_amount`, `total_amount`) giữa các Sales không thuộc cùng nhóm được cấp `M14.Entity_Team_Grants`.<br>- `Lead_Transitions` & `Deal_Stage_History` là bảng `Nhóm C` `Redact-Before-Insert` (chỉ ID và reason code từ `M23.Shared_Dictionaries`, không chứa PII).<br>- `[PROPOSED]` (`decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`, `GM-05`, `INV-27`): `Leads`, `Deals`, `Activities` hỗ trợ `active_legal_hold_ids uuid[]`, `pending_erasure_ledger_ids uuid[]`, `subject_hmac_sha256`, `hmac_key_version`, và cơ chế scrub đa lần `redacted_deletion_ledger_ids uuid[]` + tách đôi `content_sha256` / `redacted_content_sha256` dưới `privacy_erasure_system_role` chạy trên `Lane 3` với khóa dòng **`SELECT ... FOR UPDATE` trong giao dịch ngắn** (nghiêm cấm dùng khóa `privacy_redacted_at IS NULL`); khi bản ghi đang vướng `cardinality(active_legal_hold_ids) > 0` thì ghi vào `pending_erasure_ledger_ids[]` để tự động quét xóa bù ngay khi `M20.LegalHoldChanged` đưa số hold về `0`. |
-| **Tests** | Xem ma trận `C02-T01 .. C02-T14` tại Mục `4` (tách riêng `200 OK` vs `409 Conflict` theo `INV-28`; toàn bộ `Status = Not Run` trong giai đoạn `Documentation-Only`). |
+| **Tests** | Xem ma trận `C02-T01 .. C02-T15` tại Mục `4` (tách riêng `200 OK` vs `409 Conflict` theo `INV-28`; toàn bộ `Status = Not Run` trong giai đoạn `Documentation-Only`). |
 
 ---
 
@@ -815,6 +815,148 @@
 }
 ```
 
+### 2.7. `C02-P07` — `CreateAiApprovedActivity` (`Command` — `M02-F07`, `M06-AC01`, `INV-03`, `INV-05`, `GM5-04`, `AUD-W5-C09`)
+
+- **Mục đích & Ràng buộc Bắt buộc (`[PROPOSED]`, `decision_ref: DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`):**
+  1. **Allowed Caller (`M06 SERVICE_PRINCIPAL` only):** Chỉ chấp nhận duy nhất **`M06 SERVICE_PRINCIPAL`** (đã xác thực `6` GUC qua `M14.BindDbTransactionContext`); mọi caller khác (kể cả `USER` gọi trực tiếp hay `PORTAL_CLIENT`) bị từ chối ngay **`403 CALLER_NOT_ALLOWED_M06_ONLY`**.
+  2. **Xác thực sống bắt buộc qua `C06-P04 VerifyAiDraftApprovalToken`:** Trước khi ghi, `M02` tự tính `caller_computed_payload_sha256` (canonical JSON SHA-256 trên `ai_draft_payload` + `summary_redacted_text`), kiểm tra tồn tại và đối chiếu `expected_target_resource_version` khớp `row_version` hiện tại của `Leads` / `Deals`, rồi gọi đồng bộ **`C06-P04 VerifyAiDraftApprovalToken`** truyền `caller_module = 'M02'`, `approval_request_id`, `draft_id`, `draft_content_sha256`, `caller_computed_payload_sha256`, `signed_verification_token`, `current_target_resource_type` (`'LEAD' | 'DEAL'`), `current_target_resource_id` (`subject_id`), `current_target_resource_version` (`expected_target_resource_version`). Nếu `C06-P04` trả `INVALIDATED_TOCTOU` hoặc `row_version` lệch -> trả **`409 AI_DRAFT_TARGET_VERSION_OR_TOCTOU_CONFLICT`**; nếu `EXPIRED | FORGED_OR_REVOKED` -> trả **`422 AI_DRAFT_TOKEN_INVALID_OR_EXPIRED`**; đồng thời xác minh `reviewer_user_id` (khớp `reviewer_principal_id` do `C06-P04` trả về) có quyền ghi `ACTIVITY` hợp lệ trên `subject_id` tại `M14.EvaluateAccessDecision`.
+  3. **Ghi nguyên tử 1 giao dịch & Cấm tuyệt đối đổi trạng thái Pipeline (`INV-05`, `M06-AC01`):** Trong **1 PostgreSQL ACID Transaction**, chèn bản ghi vào **`M02.Activities`** với `activity_type = 'AI_DRAFT'`, `ai_draft_payload`, `ai_verified_by = reviewer_user_id`, `summary_redacted_text`, `idempotency_key`, `content_sha256` (cùng cột `INV-27`), và phát sự kiện `M02.ActivityRecorded` qua `C23.PublishInternalOutboxEvent` (`Lane 2`). **CẤM TUYỆT ĐỐI** tự động thay đổi `Leads.status`, `Leads.handover_status`, `Deals.stage_code`, `Deals.lifecycle_status` hay tự động convert `Lead -> Deal`.
+  4. **Idempotency & Request Integrity:** Bắt buộc `idempotency_key` (`uuid`), `request_hash` (`char(64)`) và `expected_target_resource_version` (`integer >= 1`). Replay trùng `idempotency_key` + trùng `request_hash` trả lại `activity_id` cũ với `idempotent_replay = true`; khác `request_hash` trả **`409 IDEMPOTENCY_PAYLOAD_CONFLICT`**.
+
+```json
+{
+  "CreateAiApprovedActivityInput": {
+    "tenant_id": "uuid (NN — lấy từ 6-GUC M14)",
+    "workspace_id": "uuid (NN — AGENCY only)",
+    "branch_id": "uuid (NN)",
+    "legal_entity_id": "uuid (NN)",
+    "business_line_id": "uuid (NN)",
+    "caller_module": "enum(M06, NN — Allowed Caller: M06 SERVICE_PRINCIPAL only)",
+    "actor_type": "enum(SERVICE_PRINCIPAL, NN)",
+    "reviewer_user_id": "uuid (NN — phải khớp reviewer_principal_id từ C06-P04)",
+    "expected_permission_version": "integer >= 1 (NN — GUARDED_EXECUTION)",
+    "subject_type": "enum(LEAD | DEAL, NN)",
+    "subject_id": "uuid (NN — Lead hoặc Deal đích trong cùng workspace_id)",
+    "expected_target_resource_version": "integer >= 1 (NN — khớp Leads.row_version hoặc Deals.row_version hiện tại)",
+    "contact_id": "uuid | null",
+    "account_id": "uuid | null",
+    "ai_draft_approval_token": {
+      "approval_request_id": "uuid | null",
+      "draft_id": "uuid (NN)",
+      "draft_content_sha256": "string (NN, char(64))",
+      "signed_verification_token": "string (NN — xác thực sống qua C06-P04 với caller_module = M02 & caller_computed_payload_sha256)"
+    },
+    "activity_type": "enum(AI_DRAFT, NN — khóa cứng AI_DRAFT)",
+    "direction": "enum(INTERNAL | OUTBOUND | INBOUND, NN — mặc định INTERNAL)",
+    "outcome_code": "string(30) (NN — ví dụ AI_SUMMARY_APPROVED | AI_FOLLOWUP_NOTE_APPROVED)",
+    "is_substantial_contact": "boolean (NN — luôn false cho AI_DRAFT, không tự dừng SLA chạm khách)",
+    "summary_redacted_text": "string (NN, 1..4000 chars — nội dung tóm tắt sạch Markdown Zero-Click đã được Reviewer duyệt)",
+    "ai_draft_payload": {
+      "draft_id": "uuid (NN)",
+      "draft_kind": "enum(CALL_SUMMARY | DEAL_NOTE | FOLLOWUP_SUGGESTION, NN)",
+      "provenance_refs": [
+        {
+          "source_resource_type": "string (NN)",
+          "source_resource_id": "uuid (NN)"
+        }
+      ],
+      "human_verified_fields": [
+        {
+          "field_name": "string (NN)",
+          "confirmed_value": "string (NN)"
+        }
+      ]
+    },
+    "occurred_at": "timestamptz (UTC NN)",
+    "idempotency_key": "uuid (NN)",
+    "request_hash": "string (NN, char(64) SHA-256 canonical request body)",
+    "correlation_id": "uuid (NN)"
+  },
+  "CreateAiApprovedActivityOutput": {
+    "activity_id": "uuid (NN)",
+    "subject_type": "enum(LEAD | DEAL, NN)",
+    "subject_id": "uuid (NN)",
+    "activity_type": "enum(AI_DRAFT, NN)",
+    "ai_verified_by": "uuid (NN — bằng reviewer_user_id)",
+    "target_status_mutated": "boolean (NN — luôn false theo INV-05 / M06-AC01)",
+    "target_resource_version_verified": "integer >= 1 (NN)",
+    "activity_row_version": "integer >= 1 (NN)",
+    "idempotent_replay": "boolean (NN)",
+    "processed_at": "timestamptz (UTC NN)",
+    "correlation_id": "uuid (NN)",
+    "schema_version": "1.0"
+  }
+}
+```
+
+**Ví dụ (`Example`) `CreateAiApprovedActivityInput` & `Output`:**
+
+```json
+{
+  "ExampleCreateAiApprovedActivityInput": {
+    "tenant_id": "11111111-1111-4111-8111-111111111111",
+    "workspace_id": "22222222-2222-4222-8222-222222222222",
+    "branch_id": "33333333-3333-4333-8333-333333333333",
+    "legal_entity_id": "44444444-4444-4444-8444-444444444444",
+    "business_line_id": "55555555-5555-4555-8555-555555555555",
+    "caller_module": "M06",
+    "actor_type": "SERVICE_PRINCIPAL",
+    "reviewer_user_id": "eeeeeee1-eeee-4eee-8eee-eeeeeeeeeeee",
+    "expected_permission_version": 18,
+    "subject_type": "DEAL",
+    "subject_id": "77777771-1111-4111-8111-111111111111",
+    "expected_target_resource_version": 5,
+    "contact_id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "account_id": "66666666-6666-4666-8666-666666666610",
+    "ai_draft_approval_token": {
+      "approval_request_id": "88888888-8888-4888-8888-888888888888",
+      "draft_id": "77777777-7777-4777-8777-777777777777",
+      "draft_content_sha256": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+      "signed_verification_token": "v1.hmac256.88888888.signature_hex"
+    },
+    "activity_type": "AI_DRAFT",
+    "direction": "INTERNAL",
+    "outcome_code": "AI_SUMMARY_APPROVED",
+    "is_substantial_contact": false,
+    "summary_redacted_text": "Khach xac nhan nhu cau goi SEO 6 thang, de nghi gui bao gia truoc thu Sau.",
+    "ai_draft_payload": {
+      "draft_id": "77777777-7777-4777-8777-777777777777",
+      "draft_kind": "CALL_SUMMARY",
+      "provenance_refs": [
+        {
+          "source_resource_type": "CALL_SESSION",
+          "source_resource_id": "99999999-1111-4111-8111-111111111111"
+        }
+      ],
+      "human_verified_fields": [
+        {
+          "field_name": "budget_band",
+          "confirmed_value": "30000000 VND/thang"
+        }
+      ]
+    },
+    "occurred_at": "2026-12-05T03:00:00Z",
+    "idempotency_key": "50505050-1111-4111-8111-111111111111",
+    "request_hash": "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+    "correlation_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+  },
+  "ExampleCreateAiApprovedActivityOutput": {
+    "activity_id": "60606060-1111-4111-8111-111111111111",
+    "subject_type": "DEAL",
+    "subject_id": "77777771-1111-4111-8111-111111111111",
+    "activity_type": "AI_DRAFT",
+    "ai_verified_by": "eeeeeee1-eeee-4eee-8eee-eeeeeeeeeeee",
+    "target_status_mutated": false,
+    "target_resource_version_verified": 5,
+    "activity_row_version": 1,
+    "idempotent_replay": false,
+    "processed_at": "2026-12-05T03:00:02Z",
+    "correlation_id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "schema_version": "1.0"
+  }
+}
+```
+
 ---
 
 ## 3. Domain Events Phát hành & Tiêu thụ (`Lane 2` via `M23-F12` — `ADR-005`)
@@ -925,7 +1067,7 @@ Mọi sự kiện do `M02` phát hành qua `C23.PublishInternalOutboxEvent` bắ
 | **`M15.CampaignLifecycleTransitioned`** (`C15`) | Đồng bộ danh mục `source_campaign_ref` hợp lệ đang `LIVE / PAUSED / COMPLETED` thuộc `campaign_purpose_scope = 'AGENCY_OWN_ACQUISITION'` (`AGENCY workspace`) phục vụ gắn nguồn Lead nội bộ trên `C02-P01 IntakeLeadFromChannel` và tính `CPL / CAC` tại `M18` (cô lập tuyệt đối khỏi chiến dịch khách hàng `CLIENT_SERVICE_CAMPAIGN` theo `BLK-M15-01`, `CMO-U18`). |
 | **`M04.JourneyInstanceCompletedOrExited`** (`C04`) | Đồng bộ kết quả hoàn tất hoặc thoát chuỗi nuôi dưỡng tự động (`COMPLETED \| EXITED` kèm `exit_reason_code`) lên ngữ cảnh chăm sóc Lead/Deal trên `M02` mà không tự chuyển trạng thái `Qualified`/`Won` thay cho Sales (`INV-05`). |
 | **`M05.ReferralSubmittedOrEligibilityChanged`** (`C05`) | Đồng bộ huy hiệu nguồn giới thiệu (`referral_number`, `eligibility_status`) trên Lead/Deal thuộc `source_channel = 'REFERRAL'` mà không lộ thông tin nội bộ của Deal sang bề mặt ngoài của người giới thiệu (`CX-U12`, `INV-02`). |
-| **`M06.AiDraftLifecycleUpdated`**, **`M06.AiLeadScoreComputedOrOverridden`** (`C06`) | Chỉ chiếu read-only thẻ gợi ý `Explainable Rule Score` (`total_score`, `coverage_pct`, `unknown_factors[]`, `tier_label`, `human_override_tier`, `rule_policy_version_id`; gọi `C06-P05` khi mở chi tiết `factor_breakdown[]`, **bắt buộc hiển thị độ phủ `coverage_pct` chống xanh giả `RV19`**) và liên kết `AI_Drafts` trên màn hình `M02` (khi `ENABLE_M06_AI_COPILOT_P1 = ON` tại `SL07`), ghi `M02.Activities (activity_type = 'AI_DRAFT')` **chỉ sau khi nhân sự Sales trực tiếp xác nhận áp dụng**; **tuyệt đối cấm tự sửa `Leads.status`, `Deals.stage_code` hoặc tự convert `Lead -> Deal` (`R-M02-F04-03`, `INV-05`)**. |
+| **`M06.AiDraftLifecycleUpdated`**, **`M06.AiLeadScoreComputedOrOverridden`** (`C06`) | Chỉ chiếu read-only thẻ gợi ý `Explainable Rule Score` (`total_score`, `coverage_pct`, `unknown_factors[]`, `tier_label`, `human_override_tier`, `rule_policy_version_id`; gọi `C06-P05` khi mở chi tiết `factor_breakdown[]`, **bắt buộc hiển thị độ phủ `coverage_pct` chống xanh giả `RV19`**) và liên kết `AI_Drafts` trên màn hình `M02` (khi `ENABLE_M06_AI_COPILOT_P1 = ON` tại `SL07`). Việc ghi `M02.Activities (activity_type = 'AI_DRAFT', ai_draft_payload, ai_verified_by = reviewer_user_id, summary_redacted_text, idempotency_key)` **chỉ diễn ra qua cổng công khai `C02-P07 CreateAiApprovedActivity`** (`Allowed Caller: M06 SERVICE_PRINCIPAL` only, bắt buộc xác thực sống `C06-P04 VerifyAiDraftApprovalToken` với `caller_module = 'M02'` & `caller_computed_payload_sha256` trong 1 giao dịch nguyên tử sau khi nhân sự Sales trực tiếp xác nhận áp dụng — `[PROPOSED]`, `GM5-04`, `CR-20261205-WAVE5-CLOSING-ALIGNMENT`); sự kiện Outbox sạch PII `M06.AiDraftLifecycleUpdated` (không chở plaintext/token) chỉ dùng đồng bộ dấu vết hiển thị; **tuyệt đối cấm tự sửa `Leads.status`, `Deals.stage_code` hoặc tự convert `Lead -> Deal` (`R-M02-F04-03`, `INV-05`, `M06-AC01`)**. |
 | **`M18.DataQualityIssueLifecycleChanged`** (`C18`) | Chiếu read-only huy hiệu cảnh báo thiếu hụt dữ liệu phễu/nguồn chiến dịch (`Data_Quality_Issues` gắn `affected_domain_code = 'M02'`) cho Sales Ops / Steward khắc phục mà tuyệt đối không tự động điền `0` hay tự chuyển trạng thái `Leads`/`Deals` (`INV-05`, `CR-20261204-M18-BI-REPORTING-ALIGNMENT`). |
 
 ---
@@ -952,3 +1094,4 @@ Mọi sự kiện do `M02` phát hành qua `C23.PublishInternalOutboxEvent` bắ
 | `C02-T13A` / `GM-01` / `GM-04` / `INV-28` | Gửi tin liên miền hợp lệ (`200 OK`): `Deal/Lead Owner` đọc version từ `C03-P05` và gọi `C03-P03` (`caller_module = 'M02_SALES'`, `client_request_id` UUID, `send_authority_mode = 'LINKED_SUBJECT_OWNER'` hoặc `INTERNAL_NOTE`) thành công mà không buộc CS nhả `Conversations.assignee_id` | `P0 Blocker` | `SL03+` | `Not Run` | `Not Run / No Repo / Fixture-C02-SND-13A` |
 | `C02-T13B` / `GM-01` / `INV-28` | Gửi tin liên miền xung đột CAS (`409 Conflict`): Lệch `(expected_conversation_version, expected_assignment_version, expected_episode_no)` khi gọi `C03-P03` trả `409 STALE_ASSIGNMENT_OR_EPISODE_VERSION` và bảo toàn nháp soạn thảo trên UI `M02` | `P0 Blocker` | `SL03+` | `Not Run` | `Not Run / No Repo / Fixture-C02-SND-13B` |
 | `C02-T14` / `GM-05` / `O01` | `In-flight Cutover` (`intake_mode = 'CUTOVER_INFLIGHT'`): Nạp Deal đang đàm phán từ Excel vào thẳng `Proposal`/`Negotiation`/`OnHold` kèm ân hạn `72h` (`cutover_next_action_grace_until`), bật `suppress_automation_on_cutover = true` tắt thông báo hàng loạt, và tách khỏi mẫu số chuyển đổi khách mới tháng Go-Live (`[OPEN-GAP: O01]`) | `P0 Critical` | `SL03` Cutover | `Not Run` | `Not Run / No Repo / Fixture-C02-CUT-14` |
+| `C02-T15` / `GM5-04` / `AUD-W5-C09` / `INV-05` | `C02-P07 CreateAiApprovedActivity`: `M06 SERVICE_PRINCIPAL` truyền `ai_draft_approval_token`, `expected_target_resource_version`, `idempotency_key`, `request_hash` và vượt `C06-P04` (`caller_module = 'M02'`, `caller_computed_payload_sha256`) -> ghi nguyên tử `M02.Activities (activity_type = 'AI_DRAFT', ai_verified_by = reviewer_user_id)` & phát `M02.ActivityRecorded` (`target_status_mutated = false`, cấm sửa `Leads.status`/`Deals.stage_code`); replay cùng `idempotency_key` + `request_hash` trả `idempotent_replay = true`; caller ngoài `M06` trả `403`, sai `request_hash` / stale version / `INVALIDATED_TOCTOU` trả `409`, token `EXPIRED`/`FORGED_OR_REVOKED` trả `422` | `P0 Blocker` | `SL07A+` | `Not Run` | `Not Run / No Repo / Fixture-C02-AI-15` |

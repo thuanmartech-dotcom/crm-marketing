@@ -3,8 +3,8 @@
 ## 1. Tổng quan hợp đồng
 
 - **Trạng thái:** `Reviewed (v1.0 — Quyết định Tầng 1 BLK-M03-02 & BLK-M03-03A/B ngày 2026-11-17 + Chốt Q02/Q03/Q01 + Áp dụng GM-01..05 & GM-09A theo DEC-20261118-WAVE1-2-GRILL-ME; Chủ dự án ký nâng Reviewed toàn Wave 2 ngày 2026-11-18; Documentation-Only)`
-- **Approved_Scope:** `Wave 2 M03 Omnichannel Inbox, Triage & Subject Handoff Public Contract (C03 v1.0; 5 Sync Ports + 6 Lane 2 Events; Documentation-Only — application_tests: Not Run)`
-- **Decision_Ref:** `WAVE2-M03-CLARIFY-A1..A3; CR-20261117-M03-INBOX-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; WAVE2-M03-RESEARCH-Q02-Q03-Q01; CR-20261118-M03-THREAD-REVISION-SEND-GUARD; DEC-20261118-WAVE1-2-GRILL-ME; OWNER-SIGNOFF-WAVE2-REVIEWED-20261118; CR-20261118-M07-COMMERCIAL-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT`
+- **Approved_Scope:** `Wave 2 M03 Omnichannel Inbox, Triage & Subject Handoff Public Contract (C03 v1.0; 6 Sync Ports + 6 Lane 2 Events; Documentation-Only — application_tests: Not Run)`
+- **Decision_Ref:** `WAVE2-M03-CLARIFY-A1..A3; CR-20261117-M03-INBOX-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; WAVE2-M03-RESEARCH-Q02-Q03-Q01; CR-20261118-M03-THREAD-REVISION-SEND-GUARD; DEC-20261118-WAVE1-2-GRILL-ME; OWNER-SIGNOFF-WAVE2-REVIEWED-20261118; CR-20261118-M07-COMMERCIAL-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`
 - **Approved_By:** `Chủ dự án` *(duyệt Tầng 1 `A1..A3` ngày `2026-11-17`, `Q02/Q03/Q01`, trọn gói `GM-01..10` [`DEC-20261118-WAVE1-2-GRILL-ME`] và ký nâng `Reviewed` toàn Wave 2 ngày `2026-11-18`)*
 - **Approved_At:** `2026-11-18` *(đồng bộ additive 2 chiều `M11` [C11] & `M12` [C12]: `2026-11-22`)*
 
@@ -13,15 +13,15 @@
 | **1. Mã & Tên hợp đồng (Contract)** | `C03` — `M03 — Inbox Triage, Subject Linking, SLA Clock & Domain Handoff` ([M03-OMNICHANNEL-INBOX.md](../modules/M03-OMNICHANNEL-INBOX.md)) |
 | **2. Phiên bản (Version)** | `1.0` *(Khóa bề mặt Wave 2; mọi mở rộng tương thích giữ nguyên `1.x`, thay đổi breaking nâng major)* |
 | **3. Ý nghĩa & Mục đích (Meaning)** | Đóng băng giao diện đồng bộ và bất đồng bộ để `M03` tiếp nhận/bảo vệ nội dung hội thoại trên đúng `5` kênh hai chiều P0 Master `2.7/3.3` (`ZALO \| FACEBOOK \| TELEGRAM \| EMAIL \| VOICE_CALL`; kênh `WEB_FORM` 1 chiều đi thẳng đường ingest form, hoãn Website Livechat Widget sang `SL07` theo `GM-02`), quản lý `Conversation_Episodes` (`episode_no`) & `Message_Revisions` (`source_mode` + `processing_mode`), phân loại Triage (`INQUIRY -> M02`, `COMPLAINT -> M11`, `M16_PROJECT_DELIVERY`, `M13_APPOINTMENT`), liên kết đa `Business_Subjects` (gồm cả `APPOINTMENT`, `SUPPORT_THREAD` & `RECOVERY_CASE`) & `response_targets[]`, khóa phiên bản phân công/episode khi gửi (`ASSIGNEE_MATCH \| LINKED_SUBJECT_OWNER \| SUPERVISOR_OVERRIDE`) & hủy trước socket, đo `SLA_Episodes`, nhả slot `RESOLVED` & bàn giao cả dormant `CONVERSATION` khi Offboarding (`M14-F06`), và cung cấp ngữ cảnh an toàn cho Consumer |
-| **4. Tác nhân & Phạm vi (Actor/scope)** | **Provider (`SSoT`):** `M03` (`17` bảng độc lập gồm `Conversation_Episodes`, `Message_Revisions`, `Conversation_Drafts`, không module ngoài ghi trực tiếp `INV-03`). **Consumers:** `M01`, `M02`, `M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) `2-Way Synced Wave 5`), **`M06` ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) `2-Way Synced Wave 5` — chỉ đọc `C03-P05` & ghi nháp qua `M06.AiDraftLifecycleUpdated -> M03.Conversation_Drafts`, CẤM gọi `C03-P03`)**, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) `2-Way Synced Wave 4`), `M13`, `M14`, `M16`, `M19`, `M20`, `M23`, `M24`, `M07`, **`M18` ([C18](M18-METRIC-FACTS-EXPORT.md) `2-Way Synced Wave 5`)**. Tham chiếu: [C01](M01-IDENTITY-PROFILE-EVENTS.md), [C02](M02-DEAL-WON-HANDOFF.md), [C04](M04-JOURNEY-ARBITRATION-EVENTS.md), [C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md), [C11](M11-TICKET-SLA-EVENTS.md), [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md), [C14](M14-PRINCIPAL-ACCESS-DECISION.md), [C16](M16-TASK-CORE-COMMANDS.md), [C18](M18-METRIC-FACTS-EXPORT.md), [C19](M19-DURABLE-INGEST-OUTBOX.md), [C20](M20-SUPPRESSION-PRIVACY-GATE.md), [C23](M23-PLATFORM-GOVERNANCE-OUTBOX.md), [C24](M24-PRODUCTIVITY-CACHE-QUEUE.md) |
+| **4. Tác nhân & Phạm vi (Actor/scope)** | **Provider (`SSoT`):** `M03` (`17` bảng độc lập gồm `Conversation_Episodes`, `Message_Revisions`, `Conversation_Drafts`, không module ngoài ghi trực tiếp `INV-03`). **Consumers:** `M01`, `M02`, `M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) `2-Way Synced Wave 5` — nhánh gửi `M04_JOURNEY` qua `C03-P03` bị tắt/cắt bỏ ở `SL06–SL07` theo `GM5-02`, `100%` gửi ngoài `M04` đi qua `C19-P02`, giữ nguyên `100%` đối xứng sự kiện `M03.MessageDeliveryOrReadRecorded <-> M04` và `M04.JourneyStepExecutedOrHeld <-> M03`), **`M06` ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) `2-Way Synced Wave 5` — chỉ đọc `C03-P05` & ghi nháp cá nhân qua `C03-P06 UpsertAiApprovedConversationDraft` sau xác thực `C06-P04` vào `M03.Conversation_Drafts`, CẤM TUYỆT ĐỐI gọi `C03-P03` / `M19`)**, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) `2-Way Synced Wave 4`), `M13`, `M14`, `M16`, `M19`, `M20`, `M23`, `M24`, `M07`, **`M18` ([C18](M18-METRIC-FACTS-EXPORT.md) `2-Way Synced Wave 5`)**. Tham chiếu: [C01](M01-IDENTITY-PROFILE-EVENTS.md), [C02](M02-DEAL-WON-HANDOFF.md), [C04](M04-JOURNEY-ARBITRATION-EVENTS.md), [C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md), [C11](M11-TICKET-SLA-EVENTS.md), [C12](M12-VOC-RECOVERY-CAPA-EVENTS.md), [C14](M14-PRINCIPAL-ACCESS-DECISION.md), [C16](M16-TASK-CORE-COMMANDS.md), [C18](M18-METRIC-FACTS-EXPORT.md), [C19](M19-DURABLE-INGEST-OUTBOX.md), [C20](M20-SUPPRESSION-PRIVACY-GATE.md), [C23](M23-PLATFORM-GOVERNANCE-OUTBOX.md), [C24](M24-PRODUCTIVITY-CACHE-QUEUE.md) |
 | **5. Tiền điều kiện (Preconditions)** | Mọi lệnh đồng bộ chạy qua `C14.BindDbTransactionContext` (6-GUC) + `C14.EvaluateAccessDecision` + `C14.CompileScopeFilter` (`ADR-001/002`); `C03-P01` chấp nhận hội thoại đang chờ phân loại ở cả `PENDING_TRIAGE` lẫn `REOPEN_REVIEW_PENDING` (`Conversations.triage_state IN ('PENDING_TRIAGE', 'REOPEN_REVIEW_PENDING')` — tương ứng trạng thái chờ triage `Conversations.status IN ('PENDING_TRIAGE', 'REOPEN_REVIEW_PENDING')` trên giao diện liên miền `GM-01`); gửi tin outbound `EXTERNAL_CUSTOMER` bắt buộc khớp nguyên tử `(expected_conversation_version, expected_assignment_version, expected_episode_no)` + `send_authority_mode` (`ASSIGNEE_MATCH \| LINKED_SUBJECT_OWNER \| SUPERVISOR_OVERRIDE`), vượt `C20.EvaluateOutboundCompliance` và ủy thác `C19.EnqueueOutboundIntent` (kèm `domain_send_guard` có `send_authority_mode`); riêng `visibility = INTERNAL_NOTE` cho phép `Lead/Deal Owner` ghi chú phối hợp với CS không bị chặn `409` (`GM-04`); đồng bộ Vendor Inbox ngoài tắt mặc định (`GAP-M03-04`, `CRM_NATIVE_SSOT`) |
-| **6. Đầu vào (Input)** | 5 cổng đồng bộ (`C03-P01..P05`): `TriageConversationSubject`, `LinkOrUnlinkBusinessSubject`, `SendScopedMessageFromDomain`, `ListOpenConversationsForPrincipal / TransferConversationOwnership`, `QueryAuthorizedConversationContext`; mọi Command bắt buộc kèm `tenant_id`, `workspace_id`, `actor_principal_id`, **`client_request_id` (`uuid`, `idempotency_key` chuẩn hóa theo `F06` / `GM-02`)**, `correlation_id`, và `expected_conversation_version` (cho `C03-P01..P03`) |
+| **6. Đầu vào (Input)** | 6 cổng đồng bộ (`C03-P01..P06`): `TriageConversationSubject`, `LinkOrUnlinkBusinessSubject`, `SendScopedMessageFromDomain`, `ListOpenConversationsForPrincipal / TransferConversationOwnership`, `QueryAuthorizedConversationContext`, `UpsertAiApprovedConversationDraft`; mọi Command bắt buộc kèm `tenant_id`, `workspace_id`, `actor_principal_id` (hoặc `reviewer_principal_id` trên `C03-P06`), **`client_request_id` (`uuid`, `idempotency_key` chuẩn hóa theo `F06` / `GM-02`; kèm `request_hash` trên `C03-P06`)**, `correlation_id`, và `expected_conversation_version` / `expected_conversation_row_version` (cho `C03-P01..P03`, `C03-P06`) |
 | **7. Đầu ra (Output)** | Kết quả Command/Query chuẩn hóa theo `Compact Field-Map Schema` (kèm `episode_no`, `conversation_version`, `assignment_version`, `active_sla_episodes[]`, `source_mode`, `processing_mode`) và 6 Domain Events (`M03.MessageReceived`, `M03.ConversationTriaged`, `M03.ConversationAssigned`, `M03.MessageDeliveryOrReadRecorded`, `M03.ResponseTargetCompleted`, `M03.ResponseTargetBreached`) phát qua `C23.PublishInternalOutboxEvent` (`M23-F12` `Lane 2`) theo `M03EventEnvelope` |
 | **8. Giao dịch, Đồng thời & Idempotency (Transaction / Concurrency)** | Mỗi Command thực thi nguyên tử trong 1 DB transaction + `Lane 2` Outbox; sử dụng `client_request_id` (`uuid`) chống lặp, `CAS` (`expected_conversation_version` / `expected_assignment_version` / `expected_episode_no`) tách rành mạch `200 OK` vs `409 Conflict` (`INV-28`), khóa duy nhất `Message_Subject_Links` cho `RESPONSE_TO` theo `(tenant_id, workspace_id, message_id, sla_episode_id)` (`F07`), thứ tự bất biến `Message_Revisions` không lùi nội dung khi out-of-order, và gọi đồng giao dịch `C19.CancelStaleDomainOutboundIntents` (`http_attempted_at IS NULL`) khi đổi phân công/episode/subject link (`Q01`) |
-| **9. Lỗi chuẩn hóa (Errors)** | `400 INVALID_ARGUMENT`, `401 AUTH_UNAUTHENTICATED_OR_SESSION_REVOKED` (sai phiên hoặc phát hiện rollback DR `expected_permission_version > db_version` theo `ADR-003` / `C14`), `403 PORTAL_OR_ROLE_DENIED / AUTH_PERMISSION_VERSION_STALE_DOWNLOAD` (`UC22`, `SEC03`), `404 NOT_FOUND_OUT_OF_SCOPE` (`OM-G04` ẩn tồn tại), `409 AUTH_PERMISSION_VERSION_STALE` (lệch `expected_permission_version < db_version` ở `GUARDED_EXECUTION` theo `C14` / `F09`), `409 CONVERSATION_VERSION_CONFLICT / VERSION_OR_CAPACITY_CONFLICT / STALE_ASSIGNMENT_OR_EPISODE_VERSION` (`INV-28`, `Q01`), `422 INVALID_INTERNAL_NOTE_LINK / PRIVACY_OR_SUPPRESSION_BLOCKED / ASSET_NOT_CLEAN / ASSET_QUARANTINED_OR_INFECTED / TEMPLATE_VARIABLE_PROVISIONAL_BLOCKED`, `428 VENDOR_SYNC_DISABLED` |
+| **9. Lỗi chuẩn hóa (Errors)** | `400 INVALID_ARGUMENT`, `401 AUTH_UNAUTHENTICATED_OR_SESSION_REVOKED` (sai phiên hoặc phát hiện rollback DR `expected_permission_version > db_version` theo `ADR-003` / `C14`), `403 PORTAL_OR_ROLE_DENIED / AUTH_PERMISSION_VERSION_STALE_DOWNLOAD / CALLER_NOT_ALLOWED_M06_ONLY` (`UC22`, `SEC03`, `GM5-04`), `404 NOT_FOUND_OUT_OF_SCOPE` (`OM-G04` ẩn tồn tại), `409 AUTH_PERMISSION_VERSION_STALE` (lệch `expected_permission_version < db_version` ở `GUARDED_EXECUTION` theo `C14` / `F09`), `409 CONVERSATION_VERSION_CONFLICT / VERSION_OR_CAPACITY_CONFLICT / STALE_ASSIGNMENT_OR_EPISODE_VERSION / AI_DRAFT_TOCTOU_OR_VERSION_CONFLICT / IDEMPOTENCY_PAYLOAD_CONFLICT` (`INV-28`, `Q01`, `GM5-04`), `422 INVALID_INTERNAL_NOTE_LINK / PRIVACY_OR_SUPPRESSION_BLOCKED / ASSET_NOT_CLEAN / ASSET_QUARANTINED_OR_INFECTED / TEMPLATE_VARIABLE_PROVISIONAL_BLOCKED / AI_DRAFT_TOKEN_INVALID_OR_EXPIRED / M04_JOURNEY_C03_ROUTE_DISABLED_USE_C19_P02`, `428 VENDOR_SYNC_DISABLED` |
 | **10. Kiểm toán & Bảo mật (Audit/privacy)** | Áp dụng `A2` Strict Scoped Access: mask Phone/Email ở `Unassigned Queue` trước `Claim`, ẩn `EMAIL_BCC` (`OM-G05`), chặn `PORTAL_CLIENT` khỏi `AGENCY` (`UC22`), tải đính kèm qua `C20.EvaluateAssetDownloadPrivacyGate` + `C23.DownloadGatewayStep3` (`SEC03`, `OM-G09`), log `Nhóm C` & Outbox `Redact-Before-Insert`; worker `privacy_erasure_system_role` trên `Lane 3` bắt buộc khóa dòng `SELECT ... FOR UPDATE` trong giao dịch ngắn (nghiêm cấm dùng khóa `privacy_redacted_at IS NULL`), nối `redacted_deletion_ledger_ids[]`, giữ nguyên `content_sha256` gốc & tính lại `redacted_content_sha256`, đồng thời ghi `pending_erasure_ledger_ids[]` khi vướng `active_legal_hold_ids[]` để quét xóa bù ngay khi gỡ hold (`GM-05`, `INV-27`) |
 | **11. Tương thích (Compatibility)** | Chỉ mở rộng additive non-breaking trong toàn nhánh `v1.x`; Consumer phải bỏ qua unknown fields; bộ tham số Safe Default Pilot (`GM-09A`: `FRT = 15p`, `reopen_window_hours = 24h/72h`, dừng SLA ở `ACCEPTED/SENT`) nạp qua `M23.Policy_Versions` và giữ `Fail-Closed` cho các điểm chưa kích hoạt (`GAP-M03-01..05`); hạng mục `M11` ([C11](M11-TICKET-SLA-EVENTS.md)) và `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md)) đã đồng bộ 2 chiều (`Wave 4`) |
-| **12. Kiểm thử (Tests)** | `C03-T01A/B`, `C03-T02`, `C03-T03A/B`, `C03-T04A/B`, `C03-T05`, `C03-T06`, `C03-T07`, `C03-T08` định nghĩa tại `§4` và đối chiếu `§6.2` của [M03 Spec](../modules/M03-OMNICHANNEL-INBOX.md) — toàn bộ ở trạng thái `Not Run` (`N/A Docs-Only`) |
+| **12. Kiểm thử (Tests)** | `C03-T01A/B`, `C03-T02`, `C03-T03A/B`, `C03-T04A/B`, `C03-T05`, `C03-T06`, `C03-T07`, `C03-T08`, `C03-T09` định nghĩa tại `§4` và đối chiếu `§6.2` của [M03 Spec](../modules/M03-OMNICHANNEL-INBOX.md) — toàn bộ ở trạng thái `Not Run` (`N/A Docs-Only`) |
 
 > **Phạm vi đóng băng & Chuẩn hóa Kênh P0 (`Surface Freeze & GM-02`):**
 > - Hợp đồng `C03` khóa bề mặt phục vụ `M03` và khép kín giao diện hai chiều với `M02` (`C02`) cùng điểm nối `M13` (`M13_APPOINTMENT` / `APPOINTMENT`) và `M16` (`M16_PROJECT_DELIVERY`) tại Wave 2 (`DEC-20261118-WAVE1-2-GRILL-ME`).
@@ -37,9 +37,10 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `C03-P01` | `TriageConversationSubject` | Command | `M03 UI`, `M02`, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M16`, `M13` | `Frozen v1.0` |
 | `C03-P02` | `LinkOrUnlinkBusinessSubject` | Command | `M03 UI`, `M02`, `M07`, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) `2-Way Synced Wave 4`), `M16`, `M13` | `Frozen v1.0` |
-| `C03-P03` | `SendScopedMessageFromDomain` | Command | `M02`, `M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) `2-Way Synced Wave 5`), `M07`, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) `2-Way Synced Wave 4`), `M16`, `M13` | `Frozen v1.0` |
+| `C03-P03` | `SendScopedMessageFromDomain` | Command | `M02`, `M04` ([C04](M04-JOURNEY-ARBITRATION-EVENTS.md) — **nhánh `M04_JOURNEY` qua `C03-P03` bị tắt/cắt bỏ ở `SL06–SL07` theo `GM5-02`**, `100%` gửi ngoài `M04` đi qua `C19-P02`; **GIỮ NGUYÊN `100%` đối xứng sự kiện `M03.MessageDeliveryOrReadRecorded <-> M04` và `M04.JourneyStepExecutedOrHeld <-> M03`**), `M07`, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) `2-Way Synced Wave 4`), `M16`, `M13` | `Frozen v1.0` |
 | `C03-P04` | `ListOpenConversationsForPrincipal` / `TransferConversationOwnership` | Query + 2-Phase Command | `M14` (`C14.InitiateOffboardingOrTransfer` / `M14.UserOffboardingLocked` bucket `CONVERSATION`), `M03 UI` (Team Lead) | `Frozen v1.0` |
 | `C03-P05` | `QueryAuthorizedConversationContext` | Query | `M02`, `M06`, `M07`, `M11` ([C11](M11-TICKET-SLA-EVENTS.md) `2-Way Synced Wave 4`), `M12` ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md) `2-Way Synced Wave 4`), `M16`, `M13`, `M18` ([C18](M18-METRIC-FACTS-EXPORT.md) `2-Way Synced Wave 5`), `M24` (`M24-F06`) | `Frozen v1.0` |
+| `C03-P06` | `UpsertAiApprovedConversationDraft` | Command | **`M06 SERVICE_PRINCIPAL` only** ([C06](M06-AI-COPILOT-PROVENANCE-EVENTS.md) — `[PROPOSED]` `GM5-04`, `CR-20261205-WAVE5-CLOSING-ALIGNMENT`, xác thực `C06-P04`, ghi `M03.Conversation_Drafts` cá nhân, **CẤM gọi `C03-P03`/`M19`**) | `Frozen v1.0 (Additive)` |
 
 ### 2.1 `TriageConversationSubject`
 
@@ -216,7 +217,7 @@
 
 ### 2.3 `SendScopedMessageFromDomain`
 
-- **Mục đích (`[MASTER]` `FR34`, `5.17 L2850`, `L1519`, `L1545` + `[PROPOSED]`, `CR-20261118-M03-THREAD-REVISION-SEND-GUARD`, `DEC-20261118-WAVE1-2-GRILL-ME` `GM-01/GM-02/GM-03/GM-04`):** Cho phép domain nghiệp vụ (`M02`, `M04` [C04](M04-JOURNEY-ARBITRATION-EVENTS.md) `2-Way Synced Wave 5` `M04_JOURNEY`, `M07`, `M11` `C11` `2-Way Synced Wave 4`, `M12` `C12` `2-Way Synced Wave 4` `M12_RECOVERY`, `M16` `M16_PROJECT_DELIVERY`, `M13` `M13_APPOINTMENT`) gửi phản hồi hoặc tin nhắn chủ động qua đúng `5` kênh hai chiều P0 trong `Inboxes` (`ZALO | FACEBOOK | TELEGRAM | EMAIL | VOICE_CALL`), khóa nguyên tử phiên bản phân công & episode hiện hành (`Q01`), mở quyền gửi liên miền **`LINKED_SUBJECT_OWNER`** cho Sales/Owner hồ sơ đang mở mà không bắt CS nhả `Conversations.assignee_id` (`GM-01`), và hỗ trợ danh sách đa mục tiêu **`response_targets[]`** (`Master L2850`, `F07`) để một phản hồi thực chất hoàn thành chính xác các `SLA_Episodes` được phép (hoặc ghi nhận nỗ lực liên hệ khắc phục `M12` tới ngưỡng `>= 3` lần mà tuân thủ chặn `allow_callback = false` `CX-U15` qua `C20`) mà không dừng nhầm nghĩa vụ khác (`M03-AC02`).
+- **Mục đích (`[MASTER]` `FR34`, `5.17 L2850`, `L1519`, `L1545` + `[PROPOSED]`, `CR-20261118-M03-THREAD-REVISION-SEND-GUARD`, `DEC-20261118-WAVE1-2-GRILL-ME` `GM-01/GM-02/GM-03/GM-04`, `DEC-20261205-WAVE5-GRILL-ME` `GM5-02`):** Cho phép domain nghiệp vụ (`M02`, `M07`, `M11` `C11` `2-Way Synced Wave 4`, `M12` `C12` `2-Way Synced Wave 4` `M12_RECOVERY`, `M16` `M16_PROJECT_DELIVERY`, `M13` `M13_APPOINTMENT`; **lưu ý `GM5-02`: nhánh gửi `M04_JOURNEY` của `M04` [C04](M04-JOURNEY-ARBITRATION-EVENTS.md) qua `C03-P03` bị tắt/cắt bỏ ở `SL06–SL07`, trả `422 M04_JOURNEY_C03_ROUTE_DISABLED_USE_C19_P02` — `100%` gửi ngoài của `M04` đi qua `C19-P02`, trong khi GIỮ NGUYÊN `100%` đối xứng sự kiện `M03.MessageDeliveryOrReadRecorded <-> M04` và `M04.JourneyStepExecutedOrHeld <-> M03`**) gửi phản hồi hoặc tin nhắn chủ động qua đúng `5` kênh hai chiều P0 trong `Inboxes` (`ZALO | FACEBOOK | TELEGRAM | EMAIL | VOICE_CALL`), khóa nguyên tử phiên bản phân công & episode hiện hành (`Q01`), mở quyền gửi liên miền **`LINKED_SUBJECT_OWNER`** cho Sales/Owner hồ sơ đang mở mà không bắt CS nhả `Conversations.assignee_id` (`GM-01`), và hỗ trợ danh sách đa mục tiêu **`response_targets[]`** (`Master L2850`, `F07`) để một phản hồi thực chất hoàn thành chính xác các `SLA_Episodes` được phép (hoặc ghi nhận nỗ lực liên hệ khắc phục `M12` tới ngưỡng `>= 3` lần mà tuân thủ chặn `allow_callback = false` `CX-U15` qua `C20`) mà không dừng nhầm nghĩa vụ khác (`M03-AC02`).
 - **Quy tắc An toàn & Chuỗi Gọi Bắt buộc (`INV-26`, `INV-27`, `INV-28`, `C14`, `C19`, `C20`, `C23`, `Q01`, `GM-01`, `GM-04`, `F09`):**
   1. Kiểm quyền tại `C14.EvaluateAccessDecision` (`expected_permission_version`, `execution_mode = GUARDED_EXECUTION`; trả `401 AUTH_UNAUTHENTICATED_OR_SESSION_REVOKED` khi phát hiện rollback `> db_version`, trả `409 AUTH_PERMISSION_VERSION_STALE` khi `< db_version`); quyền gửi/xem `EMAIL_BCC` được xác định **hoàn toàn ở phía server** dựa trên mailbox ACL của `Inboxes` và `C14`, không nhận cờ tin cậy từ caller.
   2. **Khóa Phiên bản Phân công, Episode & Ba chế độ `send_authority_mode` dưới cùng khóa Aggregate (`Q01`, `GM-01`, `CX-U09`):**
@@ -237,7 +238,7 @@
   "workspace_id": "string (UUID, required)",
   "conversation_id": "string (UUID, required)",
   "inbox_id": "string (UUID, required)",
-  "caller_module": "enum(M02_SALES|M04_JOURNEY|M07_QUOTING|M11_SUPPORT|M12_RECOVERY|M16_PROJECT_DELIVERY|M13_APPOINTMENT, nullable — null when invoked directly from M03 Inbox UI)",
+  "caller_module": "enum(M02_SALES|M04_JOURNEY|M07_QUOTING|M11_SUPPORT|M12_RECOVERY|M16_PROJECT_DELIVERY|M13_APPOINTMENT, nullable — null when invoked directly from M03 Inbox UI; M04_JOURNEY disabled/cut in SL06-SL07 per GM5-02, 100% M04 outbound uses C19-P02)",
   "channel": "enum(ZALO|FACEBOOK|TELEGRAM|EMAIL|VOICE_CALL, required)",
   "visibility": "enum(EXTERNAL_CUSTOMER|INTERNAL_NOTE, required)",
   "message_category": "enum(TRANSACTIONAL_TICKET_OR_APPOINTMENT|SERVICE_REPLY|SYSTEM_SYNC, required)",
@@ -431,7 +432,7 @@
   "tenant_id": "string (UUID, required)",
   "workspace_id": "string (UUID, required)",
   "conversation_id": "string (UUID, required)",
-  "requester_domain": "enum(M02|M06|M07|M11|M16|M13|M18|M24_PROJECTION|ADMIN_AUDIT, required)",
+  "requester_domain": "enum(M02|M06|M07|M11|M12|M16|M13|M18|M24_PROJECTION|ADMIN_AUDIT, required)",
   "requester_principal_type": "enum(USER|SERVICE_PRINCIPAL|PORTAL_CLIENT, required)",
   "execution_mode": "enum(INTERACTIVE_READ|GUARDED_EXECUTION, optional, default INTERACTIVE_READ)",
   "expected_permission_version": "integer >= 1 (nullable for INTERACTIVE_READ, required for GUARDED_EXECUTION)",
@@ -598,6 +599,116 @@
     }
   ],
   "next_cursor": null
+}
+```
+
+### 2.6 `C03-P06` — `UpsertAiApprovedConversationDraft` (`Command` — `M03-F04`, `M06-AC01`, `INV-03`, `INV-05`, `GM5-04`, `AUD-W5-C09`)
+
+- **Mục đích & Ràng buộc Bắt buộc (`[PROPOSED]`, `decision_ref: DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT`):**
+  1. **Allowed Caller (`M06 SERVICE_PRINCIPAL` only):** Chỉ chấp nhận duy nhất **`M06 SERVICE_PRINCIPAL`** (đã gắn `6` GUC qua `C14.BindDbTransactionContext`); mọi caller khác (gồm `USER` hay `PORTAL_CLIENT`) bị từ chối ngay **`403 CALLER_NOT_ALLOWED_M06_ONLY`**.
+  2. **Xác thực sống bắt buộc qua `C06-P04 VerifyAiDraftApprovalToken`:** Trước khi upsert, `M03` tự tính `caller_computed_payload_sha256` từ payload nháp sạch Markdown Zero-Click (`INT28`), xác minh `Conversations.row_version == expected_conversation_row_version`, rồi gọi đồng bộ **`C06-P04 VerifyAiDraftApprovalToken`** truyền `caller_module = 'M03'`, `approval_request_id`, `draft_id`, `draft_content_sha256`, `caller_computed_payload_sha256`, `signed_verification_token`, `current_target_resource_type = 'CONVERSATION'`, `current_target_resource_id = conversation_id`, `current_target_resource_version = expected_conversation_row_version`, cùng `current_recipient_list_sha256`, `current_attachment_hashes_sha256`, `current_consent_epoch_ref`. Nếu `C06-P04` trả `INVALIDATED_TOCTOU` hoặc `Conversations.row_version` lệch -> trả **`409 AI_DRAFT_TOCTOU_OR_VERSION_CONFLICT`**; nếu `EXPIRED | FORGED_OR_REVOKED` -> trả **`422 AI_DRAFT_TOKEN_INVALID_OR_EXPIRED`**.
+  3. **Upsert `M03.Conversation_Drafts` cá nhân qua `SECURITY DEFINER` khớp RLS cá nhân:** Xác nhận `reviewer_principal_id` (khớp `reviewer_principal_id` do `C06-P04` trả về) đang giữ quyền hợp lệ trên `conversation_id` tại `C14.EvaluateAccessDecision`, sau đó thực thi upsert nguyên tử vào **`M03.Conversation_Drafts`** (`UNIQUE (tenant_id, workspace_id, conversation_id, author_principal_id)`) với **`author_principal_id = reviewer_principal_id`** và **`bcc_blocked = true`** (khóa cứng `true`) thông qua hàm DB **`SECURITY DEFINER`** có kiểm soát quyền chặt khớp RLS cá nhân (`không bao giờ đọc/ghi đè nháp của principal khác`).
+  4. **Cấm tuyệt đối tự gửi tin (`M06-AC01`, `INV-05`):** **CẤM TUYỆT ĐỐI** gọi `C03-P03 SendScopedMessageFromDomain`, tạo dòng `M03.Messages` hay gọi `M19` / xếp hàng gửi kênh ngoài; nhân viên CS/Sales phải trực tiếp mở màn hình Preview từ `Conversation_Drafts` và chủ động bấm Gửi qua luồng `M03-F04`.
+  5. **Idempotency & Request Integrity:** Bắt buộc `idempotency_key` (`uuid` / `client_request_id`), `request_hash` (`char(64)`) và `expected_conversation_row_version` (`integer >= 1`). Replay trùng `idempotency_key` + `request_hash` trả `idempotent_replay = true`; lệch `request_hash` trả **`409 IDEMPOTENCY_PAYLOAD_CONFLICT`**.
+
+**Request Schema (Compact Field-Map):**
+```json
+{
+  "tenant_id": "string (UUID, required — 6-GUC M14)",
+  "workspace_id": "string (UUID, required — AGENCY only)",
+  "caller_module": "enum(M06, required — Allowed Caller: M06 SERVICE_PRINCIPAL only)",
+  "actor_type": "enum(SERVICE_PRINCIPAL, required)",
+  "reviewer_principal_id": "string (UUID, required — phải khớp reviewer_principal_id từ C06-P04 & dùng làm author_principal_id)",
+  "expected_permission_version": "integer >= 1 (required — GUARDED_EXECUTION)",
+  "conversation_id": "string (UUID, required)",
+  "expected_conversation_row_version": "integer >= 1 (required — khớp Conversations.row_version hiện tại)",
+  "channel": "enum(ZALO|FACEBOOK|TELEGRAM|EMAIL|VOICE_CALL, required)",
+  "ai_draft_approval_token": {
+    "approval_request_id": "string (UUID, nullable)",
+    "draft_id": "string (UUID, required)",
+    "draft_content_sha256": "string (char(64), required)",
+    "signed_verification_token": "string (required — xác thực sống qua C06-P04 với caller_module = M03 & caller_computed_payload_sha256)"
+  },
+  "draft_body_sanitized_text": "string (max 32768 chars, required — sạch Markdown Zero-Click INT28, M03 mã hóa lưu draft_body_ciphertext)",
+  "attachment_asset_ids": "array<string(UUID)> (optional, default [] — chỉ nhận M23 Asset CLEAN)",
+  "bcc_blocked": "boolean (required, locked true)",
+  "response_targets_snapshot": "array<object{business_subject_id:UUID,sla_episode_id:UUID|null}> (optional, default [])",
+  "recipient_list_sha256": "string (char(64), required — truyền đối chiếu C06-P04)",
+  "attachment_hashes_sha256": "string (char(64), nullable — bắt buộc khi có attachment_asset_ids)",
+  "consent_epoch_ref": "string (required — truyền đối chiếu C06-P04)",
+  "idempotency_key": "string (UUID, required — client_request_id chống lặp)",
+  "request_hash": "string (char(64), required — SHA-256 canonical request payload)",
+  "correlation_id": "string (UUID, required)"
+}
+```
+
+**Response Schema (Compact Field-Map):**
+```json
+{
+  "conversation_draft_id": "string (UUID, required)",
+  "conversation_id": "string (UUID, required)",
+  "author_principal_id": "string (UUID, required — bằng reviewer_principal_id)",
+  "bcc_blocked": "boolean (required, always true)",
+  "draft_row_version": "integer >= 1 (required)",
+  "conversation_row_version_verified": "integer >= 1 (required)",
+  "outbound_dispatch_triggered": "boolean (required, always false — CẤM gọi C03-P03/M19)",
+  "idempotent_replay": "boolean (required)",
+  "processed_at": "string (ISO-8601 UTC, required)",
+  "correlation_id": "string (UUID, required)",
+  "schema_version": "string (fixed 1.0, required)"
+}
+```
+
+**Example Request (`C03-P06`):**
+```json
+{
+  "tenant_id": "11111111-1111-4111-8111-111111111111",
+  "workspace_id": "22222222-2222-4222-8222-222222222222",
+  "caller_module": "M06",
+  "actor_type": "SERVICE_PRINCIPAL",
+  "reviewer_principal_id": "eeeeeee1-eeee-4eee-8eee-eeeeeeeeeeee",
+  "expected_permission_version": 18,
+  "conversation_id": "33333333-3333-4333-8333-333333333333",
+  "expected_conversation_row_version": 4,
+  "channel": "ZALO",
+  "ai_draft_approval_token": {
+    "approval_request_id": "88888888-8888-4888-8888-888888888888",
+    "draft_id": "77777777-7777-4777-8777-777777777777",
+    "draft_content_sha256": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+    "signed_verification_token": "v1.hmac256.88888888.signature_hex"
+  },
+  "draft_body_sanitized_text": "Chao anh/chi, ben em da nhan thong tin nhu cau goi SEO 6 thang va se gui de xuat chi tiet trong hom nay.",
+  "attachment_asset_ids": [],
+  "bcc_blocked": true,
+  "response_targets_snapshot": [
+    {
+      "business_subject_id": "77777777-7777-4777-8777-777777777777",
+      "sla_episode_id": "88888888-8888-4888-8888-888888888888"
+    }
+  ],
+  "recipient_list_sha256": "e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6",
+  "attachment_hashes_sha256": null,
+  "consent_epoch_ref": "consent-epoch-20261205-01",
+  "idempotency_key": "61616161-1111-4111-8111-111111111111",
+  "request_hash": "f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1",
+  "correlation_id": "99999999-9999-4999-8999-999999999999"
+}
+```
+
+**Example Response (`C03-P06`):**
+```json
+{
+  "conversation_draft_id": "71717171-1111-4111-8111-111111111111",
+  "conversation_id": "33333333-3333-4333-8333-333333333333",
+  "author_principal_id": "eeeeeee1-eeee-4eee-8eee-eeeeeeeeeeee",
+  "bcc_blocked": true,
+  "draft_row_version": 1,
+  "conversation_row_version_verified": 4,
+  "outbound_dispatch_triggered": false,
+  "idempotent_replay": false,
+  "processed_at": "2026-12-05T03:05:00Z",
+  "correlation_id": "99999999-9999-4999-8999-999999999999",
+  "schema_version": "1.0"
 }
 ```
 
@@ -843,7 +954,7 @@ Mọi Domain Event của `M03` được ghi đồng giao dịch thông qua `C23.
 | **`M11.TicketCreatedOrTriaged`**, **`M11.TicketSlaClockCompletedOrBreached`**, **`M11.TicketResolvedOrReopened`**, **`M11.TicketClosed`** + **`C11.QueryAuthorizedTicketAndSlaContext`** ([C11](M11-TICKET-SLA-EVENTS.md)) | `C11`: Khi `M11` tạo `Ticket` từ hội thoại hỗ trợ/khiếu nại, `M03` liên kết `ticket_id` trong `Business_Subjects` bảo toàn `origin_occurred_at` (`Zero Split-Brain`), đồng bộ `Tickets.owner_id` phục vụ chế độ gửi `LINKED_SUBJECT_OWNER` (`M11_SUPPORT`), và đồng bộ trạng thái đóng/mở lại `Ticket` lên ngữ cảnh hội thoại (`RV12`) mà không đóng nhầm các chủ đề mở khác trên cùng thread (`UC22`). |
 | **`M12.RecoveryCaseCreatedOrTriaged`**, **`M12.RecoveryCallbackRefusalRecorded`**, **`M12.RecoveryCaseVerifiedOrClosed`** + **`C12.QueryAuthorizedVocAndRecoveryContext`** ([C12](M12-VOC-RECOVERY-CAPA-EVENTS.md)) | `C12`: Khi `M12` mở ca khắc phục `Recovery_Cases` gắn hội thoại gốc, `M03` liên kết `RECOVERY_CASE` (`recovery_case_id`) trên `Business_Subjects` bảo toàn `origin_occurred_at` (`Zero Split-Brain`), đồng bộ `owner_id` phục vụ chế độ gửi `LINKED_SUBJECT_OWNER` (`M12_RECOVERY`), đồng bộ trạng thái từ chối liên hệ lại `allow_callback = false` (`CX-U15`) và trạng thái đóng xác minh `VERIFIED` lên ngữ cảnh hội thoại mà không đóng nhầm các chủ đề mở khác trên cùng thread (`UC22`). |
 | **`M04.JourneyStepExecutedOrHeld`** (`C04`) | `C04`: Đồng bộ ngữ cảnh bước chăm sóc tự động theo hành trình đã gửi hoặc đang giữ (`HELD`) gắn với hội thoại/khách hàng trên `M03` để CS nắm lịch sử chạm tự động (`M04_JOURNEY`) mà không mở hoặc dừng nhầm đồng hồ `SLA_Episodes` của hội thoại hai chiều (`M03-AC02`). |
-| **`M06.AiDraftLifecycleUpdated`** (`C06`) | `C06`: Luồng ghi nội dung nháp phản hồi sạch Markdown Zero-Click (`INT28`) vào **`M03.Conversation_Drafts`** cá nhân của đúng **`reviewer_principal_id`** kèm màn hình Preview chỉ diễn ra tại bước **`APPLY_REVIEWED_DRAFT`** (khi `M06` gọi command ghi `Conversation_Drafts` của `M03` truyền kèm `ai_draft_approval_token` để `M03` xác thực qua `C06-P04`, `BLK-M06-04`); còn sự kiện Outbox sạch PII `M06.AiDraftLifecycleUpdated` (không chở plaintext hay token) chỉ dùng để `M03` đồng bộ trạng thái/dấu vết hiển thị khi `draft_status == 'APPLIED' AND applied_target_module == 'M03'` (không nạp sớm ở `ACCEPTED`); **tuyệt đối giữ cấm `M06` gọi `C03-P03 SendScopedMessageFromDomain`**. |
+| **`M06.AiDraftLifecycleUpdated`** (`C06`) | `C06`: Luồng ghi nội dung nháp phản hồi sạch Markdown Zero-Click (`INT28`) vào **`M03.Conversation_Drafts`** cá nhân của đúng **`author_principal_id = reviewer_principal_id`** (`bcc_blocked = true`, qua hàm `SECURITY DEFINER` kiểm soát quyền khớp RLS cá nhân) kèm màn hình Preview chỉ diễn ra tại bước **`APPLY_REVIEWED_DRAFT`** thông qua cổng công khai **`C03-P06 UpsertAiApprovedConversationDraft`** (`Allowed Caller: M06 SERVICE_PRINCIPAL` only, truyền `ai_draft_approval_token` để `M03` xác thực sống qua `C06-P04` với `caller_module = 'M03'` & `caller_computed_payload_sha256` — `[PROPOSED]`, `GM5-04`, `CR-20261205-WAVE5-CLOSING-ALIGNMENT`); còn sự kiện Outbox sạch PII `M06.AiDraftLifecycleUpdated` (không chở plaintext hay token) chỉ dùng để `M03` đồng bộ trạng thái/dấu vết hiển thị khi `draft_status == 'APPLIED' AND applied_target_module == 'M03'` (không nạp sớm ở `ACCEPTED`); **tuyệt đối giữ cấm `M06` gọi `C03-P03 SendScopedMessageFromDomain` hoặc `M19`**. |
 
 ---
 
@@ -856,7 +967,7 @@ Mọi Domain Event của `M03` được ghi đồng giao dịch thông qua `C23.
    - Với `GAP-M03-03` (`GM-09A`, `[PROPOSED]`, `decision_ref: DEC-20261118-WAVE1-2-GRILL-ME`): nạp sẵn Safe Default Pilot qua `M23.Policy_Versions` dừng đồng hồ `FRT / NRT` ngay khi kênh trả về **`ACCEPTED / SENT`**, và đặt **`reopen_window_hours = 24 giờ`** cho Chat/Zalo/Messaging (`ZALO | FACEBOOK | TELEGRAM`) cùng **`72 giờ`** cho `EMAIL` (nối tiếp `AUTO_CONTINUED_SINGLE_SUBJECT` kèm phát `opened_sla_episode_id` khi chỉ có 1 subject hợp lệ; nếu đa subject, quá cửa sổ hoặc policy ở `DRAFT` thì vào `REOPEN_REVIEW_PENDING` kèm `TRIAGE_PLACEHOLDER` mới — `Q02`).
    - Khi `GAP-M03-04` chưa đóng: `EXTERNAL_SYNC = DISABLED`, vận hành 100% `CRM_NATIVE_SSOT`.
    - Khi `GAP-M03-05` chưa đóng (`GM-07`): VoIP Callbar live & tự xóa `Conversation_Drafts` TTL tắt qua Feature Flag.
-3. **Contract Conformance Tests (`Not Run — Documentation-Only`):** Áp dụng bộ kiểm thử hợp đồng `C03-T01A..C03-T08` liên thông với `§6.2` của `M03` (tách riêng `200 OK` vs `409 Conflict` theo `INV-28`).
+3. **Contract Conformance Tests (`Not Run — Documentation-Only`):** Áp dụng bộ kiểm thử hợp đồng `C03-T01A..C03-T09` liên thông với `§6.2` của `M03` (tách riêng `200 OK` vs `409 Conflict` theo `INV-28`).
 
 | Mã Test | Mục tiêu kiểm chứng bề mặt `C03` | Điều kiện kích hoạt & Assertion kỳ vọng | Build | Actual | Status / Evidence |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -871,3 +982,4 @@ Mọi Domain Event của `M03` được ghi đồng giao dịch thông qua `C23.
 | `C03-T06` | `Lane 2` Outbox `Redact-Before-Insert`, `M24-F06` refresh & `GAP-M03-02` Fail-Closed | Inspect toàn bộ payload 6 event bọc `M03EventEnvelope`: không chứa phone/email/body thô; `Resolve / Close / Unlink` phát sự kiện làm mới `M24-F06`; khi `sla_policy_status = PENDING_POLICY`, không phát `M03.ResponseTargetBreached` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
 | `C03-T07` | `Q02` Thread/Episode sau `CLOSED` (`opened_sla_episode_id`) & `Q03` `Message_Revisions` context-only edit | Cùng `provider_thread_id` sau `CLOSED` mở `episode_no + 1` (nhánh `AUTO_CONTINUED_SINGLE_SUBJECT` phát kèm `opened_sla_episode_id` trên `M03.MessageReceived`); `EDITED` mang `revision_no >= 2` + `has_unreviewed_edit = true` không tạo Lead/mở lại SLA | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
 | `C03-T08` | Chuẩn hóa `GM-01..03`: `5` kênh P0 không còn `Website Livechat` trong enum, `client_request_id` UUID, nhãn `M16_PROJECT_DELIVERY \| M13_APPOINTMENT` & `APPOINTMENT` | Xác nhận toàn bộ schema/event P0 chỉ nhận `ZALO\|FACEBOOK\|TELEGRAM\|EMAIL\|VOICE_CALL`, từ chối `400` khi `client_request_id` không phải UUID, và ánh xạ chính xác `APPOINTMENT` / `M16_PROJECT_DELIVERY` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `C03-T09` | `C03-P06 UpsertAiApprovedConversationDraft`, `C03-P05 (M12)` & tắt tuyến `M04_JOURNEY` trên `C03-P03` ở `SL06–SL07` (`GM5-02`, `GM5-04`, `AUD-W5-C09`, `AUD-W5-L02`) | `M06 SERVICE_PRINCIPAL` gọi `C03-P06` vượt `C06-P04` (`caller_module = 'M03'`, `caller_computed_payload_sha256`, `CONVERSATION` + `expected_conversation_row_version`) -> upsert `M03.Conversation_Drafts` cho đúng `author_principal_id = reviewer_principal_id` với `bcc_blocked = true` qua hàm `SECURITY DEFINER` khớp RLS cá nhân (`outbound_dispatch_triggered = false`, `0` gọi `C03-P03`/`M19`); caller ngoài `M06` trả `403`, stale version / `INVALIDATED_TOCTOU` / lệch `request_hash` trả `409`, token hết hạn/giả trả `422`; `C03-P05` chấp nhận `requester_domain = 'M12'`; `C03-P03 (caller_module = 'M04_JOURNEY')` bị từ chối `422` ở `SL06–SL07` trong khi giữ nguyên đối xứng sự kiện `M03.MessageDeliveryOrReadRecorded <-> M04` và `M04.JourneyStepExecutedOrHeld <-> M03` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
