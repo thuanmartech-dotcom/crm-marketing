@@ -11,6 +11,8 @@ planning = root / '03-planning'
 archive = root / '99-archive'
 
 text = master.read_text(encoding='utf8')
+ver_match = re.search(r'^Phiên bản\s+(\d+\.\d+(?:\.\d+)?)', text.lstrip('\ufeff'), re.M)
+detected_baseline = ver_match.group(1) if ver_match else '1.9'
 sha = hashlib.sha256(master.read_bytes()).hexdigest()
 records = {r['id']: r for r in json.loads((planning / 'trace' / 'requirements.json').read_text(encoding='utf8'))['records']}
 trace = json.loads((planning / 'trace' / 'hrm-trace.json').read_text(encoding='utf8'))
@@ -40,7 +42,7 @@ checks['module_anchor_unique'] = text.count('<a id="module-m22"></a>') == 1
 
 result = {
     'checked_at': datetime.now(timezone.utc).isoformat(),
-    'baseline': '1.9',
+    'baseline': detected_baseline,
     'sha256': sha,
     'kind': 'documentation structural validation only',
     'counts': prefixes,

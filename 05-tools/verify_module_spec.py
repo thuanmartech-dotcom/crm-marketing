@@ -728,7 +728,9 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         if manifest.get('baseline_sha256') != baseline_sha:
-            issues.append('active-task.json baseline_sha256 does not match Master v1.9')
+            issues.append(
+                f"active-task.json baseline_sha256 does not match Master v{manifest.get('baseline_version', '1.9')}"
+            )
         next_actions_joined = ' '.join(manifest.get('next_actions', []))
         if 'M01-M20' in next_actions_joined and 'Wave 2' not in next_actions_joined:
             issues.append('active-task.json next_actions contains stale M01-M20 text after Wave 1')

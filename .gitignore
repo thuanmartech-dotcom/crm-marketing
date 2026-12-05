@@ -1,19 +1,33 @@
-# Python
+# Python & test/linter caches
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
 .venv/
 venv/
+
+# Logs & runtime dumps
+*.log
+*.logs
+logs/
 
 # Environment & secrets
 .env
 .env.*
 
-# OS & temporary files
+# OS, editor & temporary files
 .DS_Store
 Thumbs.db
 desktop.ini
 *.tmp
 *.bak
+*.orig
+*.rej
+*.swp
+*.swo
 ~$*

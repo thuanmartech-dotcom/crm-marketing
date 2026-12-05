@@ -327,6 +327,54 @@ class ContextIntegrityTests(unittest.TestCase):
                 f'Missing guard for {tbl}: {wg_nhom_c}',
             )
 
+    def test_wave6_master_v2_inventory_and_sync_baseline_readiness(self):
+        import json
+        import build_delivery_inventory as bdi
+        import sync_master_baseline as smb
+
+        req_records = json.loads((ci.ROOT / '03-planning/trace/requirements.json').read_text(encoding='utf-8'))['records']
+        reg_map = {r['id']: {**r, 'occurrences': []} for r in req_records}
+        hrm_matrix = json.loads((ci.ROOT / '03-planning/trace/hrm-trace.json').read_text(encoding='utf-8'))['feature_matrix']
+        mods_22 = [{'id': f'M{i:02}'} for i in range(1, 23)]
+        mods_24 = [{'id': f'M{i:02}'} for i in range(1, 25)]
+        mods_20 = [{'id': f'M{i:02}'} for i in range(1, 21)]
+
+        checks_v2_22 = bdi.evaluate_inventory_checks('2.0', mods_22, reg_map, hrm_matrix, 'sha', 'sha', [])
+        self.assertTrue(all(checks_v2_22.values()), checks_v2_22)
+        checks_v2_24 = bdi.evaluate_inventory_checks('2.0', mods_24, reg_map, hrm_matrix, 'sha', 'sha', [])
+        self.assertTrue(all(checks_v2_24.values()), checks_v2_24)
+        checks_v2_20 = bdi.evaluate_inventory_checks('2.0', mods_20, reg_map, hrm_matrix, 'sha', 'sha', [])
+        self.assertFalse(checks_v2_20['module_count_matches_baseline'])
+
+        # Ensure v2.0 does NOT silently disable M21/M22 checks when a required definition is missing
+        reg_missing_m22 = dict(reg_map)
+        reg_missing_m22['M22-F01'] = {'id': 'M22-F01', 'definition_lines': [], 'verification_status': 'Not Run', 'occurrences': []}
+        checks_v2_missing_hrm = bdi.evaluate_inventory_checks('2.0', mods_24, reg_missing_m22, hrm_matrix, 'sha', 'sha', [])
+        self.assertFalse(checks_v2_missing_hrm['hrm_namespaces_defined'])
+
+        # Ensure sync_master_baseline includes active contracts & catalog, excludes historical archives/audits/WAVE-2..5,
+        # and only rewrites Section 0 Sticky Wave Context in PROGRESS.md.
+        target_rels = {p.relative_to(ci.ROOT).as_posix() for p in smb._candidate_markdown_targets(ci.ROOT)}
+        self.assertIn('02-specs/contracts/M01-IDENTITY-PROFILE-EVENTS.md', target_rels)
+        self.assertIn('02-specs/FUNCTION-CATALOG.md', target_rels)
+        self.assertFalse(any(r.startswith('02-specs/changes/') for r in target_rels))
+        self.assertFalse(any(r.startswith('03-planning/audits/') for r in target_rels))
+        self.assertFalse(any(r.startswith('03-planning/research/') for r in target_rels))
+        self.assertNotIn('03-planning/waves/WAVE-5-PLAN.md', target_rels)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = Path(tmp)
+            prog = fake_root / '03-planning' / 'agent' / 'PROGRESS.md'
+            prog.parent.mkdir(parents=True, exist_ok=True)
+            prog.write_text(
+                '# Progress\n## 0. Sticky Wave Context\nBaseline: OLD_SHA_123\n\n---\n\n## Historical Log\nOld snapshot: OLD_SHA_123\n',
+                encoding='utf-8',
+            )
+            replaced, did_change = smb._replace_recorded_sha_in_doc(prog, 'OLD_SHA_123', 'NEW_SHA_456', fake_root)
+            self.assertTrue(did_change)
+            self.assertIn('Baseline: NEW_SHA_456', replaced)
+            self.assertIn('Old snapshot: OLD_SHA_123', replaced)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -35,6 +35,7 @@ Baseline duy nhất: [Master 1.9](../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), 
 25. [Kế hoạch Tổng Wave 5 (Đã đóng `Reviewed Conditional` `05/12/2026`)](waves/WAVE-5-PLAN.md), [Kế hoạch Hoàn thành `M04` (`Reviewed Conditional`)](modules/M04-COMPLETION-PLAN.md), [Kế hoạch Hoàn thành `M05` (`Reviewed Conditional`)](modules/M05-COMPLETION-PLAN.md), [Kế hoạch Hoàn thành `M06` (`Reviewed Conditional`)](modules/M06-COMPLETION-PLAN.md) & [Kế hoạch Hoàn thành `M18` (`Reviewed Conditional` — Đã Gỡ 3 Miễn trừ & Khép `24/24` Module)](modules/M18-COMPLETION-PLAN.md): đóng checklist ký nâng đồng loạt `4/4` cụm thuộc chuỗi `M04 → M05 → M06 → M18` lên **`Reviewed (Conditional)`** ngày `05/12/2026` theo `DEC-20261205-WAVE5-GRILL-ME` & `OWNER-SIGNOFF-WAVE5-REVIEWED-20261205` (`[PENDING-BACKSYNC] = 0`, `0` chạm `00-master/` & `SL01/M16/C16`), mở khóa **Wave 6 Bước `20b`**.
 26. [Báo cáo Kiểm toán Tổng hợp BA & PM — Wave 5 (`05/12/2026`)](audits/wave5-ba-pm-audit-20261205.md): kết quả rà soát phân tầng rủi ro `wave-audit` (`Read-Only 100%` trên đặc tả, `Zero-Drift 94/94` tệp gốc, kết hợp bước `Analyzed` `3` Swarm Neon Collectors `gemini-4-neon-high` + `2` Independent Auditors `Model: inherit`) trên `4/4` cụm Wave 5 (`M04/C04`, `M05/C05`, `M06/C06`, `M18/C18`), giao điểm `18` contracts Wave 1–4, `4` CR Wave 5 & mở rộng kiểm tra Wave 5 trong `05-tools/` (`40/40` unit tests `OK`; `39` phát hiện đã khử trùng lặp: `11 CRITICAL | 14 HIGH | 10 MEDIUM | 4 LOW`), tách lộ trình `SL07A (+19 bảng) / SL07B (+3 bảng)`, và `9` câu hỏi quyết định ưu tiên `GM5-01..09`.
 27. [Biên bản Quyết định Phiên `/grill-me` — Chốt Ưu tiên Đóng Wave 5 (`05/12/2026`)](audits/wave5-grill-me-decisions-20261205.md): phán quyết chính thức của Chủ dự án (`DEC-20261205-WAVE5-GRILL-ME` & `OWNER-SIGNOFF-WAVE5-REVIEWED-20261205`) chốt dứt điểm `9/9` quyết định `GM5-01..09 = Phương án A (Recommended)`, đã thực thi trọn vẹn cả `2` phiên sạch (`Phiên 1` Vá sạch Rổ 1–3 + archive [CR-20261205-WAVE5-CLOSING-ALIGNMENT.md](../02-specs/changes/archive/CR-20261205-WAVE5-CLOSING-ALIGNMENT.md) + `Luồng C v5` → `Phiên 2` bước `Analyzed` + Fresh-Context Re-Audit độc lập `Model: "inherit"` vá sạch `5/5` HIGH + archive [CR-20261205-WAVE5-REAUDIT-HOTFIX.md](../02-specs/changes/archive/CR-20261205-WAVE5-REAUDIT-HOTFIX.md) đạt Vòng 2 `GO: 0 CRITICAL | 0 HIGH`, ký nâng đồng loạt `4/4` cụm Wave 5 lên **`Reviewed (Conditional)`** & chính thức mở khóa **Wave 6 Bước `20b`**).
+28. [Kế hoạch Tổng Wave 6 — Cầu nối UX/Vật lý, Đồng bộ `Master v2.0`, Rà khớp `M21/M22` & Đóng gói Lát cắt `SL00–SL11` (`Active — 05/12/2026`)](waves/WAVE-6-PLAN.md): khóa DAG 5 chặng (`Bước 20b-1 UX-IA & ADR-010` → `Bước 20b-2 CR SL01/M16/C16 Simple Mode & Bù UF/BA-v2 Wave 1/1.5` → `Bước 20b-3 master-sync v2.0` → `Bước 21 M21/M22` → `Bước 22 SL00..SL07B & Stage-Gate`) sau khi đã dọn sạch kho, gắn tag mốc `v1.9-wave5-closed` và nâng cấp bộ công cụ `05-tools/` sẵn sàng cho `Master v2.0`.
 
 ## Registry máy đọc được
 
@@ -58,9 +59,11 @@ SL01/SL02 là mã slice mới, tránh dùng S01/S02 vốn là mã nguồn tham k
 Từ workspace `D:\AI Agent\CRM`, chạy:
 
 ```powershell
+python 05-tools/build_module_context.py --build-registry
 python 05-tools/build_delivery_inventory.py
 python 05-tools/verify_delivery_plan.py
 python 05-tools/verify_hrm_integration.py
+python 05-tools/verify_module_spec.py
 ```
 
 Builder chỉ cập nhật các file registry/evidence do nó sinh, không sửa Master hoặc các quyết định thủ công. Sửa owner/trace lâu dài cần cập nhật mapping builder hoặc tạo lớp override versioned; không sửa JSON generated rồi kỳ vọng tồn tại qua lần chạy sau. Parser không chứng minh coverage ngữ nghĩa 100%.

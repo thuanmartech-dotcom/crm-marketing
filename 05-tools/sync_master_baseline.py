@@ -41,26 +41,57 @@ def _queued_deltas() -> list[str]:
     return queued
 
 
-def _candidate_markdown_targets() -> list[Path]:
+def _candidate_markdown_targets(root: Path = ROOT) -> list[Path]:
+    """Return active normative & coordination docs whose baseline SHA-256 updates on Master sync.
+
+    Historical archived CRs (`02-specs/changes/archive/`), historical audits (`03-planning/audits/`),
+    research dossiers (`03-planning/research/`), closed module completion plans (`03-planning/modules/`),
+    and closed wave plans (`WAVE-2..5-PLAN.md`) are intentionally excluded to preserve point-in-time lineage.
+    """
     targets: list[Path] = []
     for folder in (
-        ROOT / '02-specs' / 'modules',
-        ROOT / '02-specs' / 'slices',
-        ROOT / '02-specs' / 'templates',
-        ROOT / '03-planning' / 'templates',
+        root / '02-specs' / 'modules',
+        root / '02-specs' / 'contracts',
+        root / '02-specs' / 'slices',
+        root / '02-specs' / 'templates',
+        root / '03-planning' / 'templates',
     ):
         if folder.is_dir():
             targets.extend(sorted(folder.glob('*.md')))
+    waves_dir = root / '03-planning' / 'waves'
+    if waves_dir.is_dir():
+        for wp in sorted(waves_dir.glob('WAVE-*.md')):
+            if re.match(r'^WAVE-(?:[6-9]|\d{2,})-PLAN\.md$', wp.name):
+                targets.append(wp)
     for single in (
-        ROOT / '03-planning' / 'DECOMPOSITION-PLAN.md',
-        ROOT / '03-planning' / 'README.md',
-        ROOT / '03-planning' / 'MASTER-DELTA-QUEUE.md',
-        ROOT / '03-planning' / 'agent' / 'PROGRESS.md',
-        ROOT / '.agents' / 'skills' / 'crm-ba-spec' / 'references' / 'change-proposal-template.md',
+        root / 'README.md',
+        root / '02-specs' / 'README.md',
+        root / '02-specs' / 'FUNCTION-CATALOG.md',
+        root / '03-planning' / 'DECOMPOSITION-PLAN.md',
+        root / '03-planning' / 'README.md',
+        root / '03-planning' / 'MASTER-DELTA-QUEUE.md',
+        root / '03-planning' / 'agent' / 'PROGRESS.md',
+        root / '.agents' / 'skills' / 'crm-ba-spec' / 'references' / 'change-proposal-template.md',
     ):
         if single.is_file():
             targets.append(single)
     return targets
+
+
+def _replace_recorded_sha_in_doc(path: Path, old_sha: str, new_sha: str, root: Path = ROOT) -> tuple[str, bool]:
+    """Replace old_sha with new_sha; for PROGRESS.md only touch Section 0 Sticky Wave Context."""
+    txt = path.read_text(encoding='utf-8')
+    if old_sha not in txt:
+        return txt, False
+    if path.resolve() == (root / '03-planning' / 'agent' / 'PROGRESS.md').resolve():
+        sep_match = re.search(r'^---\s*$', txt, re.M)
+        if sep_match:
+            head = txt[:sep_match.start()]
+            tail = txt[sep_match.start():]
+            if old_sha not in head:
+                return txt, False
+            return head.replace(old_sha, new_sha) + tail, True
+    return txt.replace(old_sha, new_sha), True
 
 
 def main() -> int:
@@ -84,7 +115,7 @@ def main() -> int:
     files_with_recorded_sha = [
         str(p.relative_to(ROOT))
         for p in candidates
-        if recorded_sha and recorded_sha in p.read_text(encoding='utf-8')
+        if recorded_sha and _replace_recorded_sha_in_doc(p, recorded_sha, '__PROBE__', ROOT)[1]
     ]
 
     if not args.apply:
@@ -126,9 +157,9 @@ def main() -> int:
 
     updated_files: list[str] = []
     for p in candidates:
-        txt = p.read_text(encoding='utf-8')
-        if recorded_sha in txt:
-            p.write_text(txt.replace(recorded_sha, master_sha), encoding='utf-8')
+        new_txt, changed = _replace_recorded_sha_in_doc(p, recorded_sha, master_sha, ROOT)
+        if changed:
+            p.write_text(new_txt, encoding='utf-8')
             updated_files.append(str(p.relative_to(ROOT)))
 
     manifest['baseline_version'] = args.new_version
