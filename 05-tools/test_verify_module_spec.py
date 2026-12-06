@@ -957,6 +957,221 @@ Tóm tắt ngắn.
                     f'Found stale Pending Step 20b Back-Sync in {md.name}',
                 )
 
+    def test_wave6_step21_zero_module_exemptions_and_m21_m22_symmetry(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        self.assertEqual(vms.LEGACY_EXEMPT_MODULES, set())
+        self.assertEqual(vms.PRE_USER_FLOW_MODULES, set())
+        self.assertEqual(vms.PRE_BA_V2_MODULES, set())
+
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        for fname in (
+            'M21-PARTNER-BUSINESS-RESULTS.md',
+            'M22-HUMAN-RESOURCES.md',
+        ):
+            res = vms.check_module_file(
+                vms.SPECS / 'modules' / fname,
+                self.baseline_sha,
+                owned_map,
+                known_surface=self.real_surface,
+                required_funcs_map=req_funcs,
+                registered_gaps=self.real_gaps,
+                require_user_flow=True,
+                require_ba_v2=True,
+            )
+            self.assertTrue(res['passed'], f'{fname}: {res}')
+            self.assertTrue(res['has_user_flow'], fname)
+            self.assertTrue(res['has_ba_v2'], fname)
+            self.assertEqual(res['user_flow_issues'], [])
+            self.assertEqual(res['ba_v2_issues'], [])
+
+        for cfname in (
+            'M21-PARTNER-RESULTS-EVENTS.md',
+            'M22-HRM-PAYROLL-EVENTS.md',
+        ):
+            cres = vms.check_contract_file(vms.SPECS / 'contracts' / cfname, registered_gaps=self.real_gaps)
+            self.assertTrue(cres['passed'], f'{cfname}: {cres}')
+
+        original_read_text = Path.read_text
+
+        def stale_wave6_manifest(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave6_specs']['M21'] = 'Not_Started'
+                data['wave6_specs'].pop('C22', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            return txt
+
+        with patch.object(Path, 'read_text', stale_wave6_manifest):
+            res_w6 = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_w6['passed'])
+        self.assertTrue(
+            any('wave6_specs[M21] is Not_Started' in x for x in res_w6['issues']),
+            res_w6['issues'],
+        )
+        self.assertTrue(
+            any('M22-HRM-PAYROLL-EVENTS.md' in x and 'C22' in x for x in res_w6['issues']),
+            res_w6['issues'],
+        )
+
+        def broken_wave6_event(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'M18-METRIC-FACTS-EXPORT.md':
+                return txt.replace(
+                    '`M22.HrPayrollCostSummaryPublished`',
+                    '`M22.HrPayrollCostSummaryPublished`, `M21.NonExistentPartnerEvent`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', broken_wave6_event):
+            sym_w6 = vms._check_cross_contract_symmetry()
+        self.assertTrue(
+            any('M21.NonExistentPartnerEvent' in x for x in sym_w6),
+            sym_w6,
+        )
+
+        # Verify Rule 4d also catches undeclared & unsymmetric hr.*.v1 events mapped to M22 (F-S21-L04).
+        def broken_hr_event(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'M14-PRINCIPAL-ACCESS-DECISION.md':
+                return txt.replace(
+                    '`hr.employment.changed.v1`',
+                    '`hr.employment.changed.v1`, `hr.undeclared_probe.v1`',
+                )
+            if p.name == 'M22-HRM-PAYROLL-EVENTS.md':
+                return txt.replace(
+                    '`M10` *(bật `m22_payroll_run_locked = true`',
+                    '`M99` *(bật `m22_payroll_run_locked = true`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', broken_hr_event):
+            sym_hr = vms._check_cross_contract_symmetry()
+        self.assertTrue(
+            any('hr.undeclared_probe.v1' in x for x in sym_hr),
+            sym_hr,
+        )
+        self.assertTrue(
+            any('hr.payroll.locked.v1' in x and 'M10' in x for x in sym_hr),
+            sym_hr,
+        )
+
+    def test_wave6_step22_zero_slice_exemptions_and_slices_reverse_scan(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        self.assertEqual(vms.LEGACY_EXEMPT_SLICES, set())
+
+        slice_files = sorted((vms.SPECS / 'slices').glob('SL*-*.md'))
+        self.assertEqual(len(slice_files), 11, [p.name for p in slice_files])
+        extracted_keys = [vms._extract_slice_key(p.name) for p in slice_files]
+        self.assertEqual(
+            extracted_keys,
+            ['SL00', 'SL01', 'SL02', 'SL03', 'SL04', 'SL05', 'SL06', 'SL07A', 'SL07B', 'SL08', 'SL09-11'],
+        )
+        for spath in slice_files:
+            res = vms.check_slice_file(
+                spath,
+                self.baseline_sha,
+                strict_all=True,
+                registered_gaps=self.real_gaps,
+            )
+            self.assertTrue(res['passed'], f'{spath.name}: {res}')
+            self.assertEqual(res['bad_links'], [], spath.name)
+            self.assertEqual(res['unregistered_open_gaps'], [], spath.name)
+            self.assertEqual(res['inv27_erasure_issues'], [], spath.name)
+            self.assertTrue(res['no_fake_pass'], spath.name)
+            self.assertTrue(res['has_valid_test_matrix'], spath.name)
+
+        original_read_text = Path.read_text
+
+        def mutated_slice_manifest_and_readme(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave6_specs']['SL08'] = 'Not_Started'
+                data['wave6_specs'].pop('SL09-11', None)
+                data['wave6_specs'].pop('SL07A', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            if p.name == 'README.md' and p.parent.name == '02-specs':
+                return txt.replace('](slices/SL06-WORK-EXTENSION-AUTOMATION-CORE.md)', '](slices/REMOVED.md)')
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_slice_manifest_and_readme):
+            res_sl = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_sl['passed'])
+        self.assertTrue(
+            any('wave6_specs[SL08] is Not_Started' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+        self.assertTrue(
+            any('SL09-11-HRM.md' in x and '(SL09-11)' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+        self.assertTrue(
+            any('SL07A-GROWTH-AI-PILOT.md' in x and '(SL07A)' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+        self.assertTrue(
+            any('slices/SL06-WORK-EXTENSION-AUTOMATION-CORE.md' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+
+        # AUD-22B-H04 probes:
+        # (a) Mutate SL01 status (Reviewed -> Draft) & SL06 status (Draft_Complete -> Draft) in 02-specs/README.md.
+        def mutated_readme_slice_statuses(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'README.md' and p.parent.name == '02-specs':
+                txt = txt.replace(
+                    '| **`Reviewed`** *(Nâng cấp `GM-06`',
+                    '| **`Draft`** *(Nâng cấp `GM-06`',
+                )
+                txt = txt.replace(
+                    '| **`Draft_Complete`** *(Wave 6 Bước `22B` — `UF-SL06-01`',
+                    '| **`Draft`** *(Wave 6 Bước `22B` — `UF-SL06-01`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_readme_slice_statuses):
+            res_st = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_st['passed'])
+        self.assertTrue(
+            any('02-specs/README.md row for SL01 does not report Reviewed' in x for x in res_st['issues']),
+            res_st['issues'],
+        )
+        self.assertTrue(
+            any('02-specs/README.md row for SL06 does not report Draft_Complete' in x for x in res_st['issues']),
+            res_st['issues'],
+        )
+
+        # (b) Unrecognized slice filename on disk (e.g. SL05b-ROGUE.md) must not be silently skipped.
+        original_glob = Path.glob
+
+        def glob_with_rogue_slice(p: Path, pattern: str):
+            items = list(original_glob(p, pattern))
+            if p.name == 'slices' and pattern == 'SL*-*.md':
+                items.append(p / 'SL05b-ROGUE.md')
+            return iter(items)
+
+        with patch.object(Path, 'glob', glob_with_rogue_slice):
+            res_rogue = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_rogue['passed'])
+        self.assertTrue(
+            any('Unrecognized slice filename on disk: SL05b-ROGUE.md' in x for x in res_rogue['issues']),
+            res_rogue['issues'],
+        )
+
+        # (c) verify_hrm_integration.has_fake_pass_cell must catch markdown-wrapped Pass/Passed/Verified.
+        import verify_hrm_integration as vhi
+
+        self.assertTrue(vhi.has_fake_pass_cell('| H-T01 | Test | `Pass` |'))
+        self.assertTrue(vhi.has_fake_pass_cell('| H-T02 | Test | **Verified** |'))
+        self.assertTrue(vhi.has_fake_pass_cell('| H-T03 | Test | _Passed_ |'))
+        self.assertFalse(vhi.has_fake_pass_cell('| H-T04 | Test | `Not Run` |'))
+
 
 if __name__ == '__main__':
     unittest.main()

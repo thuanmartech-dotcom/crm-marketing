@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+SLICE_KEY_RE = re.compile(r'^(SL\d{2}(?:-\d{2}|[A-Z])?)-')
 
 
 def source_hashes(root=ROOT):
@@ -45,12 +46,9 @@ def context_issues(root=ROOT, check_registry=True):
         return issues
     manifest_path = root / '03-planning/agent/active-task.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    legacy_modules = {
-        'M21-PARTNER-BUSINESS-RESULTS.md',
-        'M22-HUMAN-RESOURCES.md',
-    }
+    legacy_modules: set[str] = set()
     declared_active: set[str] = set()
-    for wave_field in ('wave1_specs', 'wave2_specs', 'wave3_specs', 'wave4_specs', 'wave5_specs'):
+    for wave_field in ('wave1_specs', 'wave2_specs', 'wave3_specs', 'wave4_specs', 'wave5_specs', 'wave6_specs'):
         spec_map = manifest.get(wave_field, {})
         if not isinstance(spec_map, dict):
             continue
@@ -85,6 +83,16 @@ def context_issues(root=ROOT, check_registry=True):
                 con_key = 'C' + mod_part[1:]
                 if con_key not in declared_active:
                     issues.append(f'Undeclared or Not_Started contract on disk: {cpath.name} ({con_key})')
+    slices_dir = root / '02-specs/slices'
+    if slices_dir.is_dir():
+        for spath in sorted(slices_dir.glob('SL*-*.md')):
+            sm = SLICE_KEY_RE.match(spath.name)
+            if not sm:
+                issues.append(f'Unrecognized slice filename on disk: {spath.name}')
+                continue
+            sl_key = sm.group(1)
+            if sl_key not in declared_active:
+                issues.append(f'Undeclared or Not_Started slice spec on disk: {spath.name} ({sl_key})')
     for name in manifest.get('read_first', []):
         if not (manifest_path.parent / name).is_file():
             issues.append('Missing read_first source: ' + name)
@@ -316,10 +324,13 @@ def wave_guard_issues(root=ROOT):
                         issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (S-T08): missing Content-Immutable table {qualified} in S-T08 allowlist')
                     if c20_erasure_lines and qualified not in c20_erasure_lines:
                         issues.append(f'M20-SUPPRESSION-PRIVACY-GATE.md (3.2): missing Content-Immutable table {qualified} in SubjectErasureExecuted allowlist')
-                elif mod_id in {'M07', 'M08', 'M09', 'M10', 'M17', 'M15', 'M11', 'M12', 'M04', 'M05', 'M06', 'M18'} and re.search(r'Nhóm\s+C\b', sline):
+                elif mod_id in {'M07', 'M08', 'M09', 'M10', 'M17', 'M15', 'M11', 'M12', 'M04', 'M05', 'M06', 'M18', 'M21', 'M22'} and re.search(r'Nhóm\s+C\b', sline):
                     wave_lbl = (
-                        'Wave 5' if mod_id in {'M04', 'M05', 'M06', 'M18'}
-                        else ('Wave 4' if mod_id in {'M15', 'M11', 'M12'} else 'Wave 3')
+                        'Wave 6' if mod_id in {'M21', 'M22'}
+                        else (
+                            'Wave 5' if mod_id in {'M04', 'M05', 'M06', 'M18'}
+                            else ('Wave 4' if mod_id in {'M15', 'M11', 'M12'} else 'Wave 3')
+                        )
                     )
                     if qualified not in m23_role_lines:
                         issues.append(f'M23-SYSTEM-ADMIN-SECURITY-OPS.md (6.1): missing {wave_lbl} Nhóm C exclusion {qualified}')
