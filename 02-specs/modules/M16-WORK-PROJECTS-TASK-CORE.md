@@ -6,7 +6,7 @@
 
 ## 1. Manifest
 
-- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`.
+- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`.
 - **Mục nguồn trong Master v1.9:**
   - Mục `3.10.1` (`FR25 — Quản lý công việc dùng chung và capacity`, `ĐẶC TẢ MODULE M16`, `M16-F01..07`, `M16-AC01..04`, dòng `1132–1169`) & `3.10.3` (`FR27 — Hiệu suất và phần HR tối thiểu`, dòng `1206–1217`)
   - Mục `3.13` (`3.13.1–3.13.5` Hành trình khách hàng, hợp đồng bàn giao xuyên module, máy trạng thái `Project` & `Deliverable`, dòng `1446–1550`)

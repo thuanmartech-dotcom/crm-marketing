@@ -367,12 +367,18 @@ class ContextIntegrityTests(unittest.TestCase):
             prog = fake_root / '03-planning' / 'agent' / 'PROGRESS.md'
             prog.parent.mkdir(parents=True, exist_ok=True)
             prog.write_text(
-                '# Progress\n## 0. Sticky Wave Context\nBaseline: OLD_SHA_123\n\n---\n\n## Historical Log\nOld snapshot: OLD_SHA_123\n',
+                '# Progress\n## 0. Sticky Wave Context\n'
+                '  - **Baseline:** Master v1.9 (`SHA-256: OLD_SHA_123`)\n'
+                '  - Closed step note: preserved v1.9 (`SHA-256: OLD_SHA_123`)\n\n---\n\n'
+                '## Historical Log\nOld snapshot: OLD_SHA_123\n',
                 encoding='utf-8',
             )
-            replaced, did_change = smb._replace_recorded_sha_in_doc(prog, 'OLD_SHA_123', 'NEW_SHA_456', fake_root)
+            replaced, did_change = smb._replace_recorded_sha_in_doc(
+                prog, 'OLD_SHA_123', 'NEW_SHA_456', fake_root, old_version='1.9', new_version='2.0'
+            )
             self.assertTrue(did_change)
-            self.assertIn('Baseline: NEW_SHA_456', replaced)
+            self.assertIn('**Baseline:** Master v2.0 (`SHA-256: NEW_SHA_456`)', replaced)
+            self.assertIn('Closed step note: preserved v1.9 (`SHA-256: OLD_SHA_123`)', replaced)
             self.assertIn('Old snapshot: OLD_SHA_123', replaced)
 
 

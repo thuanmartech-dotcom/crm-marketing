@@ -1,6 +1,6 @@
 # Sổ Tra cứu Bề mặt Hợp đồng & Thực thể Toàn Hệ thống (`CONTRACTS-REGISTRY`)
 
-<!-- source-sha256: c1b2ac072f329e45ac6f991eb88f6d4f80c850e0758158e60a3a892b8b71f4f4 -->
+<!-- source-sha256: e93efecdb14cf24e031837c36133f6bae4ef209bd85d996dc04faf166f8fd361 -->
 > **Tệp tự sinh bởi [build_module_context.py](../05-tools/build_module_context.py) — không sửa tay trực tiếp.**  
 > **Mục đích:** Chỉ mục tóm tắt Command, Event, Bảng SSoT, Enum và ADR; kích thước thay đổi theo nguồn. Các ô có `...` **chỉ bắt buộc mở đọc tiếp tại file nguồn đối với các Contract và ADR nằm trong danh sách liên quan trực tiếp (Lớp 2) của `context-<Mxx>.md`** (các module/contract ngoài phạm vi chỉ tra cứu tóm tắt tại đây và mở `Read-on-Demand` khi phát sinh điểm nối mới), giúp giữ context gọn mà không cần đọc lại toàn văn file `modules/` cũ. Khi cần sửa ngược (*Backward Drift*), cập nhật additive vào `contracts/*.md`, ghi `[PENDING-BACKSYNC]` vào [PROGRESS.md](../03-planning/agent/PROGRESS.md) và chạy lại `--build-registry`.
 

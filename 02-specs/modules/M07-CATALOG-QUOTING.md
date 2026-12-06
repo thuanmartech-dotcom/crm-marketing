@@ -13,7 +13,7 @@
 - **Approved_At:** `2026-11-22`
 - **Wave / Slice:** `Wave 3` | `SL04` (`P0`, phụ thuộc `SL03`) & nối `SL05` (`M08–M10, M17`)
 - **Implementation_Complexity:** `L` *(Schema-Complete `9` bảng theo `ADR-004`; phương án cắt gọn **`MVP Thin-Slice SL04 (PG-First)` = `M`** [`9 -> 7–8` bảng active theo `GM3-07`]: chạy trên `1` cụm PostgreSQL + Internal Outbox `M23-F12` từ `SL01`; gom `5` chiều rủi ro thành `1` phiếu `M23-F04`/revision & auto-fill SOW `1` chạm ở `SL04`; nạp `Safe Default Pilot` [`GM3-08`] `1` cấp `SALES_MANAGER` cho báo giá chuẩn Catalog `0%` chiết khấu; khóa `1` ngoại tệ đồng nhất / `Quote_Revision`; giữ `O02/DEP-02/O04` tại `M23.Policy_Versions = DRAFT Fail-Closed`; chưa kéo `M15` vào Wave 3 và chưa bật UI ký Portal / e-Sign CA ngoài hay AI Writer `M06`)*
-- **Master Baseline SHA-256:** `b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`
+- **Master Baseline SHA-256:** `519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`
 - **Hồ sơ nghiên cứu & Kế hoạch liên quan:** [m07-research-20261118.md](../../03-planning/research/m07-research-20261118.md) | [M07-COMPLETION-PLAN.md](../../03-planning/modules/M07-COMPLETION-PLAN.md)
 - **Public Contract sở hữu:** [`C07` — M07-QUOTE-COMMITMENT.md](../contracts/M07-QUOTE-COMMITMENT.md) (`C07 v1.0.0 — Reviewed (Conditional)`)
 - **Phạm vi kiểm soát tổ chức (`ADR-004` / `M14`):** `5` cột scope cơ sở (`tenant_id`, `workspace_id`, `branch_id`, `legal_entity_id`, `business_line_id`) + `6` biến phiên GUC `SET LOCAL` qua `C14 §2.1 BindDbTransactionContext`

@@ -1,12 +1,12 @@
 {
-  "run_at": "2026-12-06T00:31:09.035165+00:00",
+  "run_at": "2026-12-06T01:19:33.223168+00:00",
   "kind": "spec-analyze-and-traceability validation only",
-  "baseline_sha256": "b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c",
+  "baseline_sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "all_passed": true,
   "modules_checked": 24,
   "slices_checked": 3,
   "contracts_checked": 22,
-  "changes_checked": 28,
+  "changes_checked": 29,
   "skills_checked": 22,
   "registry_checked": 1,
   "partial_trace_warnings": {},
@@ -1701,6 +1701,13 @@
       "passed": true
     },
     {
+      "file": "02-specs\\changes\\archive\\CR-20261206-MASTER-V2-SYNC.md",
+      "fences_balanced": true,
+      "bad_links": [],
+      "no_fake_pass": true,
+      "passed": true
+    },
+    {
       "file": "02-specs\\changes\\archive\\CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT.md",
       "fences_balanced": true,
       "bad_links": [],
@@ -2048,8 +2055,8 @@
       "spec_files": [
         "02-specs\\modules\\M18-BI-REPORTING-EXPANSION.md"
       ],
-      "total_owned_ids": 14,
-      "covered_ids": 14,
+      "total_owned_ids": 18,
+      "covered_ids": 18,
       "missing_ids_count": 0,
       "missing_ids_sample": [],
       "status": "complete_id_mentions"
@@ -2090,6 +2097,26 @@
       ],
       "total_owned_ids": 135,
       "covered_ids": 135,
+      "missing_ids_count": 0,
+      "missing_ids_sample": [],
+      "status": "complete_id_mentions"
+    },
+    "M23": {
+      "spec_files": [
+        "02-specs\\modules\\M23-SYSTEM-ADMIN-SECURITY-OPS.md"
+      ],
+      "total_owned_ids": 12,
+      "covered_ids": 12,
+      "missing_ids_count": 0,
+      "missing_ids_sample": [],
+      "status": "complete_id_mentions"
+    },
+    "M24": {
+      "spec_files": [
+        "02-specs\\modules\\M24-PERFORMANCE-AND-PRODUCTIVITY.md"
+      ],
+      "total_owned_ids": 8,
+      "covered_ids": 8,
       "missing_ids_count": 0,
       "missing_ids_sample": [],
       "status": "complete_id_mentions"

@@ -6,7 +6,7 @@
 
 ## 1. Manifest
 
-- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`.
+- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`.
 - **Mục nguồn trong Master v1.9:**
   - Mục `2.5` (`CONTRACT-L0268`: `POST /v1/consents/revoke`, dòng `268`), `3.1.2` (`FR02`), `3.4.1` (`FR09`), `3.5.3` (`FR13`), `3.12.5` (`FR34`), `3.12.8` (`FR37`), `3.15` (`FR41`, `M21-F02/F13`), `3.16` (`M22-F27`)
   - Mục `4.11` (`UC11 — Rút consent và yêu cầu xóa`, dòng `2213–2225`), `4.18` (`UC18 — Liên kết kênh cùng khách hàng`, dòng `2303`), `4.21` (`UC21 — Mất kết nối & phục hồi không gây spam`, dòng `2336`)

@@ -1,6 +1,6 @@
 # Kiểm kê và khoảng trống
 
-Nguồn hiện hành: Master1.9, hash ở README; số liệu phần “Kết quả ban đầu” bên dưới là snapshot lịch sử1.7; kết quả số lượng lấy từ evidence/inventory-validation.json.
+Nguồn hiện hành: Master 2.0 (hợp nhất MDQ-01..24 tại Phụ lục J, bảo toàn số dòng L0001–L4861), hash ở README; số liệu phần “Kết quả ban đầu” bên dưới là snapshot lịch sử1.7; kết quả số lượng lấy từ evidence/inventory-validation.json.
 
 ## 0. Bảng Điều phối Tuổi nợ Quyết định & Đường găng theo Slice (`Decision Aging & Critical Path`)
 

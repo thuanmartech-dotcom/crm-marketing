@@ -7,7 +7,7 @@ Dự án **chưa khởi tạo mã nguồn ứng dụng**, chưa chạy migration
 
 ## 1. Tài liệu chuẩn & Điểm khởi đầu
 
-- **Nguồn chuẩn nghiệp vụ hiện hành (`Baseline v1.9`):** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`4.861` dòng, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c` — giữ bất biến tới lệnh `master-sync` tại Bước `20b` Wave 6).
+- **Nguồn chuẩn nghiệp vụ hiện hành (`Baseline v2.0`):** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`4.994` dòng — bảo toàn `100%` số dòng `L0001–L4861` + `Phụ lục J` hợp nhất `MDQ-01..24`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448` theo [CR-20261206-MASTER-V2-SYNC.md](02-specs/changes/archive/CR-20261206-MASTER-V2-SYNC.md)).
 - **Quy chuẩn vận hành cho AI Agent (bắt buộc đọc):** [AGENTS.md](AGENTS.md).
 - **Trạng thái phiên & Kế hoạch Tổng Wave 6 đang mở:** [active-task.json](03-planning/agent/active-task.json), [PROGRESS.md](03-planning/agent/PROGRESS.md) và [WAVE-6-PLAN.md](03-planning/waves/WAVE-6-PLAN.md).
 - **Danh mục `224` chức năng (`M01–M24`) & Sổ Hợp đồng Liên Module:** [FUNCTION-CATALOG.md](02-specs/FUNCTION-CATALOG.md) và [CONTRACTS-REGISTRY.md](02-specs/CONTRACTS-REGISTRY.md).
@@ -19,14 +19,14 @@ Dự án **chưa khởi tạo mã nguồn ứng dụng**, chưa chạy migration
 
 | Thư mục | Vai trò | Nội dung chính |
 |---|---|---|
-| [`00-master/`](00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) | Tài liệu chuẩn gốc | Master BRD & SRS `v1.9` (nguồn truy vết gốc cho toàn bộ yêu cầu nghiệp vụ). |
-| [`01-architecture/`](01-architecture/INDEX.md) | Kiến trúc, Từ điển & Bất biến | Ranh giới module & 3 đồ thị phụ thuộc ([INDEX.md](01-architecture/INDEX.md)), bất biến `INV-01..28` ([INVARIANTS.md](01-architecture/INVARIANTS.md)), từ điển chuẩn ([GLOSSARY.md](01-architecture/GLOSSARY.md)) và `ADR-001..009` (`decisions/`). |
+| [`00-master/`](00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) | Tài liệu chuẩn gốc | Master BRD & SRS `v2.0` (`24` module `M01–M24`, `224` chức năng — nguồn truy vết gốc cho toàn bộ yêu cầu nghiệp vụ). |
+| [`01-architecture/`](01-architecture/INDEX.md) | Kiến trúc, UX-IA, Từ điển & Bất biến | Ranh giới module & 3 đồ thị phụ thuộc ([INDEX.md](01-architecture/INDEX.md)), cầu nối giao diện ([UX-IA-DESIGN-SYSTEM.md](01-architecture/UX-IA-DESIGN-SYSTEM.md)), bất biến `INV-01..28` ([INVARIANTS.md](01-architecture/INVARIANTS.md)), từ điển chuẩn ([GLOSSARY.md](01-architecture/GLOSSARY.md)) và `ADR-001..010` (`decisions/`). |
 | [`02-specs/`](02-specs/README.md) | Đặc tả Module, Contract & Slice | Bảng điều phối ([02-specs/README.md](02-specs/README.md)), `24/24` đặc tả `modules/` (`M01–M24`), `22` hợp đồng `contracts/` (`C01..C20, C23, C24`), `slices/` (`SL01`, `SL08`, `SL09–11`), lịch sử `changes/archive/` và `templates/`. |
 | [`03-planning/`](03-planning/README.md) | Kế hoạch Wave, GAP, RAID & Bằng chứng | Kế hoạch phân rã ([DECOMPOSITION-PLAN.md](03-planning/DECOMPOSITION-PLAN.md)), kế hoạch từng Wave (`waves/`), biên bản kiểm toán & `/grill-me` (`audits/`), phiếu hỏi `Luồng C v5` (`gates/`), `GAPS.md`, `RAID.md`, `MASTER-DELTA-QUEUE.md`, `trace/` và `evidence/`. |
 | [`04-research/`](04-research/prompts/prompt-phan-ra-goc.md) | Nghiên cứu, Prompt & Nguồn gốc | Bộ prompt phân rã (`prompts/`), báo cáo nghiên cứu/audit (`reports/`), tài liệu nguồn `.docx` và bản trích xuất văn bản (`sources/`). |
 | [`05-tools/`](05-tools/verify_module_spec.py) | Công cụ kiểm chứng & Unit Tests | Bộ script Python tái sinh `trace/` + `CONTRACTS-REGISTRY.md`, đồng bộ `SHA-256` Master, kiểm chứng liên kết/cấu trúc/đối xứng hợp đồng và bộ unit tests hồi quy. |
 | [`.agents/skills/`](.agents/skills/crm-ba-spec/SKILL.md) | Workspace Skills chuyên biệt | Bộ đôi skill khép kín: [crm-ba-spec](.agents/skills/crm-ba-spec/SKILL.md) (chiều sâu Module/Contract/Slice/CR) và [crm-pm-governance](.agents/skills/crm-pm-governance/SKILL.md) (chiều rộng Wave Audit, Master Sync, RAID & Stage-Gate). |
-| [`99-archive/`](99-archive/README.md) | Kho lưu trữ lịch sử | Các phiên bản Master cũ (`v1.2–v1.8`), bản nháp trung gian và script vá lịch sử *(chỉ đối chiếu lịch sử, cấm nạp vào luồng thiết kế hiện hành)*. |
+| [`99-archive/`](99-archive/README.md) | Kho lưu trữ lịch sử | Các phiên bản Master cũ (`v1.2–v1.9`), bản nháp trung gian và script vá lịch sử *(chỉ đối chiếu lịch sử, cấm nạp vào luồng thiết kế hiện hành)*. |
 
 ---
 

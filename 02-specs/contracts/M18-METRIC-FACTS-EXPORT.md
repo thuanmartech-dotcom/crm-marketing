@@ -3,7 +3,7 @@
 ## 1. Thông tin chung & Bảng 12 Phần Bắt buộc (`Contract Preamble & 12-Part Specification`)
 
 - **Contract ID & Version:** `CONTRACT-M18-METRIC-FACTS-EXPORT-v1.0` (`C18`, `schema_version: "1.0"`)
-- **Master Baseline SHA-256:** `b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`
+- **Master Baseline SHA-256:** `519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`
 - **Producer Owner:** `M18` — Từ điển Chỉ số KPI, Báo cáo Điều hành, Attribution & Mở rộng Báo cáo Tổng hợp ([M18-BI-REPORTING-EXPANSION.md](../modules/M18-BI-REPORTING-EXPANSION.md))
 - **Consumers:** `M01`, `M02`, `M08` (`Success_Plans`), `M14` (`M14-F06/07/08`), `M15` (`C15-P06`, `M15-F02/03/07`), `M16` (`KPI 8.5` — `0` chạm `C16`), `M17` (`M17-F01/04/06`), `M19` (`ClosedLoopConversionExportStatusChanged`), `M20` (`ClosedLoopConversionExportStatusChanged`), `M21` (`M21-F04/08/09/10/14` — `SL08`), `M23` (`M23-F06/07/08`), `M24` (`M24-F05/06/07/08`)
 - **Source Requirements:** `FR28`, `FR29`, `M18-F01..07` `[MASTER]`, `M18-F08..11` `[PROPOSED]` (`MDQ-03`, `MDQ-24`), `M18-AC01..04`, `UC14..UC16`, `CR09`, `BR04`, `BR06`, `ENTITY-L2778..2780`, `Master 5.18#L2875`, `ENTITY-L2968..2978`, `CONTRACT-L2993..3009`, `NFR01..12`, `O01`, `O06`, `O07`, `GAP-M18-01..03`, `GAP-M14-02`, `GAP-M14-05`, `GAP-17`, `U16..22`, `CX-U08`, `CX-U14`, `CX-U24`, `CMO-U01..06`, `CMO-U14`, `CMO-U16..25`, `CEO-U01`, `CEO-U14`, `CEO-U18`, `CEO-U22`, `CEO-U23`, `CEO-U25`, `INT14`, `INT18..21`, `INT23`, `INT26`, `INT28`, `RV10`, `RV15`, `RV17`, `RV19`, `RV20`

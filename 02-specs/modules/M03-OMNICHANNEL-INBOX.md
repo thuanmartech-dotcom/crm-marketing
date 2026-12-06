@@ -2,7 +2,7 @@
 
 ## 1. Manifest
 
-- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`.
+- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`.
 - **Module ID & Wave:** `M03` — Omnichannel Inbox & Bảo vệ Nội dung (`Wave 2`, Module `6` theo [DECOMPOSITION-PLAN.md](../../03-planning/DECOMPOSITION-PLAN.md): `M01 -> M03 -> M02 -> M13`).
 - **Mục nguồn trong Master v1.9:** `2.7 (L276-325)`, `3.3 (L549-599)`, `3.12 (L1270-1445)`, `4.17/4.19/4.20/4.22 (L2291-2357)`, `5.16-5.18 (L2816-2825, L2870-2900)`, `6.5 (L3182-3195)`, `9.11/9.15 (L3834-3843)`.
 - **Status:** `Reviewed` *(Đã hoàn tất `38/38` owned IDs, `13/13` missing_owner IDs, `UC22`, `8` functions `M03-F01..08`, User Flow hai tầng `UF-M03-01..04`, `5` chuẩn BA v2, Public Contract `C03` `Reviewed`, `5` GAP Tầng 2 `GAP-M03-01..05`, và đã áp dụng trọn vẹn `Q01..Q06`, `F04..F09`, `GM-01..05`, `GM-07`, `GM-09A` theo `DEC-20261118-WAVE1-2-GRILL-ME`; Chủ dự án phê duyệt nâng `Reviewed` toàn Wave 2 ngày `2026-11-18`; mọi ca kiểm thử ở trạng thái `Not Run`, giữ nguyên giai đoạn `Documentation-Only`)*

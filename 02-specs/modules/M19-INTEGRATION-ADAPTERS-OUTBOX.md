@@ -6,7 +6,7 @@
 
 ## 1. Manifest
 
-- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`.
+- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`.
 - **Mục nguồn trong Master v1.9:**
   - Chương `2` (`2.4 Danh mục tích hợp & Đặc tả Module M19`, `2.5 Hợp đồng kỹ thuật`, `2.6 Quản trị credential & Authorization binding`, `2.7 Kiến trúc Omnichannel 5 kênh`, dòng `213–330`)
   - Mục `3.12` (`FR30`, `FR33`, `FR34`, `FR38`, `FR40`, `3.12.5`, `3.12.9`, `3.12.11`, `3.12.12 Chính sách kênh`, dòng `1270–1430`)

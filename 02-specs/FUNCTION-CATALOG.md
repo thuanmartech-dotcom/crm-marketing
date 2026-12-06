@@ -1,8 +1,8 @@
-# Danh mục Toàn bộ 200 Chức năng Hệ thống CRM
+# Danh mục Toàn bộ 224 Chức năng Hệ thống CRM (`M01–M24`)
 
-Tài liệu tổng hợp toàn bộ **200 chức năng chi tiết** đang được đặc tả trong [Master BRD & SRS v1.9](../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`), sắp xếp theo thứ tự 22 module `M01 → M22` (bao gồm `W-F01–14` mở rộng của `M16`), kèm sơ đồ luồng chức năng liên module để phục vụ brainstorm, rà soát phạm vi và tách đặc tả chi tiết.
+Tài liệu tổng hợp toàn bộ **224 chức năng chi tiết** đang được đặc tả trong [Master BRD & SRS v2.0](../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`), gồm `200` chức năng của `M01 → M22` (bao gồm `W-F01–14` của `M16`) và `24` chức năng mở rộng đã hợp nhất vào `Phụ lục J` (`M18-F08–11`, `M23-F01–12`, `M24-F01–08`), kèm sơ đồ luồng chức năng liên module để phục vụ rà soát phạm vi và đóng gói lát cắt triển khai.
 
-- **Tổng quan cấu trúc:** **M01–M24** (`M01–M22` baseline v1.9 = **200 chức năng chi tiết**; cộng `M18` mở rộng `M18-F08–11`, `M23` Quản trị & Bảo mật `M23-F01–12`, `M24` Hiệu năng & Hiệu suất `M24-F01–08` = **24 chức năng Đề xuất mở rộng**; tổng **224 chức năng**).
+- **Tổng quan cấu trúc:** **M01–M24** (`M01–M22` gốc v1.9 = **200 chức năng chi tiết**; cộng `M18` mở rộng `M18-F08–11`, `M23` Quản trị & Bảo mật `M23-F01–12`, `M24` Hiệu năng & Hiệu suất `M24-F01–08` đã hợp nhất tại `Phụ lục J` Master v2.0 = **24 chức năng mở rộng**; tổng **224 chức năng**).
 - **Tài liệu điều hướng:** [02-specs/README.md](README.md) • [01-architecture/INDEX.md](../01-architecture/INDEX.md) • [03-planning/ROADMAP.md](../03-planning/ROADMAP.md)
 
 ---
@@ -15,7 +15,7 @@ Tài liệu tổng hợp toàn bộ **200 chức năng chi tiết** đang đư�
 | **Thương mại, Tài chính & Dịch vụ** | [M07](#m07) (7) • [M08](#m08) (7) • [M09](#m09) (7) • [M10](#m10) (7) • [M11](#m11) (7) • [M12](#m12) (8) • [M13](#m13) (7) |
 | **Tổ chức, Marketing, Công việc & Dữ liệu** | [M14](#m14) (8) • [M15](#m15) (7) • [M16](#m16) (7 + 14 [W-F](#w-f)) • [M17](#m17) (7) • [M18](#m18) (7 + 4 [Mở rộng](#m18-exp)) • [M19](#m19) (8) • [M20](#m20) (8) |
 | **Mở rộng Đối tác & Nhân sự (v1.9)** | [M21](#m21) (14) • [M22](#m22) (28) |
-| **Đề xuất Mở rộng sau v1.9 (`M23–M24` & `M18+`)** | [M23](#m23) (12) • [M24](#m24) (8) • [M18 Mở rộng](#m18-exp) (4) |
+| **Hợp nhất Mở rộng Master v2.0 (`M23–M24` & `M18+`)** | [M23](#m23) (12) • [M24](#m24) (8) • [M18 Mở rộng](#m18-exp) (4) |
 
 ---
 
@@ -521,7 +521,7 @@ Nguồn Master: Mục `3.16` (`FR42`, `M22-F01–28`), phân kỳ `HR-A` (SL09) 
 
 ---
 
-## Phần Đề xuất Mở rộng sau Master v1.9 (24 chức năng — Chờ phê duyệt)
+## Phần Mở rộng Hợp nhất trong Master v2.0 (24 chức năng — Phụ lục J)
 
 > **[Đề xuất mở rộng sau v1.9 — `CR-SYSADMIN-SEC-20261115`, `CR-BI-REPORT-20261115` & `CR-PERF-PRODUCTIVITY-20261115`]**  
 > Bộ bổ sung sau phiên `/grill-me` (15/11/2026) đã được refactor tách rạch ròi theo domain (`M18+` • `M23` • `M24`) và khóa ranh giới *Single Source of Truth* với `M01–M22`. Xem chi tiết tại [M23-SYSTEM-ADMIN-SECURITY-OPS.md](modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md), [M18-BI-REPORTING-EXPANSION.md](modules/M18-BI-REPORTING-EXPANSION.md) và [M24-PERFORMANCE-AND-PRODUCTIVITY.md](modules/M24-PERFORMANCE-AND-PRODUCTIVITY.md).
@@ -542,49 +542,49 @@ flowchart TD
 ```
 
 <a id="m23"></a>
-## M23 — Quản trị Hệ thống, Bảo mật Vận hành & Nền tảng Cấu hình (12 chức năng đề xuất)
+## M23 — Quản trị Hệ thống, Bảo mật Vận hành & Nền tảng Cấu hình (12 chức năng — Phụ lục J v2.0)
 
-Nguồn đặc tả: [M23-SYSTEM-ADMIN-SECURITY-OPS.md](modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md).
+Nguồn đặc tả: [M23-SYSTEM-ADMIN-SECURITY-OPS.md](modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md) & `Phụ lục J.2.1` `Master v2.0`.
 
 | Chức năng | Mô tả | Chức năng / Module liên quan |
 |---|---|---|
-| **M23-F01** — Chính sách Đăng nhập, MFA & Mạng *(Đề xuất)* | Cấu hình độ mạnh mật khẩu, MFA bắt buộc cho vai trò rủi ro, session timeout và IP allowlist tùy chọn theo tenant/vai trò. | `M14`, `Chương 6.2` |
-| **M23-F02** — Quản lý Phiên & Thu hồi khẩn cấp *(Đề xuất)* | Theo dõi phiên đang hoạt động trên thiết bị và ép đăng xuất cá nhân/hàng loạt, cập nhật ngay `permission_version`. | `M14-F06`, `M23-F01`, `M24-F06` |
-| **M23-F03** — Quyền khẩn cấp `Break-glass` có TTL *(Đề xuất)* | Quản lý quy trình xin–duyệt–TTL (2–4h) và sinh grant tạm sang `M14` (`M14` kiểm ACL runtime duy nhất); cấm mở chéo `M22`. | `M14-F03`, `M23-F05`, `Chương 6.1` |
-| **M23-F04** — Ma trận Thẩm quyền & Ngưỡng duyệt *(Đề xuất)* | Quản lý tập trung quy tắc ngưỡng tiền, chiết khấu và chuỗi người duyệt theo phiên bản hiệu lực cho mọi giao dịch trình duyệt. | `M07-F04`, `M10-F05`, `M15-F04`, `M17-F04`, `M22` |
-| **M23-F05** — Chế độ `SOLO/PILOT` vs `TEAM` & Maker–Checker *(Đề xuất)* | Tự động nâng mức khóa Dual Control (cấm self-approval) khi tenant lên chế độ đội ngũ; phát cảnh báo tức thời cho CEO khi ở Pilot. | `M23-F03/04/07`, `Chương 6.1` |
-| **M23-F06** — Trung tâm Điều tra Audit Log Bất biến *(Đề xuất)* | Tra cứu nhật ký thay đổi và truy cập nhạy cảm theo actor, target và `correlation_id` đã redact PII; cấm Admin xóa/sửa log. | Toàn hệ thống `M01–M24`, `Chương 6.2` |
-| **M23-F07** — Hàng đợi Duyệt Export 2 lớp & Watermark *(Đề xuất)* | Kiểm duyệt yêu cầu xuất dữ liệu PII/tài chính khác người yêu cầu, nhúng watermark định danh và giao `M24-F08` kết xuất qua Gateway. | `M18-F06/10`, `M24-F08`, `Chương 6.2` |
-| **M23-F08** — Giám sát Bất thường Truy cập & DLP *(Đề xuất)* | Phát hiện và cảnh báo bulk export bất thường, đăng nhập lạ ngoài giờ hoặc dò quét lỗi 403/404 để kích hoạt thu hồi phiên kịp thời. | `M23-F02/06/07`, `Chương 6.2` |
-| **M23-F09** — Quản trị Feature Flags & Release Profile *(Đề xuất)* | Bật/tắt capability (`OFF/SHADOW/PILOT/ON`) theo tenant/workspace có kiểm tra dependency closure trước khi kích hoạt. | `M14`, `M21`, `M22`, `Chương 2.3/7.5` |
-| **M23-F10** — Lịch làm việc, Ngày lễ & `Quiet Hours` *(Đề xuất)* | Nguồn chuẩn duy nhất cho lịch tenant/pháp nhân, ngày lễ và giờ yên tĩnh (`M22-F07` kế thừa phân ca nhân viên; `M04/11/16` đọc từ đây). | `M04`, `M11-F03`, `M13`, `M16`, `M22-F07`, `M24-F05` |
-| **M23-F11** — Từ điển Danh mục & Thư viện Mẫu Dùng chung *(Đề xuất)* | Quản lý danh mục chuẩn (lý do Won/Lost/Hold/Cancel, thuế/tiền tệ) và mẫu Email/ZNS/Brief/Quick Replies có version, chỉ archive. | `M02`, `M03`, `M07`, `M15`, `M24-F04` |
-| **M23-F12** — Sức khỏe Nền tảng, Outbox/DLQ & Backup Drill *(Đề xuất)* | Theo dõi Queue Priority `M24-F07`, replay DLQ nội bộ (tách khỏi `M19-F07` adapter ngoài) và lưu nhật ký diễn tập khôi phục `RPO/RTO`. | `M19-F07`, `M24-F07`, `NFR06` |
+| **M23-F01** — Chính sách Đăng nhập, MFA & Mạng *(v2.0)* | Cấu hình độ mạnh mật khẩu, MFA bắt buộc cho vai trò rủi ro, session timeout và IP allowlist tùy chọn theo tenant/vai trò. | `M14`, `Chương 6.2` |
+| **M23-F02** — Quản lý Phiên & Thu hồi khẩn cấp *(v2.0)* | Theo dõi phiên đang hoạt động trên thiết bị và ép đăng xuất cá nhân/hàng loạt, cập nhật ngay `permission_version`. | `M14-F06`, `M23-F01`, `M24-F06` |
+| **M23-F03** — Quyền khẩn cấp `Break-glass` có TTL *(v2.0)* | Quản lý quy trình xin–duyệt–TTL (2–4h) và sinh grant tạm sang `M14` (`M14` kiểm ACL runtime duy nhất); cấm mở chéo `M22`. | `M14-F03`, `M23-F05`, `Chương 6.1` |
+| **M23-F04** — Ma trận Thẩm quyền & Ngưỡng duyệt *(v2.0)* | Quản lý tập trung quy tắc ngưỡng tiền, chiết khấu và chuỗi người duyệt theo phiên bản hiệu lực cho mọi giao dịch trình duyệt. | `M07-F04`, `M10-F05`, `M15-F04`, `M17-F04`, `M22` |
+| **M23-F05** — Chế độ `SOLO/PILOT` vs `TEAM` & Maker–Checker *(v2.0)* | Tự động nâng mức khóa Dual Control (cấm self-approval) khi tenant lên chế độ đội ngũ; phát cảnh báo tức thời cho CEO khi ở Pilot. | `M23-F03/04/07`, `Chương 6.1` |
+| **M23-F06** — Trung tâm Điều tra Audit Log Bất biến *(v2.0)* | Tra cứu nhật ký thay đổi và truy cập nhạy cảm theo actor, target và `correlation_id` đã redact PII; cấm Admin xóa/sửa log. | Toàn hệ thống `M01–M24`, `Chương 6.2` |
+| **M23-F07** — Hàng đợi Duyệt Export 2 lớp & Watermark *(v2.0)* | Kiểm duyệt yêu cầu xuất dữ liệu PII/tài chính khác người yêu cầu, nhúng watermark định danh và giao `M24-F08` kết xuất qua Gateway. | `M18-F06/10`, `M24-F08`, `Chương 6.2` |
+| **M23-F08** — Giám sát Bất thường Truy cập & DLP *(v2.0)* | Phát hiện và cảnh báo bulk export bất thường, đăng nhập lạ ngoài giờ hoặc dò quét lỗi 403/404 để kích hoạt thu hồi phiên kịp thời. | `M23-F02/06/07`, `Chương 6.2` |
+| **M23-F09** — Quản trị Feature Flags & Release Profile *(v2.0)* | Bật/tắt capability (`OFF/SHADOW/PILOT/ON`) theo tenant/workspace có kiểm tra dependency closure trước khi kích hoạt. | `M14`, `M21`, `M22`, `Chương 2.3/7.5` |
+| **M23-F10** — Lịch làm việc, Ngày lễ & `Quiet Hours` *(v2.0)* | Nguồn chuẩn duy nhất cho lịch tenant/pháp nhân, ngày lễ và giờ yên tĩnh (`M22-F07` kế thừa phân ca nhân viên; `M04/11/16` đọc từ đây). | `M04`, `M11-F03`, `M13`, `M16`, `M22-F07`, `M24-F05` |
+| **M23-F11** — Từ điển Danh mục & Thư viện Mẫu Dùng chung *(v2.0)* | Quản lý danh mục chuẩn (lý do Won/Lost/Hold/Cancel, thuế/tiền tệ) và mẫu Email/ZNS/Brief/Quick Replies có version, chỉ archive. | `M02`, `M03`, `M07`, `M15`, `M24-F04` |
+| **M23-F12** — Sức khỏe Nền tảng, Outbox/DLQ & Backup Drill *(v2.0)* | Theo dõi Queue Priority `M24-F07`, replay DLQ nội bộ (tách khỏi `M19-F07` adapter ngoài) và lưu nhật ký diễn tập khôi phục `RPO/RTO`. | `M19-F07`, `M24-F07`, `NFR06` |
 
 <a id="m18-exp"></a>
-## M18 Mở rộng — Báo cáo Tổng hợp Nâng cao (4 chức năng đề xuất)
+## M18 Mở rộng — Báo cáo Tổng hợp Nâng cao (4 chức năng — Phụ lục J v2.0)
 
-Nguồn đặc tả: [M18-BI-REPORTING-EXPANSION.md](modules/M18-BI-REPORTING-EXPANSION.md) (kết nối chung với [M18](#m18) `M18-F01–07` Baseline v1.9).
+Nguồn đặc tả: [M18-BI-REPORTING-EXPANSION.md](modules/M18-BI-REPORTING-EXPANSION.md) & `Phụ lục J.2.3` `Master v2.0` (kết nối chung với [M18](#m18) `M18-F01–07`).
 
 | Chức năng | Mô tả | Chức năng / Module liên quan |
 |---|---|---|
-| **M18-F08** — Báo cáo P&L & Dòng tiền Hợp nhất Công ty *(Đề xuất)* | Hợp nhất thực thu `M09`, chi phí/PO `M17`, hoa hồng `M10` và phân bổ nhân sự `M22` (theo cost rate) tách khỏi tiền media khách; giữ `Unknown` khi thiếu dữ liệu. | `M09`, `M10`, `M17`, `M22-F25`, `M14-F07` |
-| **M18-F09** — Trình Tự tạo Báo cáo Linh hoạt (Ad-hoc Builder) *(Đề xuất)* | Kéo thả tự tạo báo cáo dựa trên `Metric Dictionary` đã duyệt (`M18-F01`), lọc đúng phạm vi `RBAC/ABAC` và chặn phép cộng sai grain. | `M18-F01/04`, `M14-F04` |
-| **M18-F10** — Lập lịch Xuất & Gửi Báo cáo Định kỳ *(Đề xuất)* | Lập lịch PDF/XLSX (ngày/tuần/tháng), kiểm lại quyền người nhận qua `M14` lúc phát hành và chạy theo chuỗi `M23-F07` $\rightarrow$ `M24-F08` $\rightarrow$ Gateway. | `M18-F06`, `M23-F07`, `M24-F08`, `M14-F06` |
-| **M18-F11** — Cockpit Chất lượng Dữ liệu & Adoption *(Đề xuất)* | Đo tỷ lệ thiếu trường, trùng chưa merge, payment chưa ghép, connector trễ và thiếu `next_action`; tạo nhanh task xử lý sang `M16`. | `Chương 8.3`, `M01`, `M02`, `M16`, `M19` |
+| **M18-F08** — Báo cáo P&L & Dòng tiền Hợp nhất Công ty *(v2.0)* | Hợp nhất thực thu `M09`, chi phí/PO `M17`, hoa hồng `M10` và phân bổ nhân sự `M22` (theo cost rate) tách khỏi tiền media khách; giữ `Unknown` khi thiếu dữ liệu. | `M09`, `M10`, `M17`, `M22-F25`, `M14-F07` |
+| **M18-F09** — Trình Tự tạo Báo cáo Linh hoạt (Ad-hoc Builder) *(v2.0)* | Kéo thả tự tạo báo cáo dựa trên `Metric Dictionary` đã duyệt (`M18-F01`), lọc đúng phạm vi `RBAC/ABAC` và chặn phép cộng sai grain. | `M18-F01/04`, `M14-F04` |
+| **M18-F10** — Lập lịch Xuất & Gửi Báo cáo Định kỳ *(v2.0)* | Lập lịch PDF/XLSX (ngày/tuần/tháng), kiểm lại quyền người nhận qua `M14` lúc phát hành và chạy theo chuỗi `M23-F07` $\rightarrow$ `M24-F08` $\rightarrow$ Gateway. | `M18-F06`, `M23-F07`, `M24-F08`, `M14-F06` |
+| **M18-F11** — Cockpit Chất lượng Dữ liệu & Adoption *(v2.0)* | Đo tỷ lệ thiếu trường, trùng chưa merge, payment chưa ghép, connector trễ và thiếu `next_action`; tạo nhanh task xử lý sang `M16`. | `Chương 8.3`, `M01`, `M02`, `M16`, `M19` |
 
 <a id="m24"></a>
-## M24 — Lớp Tăng Hiệu năng Hệ thống & Hiệu suất Người dùng (8 chức năng đề xuất)
+## M24 — Lớp Tăng Hiệu năng Hệ thống & Hiệu suất Người dùng (8 chức năng — Phụ lục J v2.0)
 
-Nguồn đặc tả: [M24-PERFORMANCE-AND-PRODUCTIVITY.md](modules/M24-PERFORMANCE-AND-PRODUCTIVITY.md).
+Nguồn đặc tả: [M24-PERFORMANCE-AND-PRODUCTIVITY.md](modules/M24-PERFORMANCE-AND-PRODUCTIVITY.md) & `Phụ lục J.2.2` `Master v2.0`.
 
 | Chức năng | Mô tả | Chức năng / Module liên quan |
 |---|---|---|
-| **M24-F01** — Command Palette (`Ctrl+K`) & Phím tắt *(Đề xuất)* | Tìm toàn cục tiếng Việt có/không dấu và thực thi hành động nhanh (`Next Action`, `Ghi cuộc gọi`, `Chuyển stage`) trong $\le 3$ bước kèm lọc ACL. | `M01–M03`, `M16`, `M14-F04`, `NFR09` |
-| **M24-F02** — Split-View Workspace đa khung *(Đề xuất)* | Hiển thị song song danh sách, khung xử lý chính (Inbox/Task) và Hồ sơ 360/Deal/Ticket liên quan trên cùng màn hình với ACL kiểm từng pane. | `M01`, `M02`, `M03`, `M11`, `M16` |
-| **M24-F03** — Bulk Actions có Dry-run & Audit *(Đề xuất)* | Cập nhật hàng loạt (giao việc, gắn nhãn, đóng/dời hạn) có xem trước lỗi, kiểm `expected_version` và Audit; cấm duyệt tiền hay xóa PII. | `M02`, `M16`, `M23-F06`, `INV-25` |
-| **M24-F04** — Thư viện Quick Replies / Macro Đa kênh *(Đề xuất)* | Chèn mẫu phản hồi kèm biến ngữ cảnh trên `M03`/`M11` để tăng tốc độ trả lời mà vẫn đi qua bước duyệt người dùng và cổng `M20`. | `M03-F04`, `M11-F04`, `M20-F03`, `M23-F11` |
-| **M24-F05** — Smart Notification Center, Digest & Quiet Hours *(Đề xuất)* | Gom thông báo định kỳ giảm nhiễu, ưu tiên cảnh báo `Urgent/SLA`, giấu nội dung PII ở payload ngoài và tôn trọng `Quiet Hours` từ `M23-F10`. | `M04`, `M11`, `M16`, `M23-F10` |
-| **M24-F06** — Read Model Projections & Permission Cache *(Đề xuất)* | Tách bảng chiếu đọc cho Timeline 360, Team Board và BI cập nhật bất đồng bộ theo `Outbox`, vô hiệu cache tức thì theo `permission_version`. | `M01-F05`, `M14-F04`, `M18`, `M23-F02`, `W-F03/04` |
-| **M24-F07** — Queue Priority Isolation & Backpressure *(Đề xuất)* | Tách 3 làn hàng đợi (Critical Webhook/Tiền/SLA $\rightarrow$ Interactive $\rightarrow$ Heavy Batch Import/AI/BI) chống nghẽn dây chuyền. | `M06`, `M09`, `M11`, `M19`, `M23-F12` |
-| **M24-F08** — Async Export Pipeline & Lifecycle Archiving *(Đề xuất)* | Động cơ chạy nền mọi export lớn sau duyệt `M23-F07` (về Gateway) và phân vùng/lưu trữ lạnh giữ nguyên `Legal Hold` & `Deletion_Ledger`. | `M18-F10`, `M20-F06`, `M23-F07`, `NFR01/06` |
+| **M24-F01** — Command Palette (`Ctrl+K`) & Phím tắt *(v2.0)* | Tìm toàn cục tiếng Việt có/không dấu và thực thi hành động nhanh (`Next Action`, `Ghi cuộc gọi`, `Chuyển stage`) trong $\le 3$ bước kèm lọc ACL. | `M01–M03`, `M16`, `M14-F04`, `NFR09` |
+| **M24-F02** — Split-View Workspace đa khung *(v2.0)* | Hiển thị song song danh sách, khung xử lý chính (Inbox/Task) và Hồ sơ 360/Deal/Ticket liên quan trên cùng màn hình với ACL kiểm từng pane. | `M01`, `M02`, `M03`, `M11`, `M16` |
+| **M24-F03** — Bulk Actions có Dry-run & Audit *(v2.0)* | Cập nhật hàng loạt (giao việc, gắn nhãn, đóng/dời hạn) có xem trước lỗi, kiểm `expected_version` và Audit; cấm duyệt tiền hay xóa PII. | `M02`, `M16`, `M23-F06`, `INV-25` |
+| **M24-F04** — Thư viện Quick Replies / Macro Đa kênh *(v2.0)* | Chèn mẫu phản hồi kèm biến ngữ cảnh trên `M03`/`M11` để tăng tốc độ trả lời mà vẫn đi qua bước duyệt người dùng và cổng `M20`. | `M03-F04`, `M11-F04`, `M20-F03`, `M23-F11` |
+| **M24-F05** — Smart Notification Center, Digest & Quiet Hours *(v2.0)* | Gom thông báo định kỳ giảm nhiễu, ưu tiên cảnh báo `Urgent/SLA`, giấu nội dung PII ở payload ngoài và tôn trọng `Quiet Hours` từ `M23-F10`. | `M04`, `M11`, `M16`, `M23-F10` |
+| **M24-F06** — Read Model Projections & Permission Cache *(v2.0)* | Tách bảng chiếu đọc cho Timeline 360, Team Board và BI cập nhật bất đồng bộ theo `Outbox`, vô hiệu cache tức thì theo `permission_version`. | `M01-F05`, `M14-F04`, `M18`, `M23-F02`, `W-F03/04` |
+| **M24-F07** — Queue Priority Isolation & Backpressure *(v2.0)* | Tách 3 làn hàng đợi (Critical Webhook/Tiền/SLA $\rightarrow$ Interactive $\rightarrow$ Heavy Batch Import/AI/BI) chống nghẽn dây chuyền. | `M06`, `M09`, `M11`, `M19`, `M23-F12` |
+| **M24-F08** — Async Export Pipeline & Lifecycle Archiving *(v2.0)* | Động cơ chạy nền mọi export lớn sau duyệt `M23-F07` (về Gateway) và phân vùng/lưu trữ lạnh giữ nguyên `Legal Hold` & `Deletion_Ledger`. | `M18-F10`, `M20-F06`, `M23-F07`, `NFR01/06` |

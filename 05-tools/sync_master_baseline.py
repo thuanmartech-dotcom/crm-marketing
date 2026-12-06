@@ -78,20 +78,56 @@ def _candidate_markdown_targets(root: Path = ROOT) -> list[Path]:
     return targets
 
 
-def _replace_recorded_sha_in_doc(path: Path, old_sha: str, new_sha: str, root: Path = ROOT) -> tuple[str, bool]:
-    """Replace old_sha with new_sha; for PROGRESS.md only touch Section 0 Sticky Wave Context."""
+def _rewrite_sha_line(line: str, old_sha: str, new_sha: str, old_version: str = '', new_version: str = '') -> str:
+    updated = line.replace(old_sha, new_sha)
+    if old_version and new_version and old_version != new_version:
+        ov = re.escape(old_version)
+        updated = re.sub(rf'(\bMaster\s+v?){ov}\b', rf'\g<1>{new_version}', updated)
+        updated = re.sub(rf'(\bPhiên\s+bản\s+`?){ov}(`?)\b', rf'\g<1>{new_version}\g<2>', updated)
+        updated = re.sub(rf'(`v){ov}(`)', rf'\g<1>{new_version}\g<2>', updated)
+        updated = re.sub(rf'(\bv){ov}\b', rf'\g<1>{new_version}', updated)
+    return updated
+
+
+def _replace_recorded_sha_in_doc(
+    path: Path,
+    old_sha: str,
+    new_sha: str,
+    root: Path = ROOT,
+    old_version: str = '',
+    new_version: str = '',
+) -> tuple[str, bool]:
+    """Replace old_sha with new_sha; for PROGRESS.md only touch active Baseline line(s) in Section 0."""
     txt = path.read_text(encoding='utf-8')
     if old_sha not in txt:
         return txt, False
     if path.resolve() == (root / '03-planning' / 'agent' / 'PROGRESS.md').resolve():
         sep_match = re.search(r'^---\s*$', txt, re.M)
-        if sep_match:
-            head = txt[:sep_match.start()]
-            tail = txt[sep_match.start():]
-            if old_sha not in head:
-                return txt, False
-            return head.replace(old_sha, new_sha) + tail, True
-    return txt.replace(old_sha, new_sha), True
+        head = txt[:sep_match.start()] if sep_match else txt
+        tail = txt[sep_match.start():] if sep_match else ''
+        if old_sha not in head:
+            return txt, False
+        changed_any = False
+        rebuilt_head: list[str] = []
+        for ln in head.splitlines(keepends=True):
+            if old_sha in ln and re.match(r'^\s*(?:[-*]\s+)?(?:\*\*)?Baseline\b', ln):
+                rebuilt_head.append(_rewrite_sha_line(ln, old_sha, new_sha, old_version, new_version))
+                changed_any = True
+            else:
+                rebuilt_head.append(ln)
+        if not changed_any:
+            return txt, False
+        return ''.join(rebuilt_head) + tail, True
+
+    changed_doc = False
+    out_lines: list[str] = []
+    for ln in txt.splitlines(keepends=True):
+        if old_sha in ln:
+            out_lines.append(_rewrite_sha_line(ln, old_sha, new_sha, old_version, new_version))
+            changed_doc = True
+        else:
+            out_lines.append(ln)
+    return ''.join(out_lines), changed_doc
 
 
 def main() -> int:
@@ -157,7 +193,14 @@ def main() -> int:
 
     updated_files: list[str] = []
     for p in candidates:
-        new_txt, changed = _replace_recorded_sha_in_doc(p, recorded_sha, master_sha, ROOT)
+        new_txt, changed = _replace_recorded_sha_in_doc(
+            p,
+            recorded_sha,
+            master_sha,
+            ROOT,
+            old_version=recorded_version,
+            new_version=args.new_version,
+        )
         if changed:
             p.write_text(new_txt, encoding='utf-8')
             updated_files.append(str(p.relative_to(ROOT)))

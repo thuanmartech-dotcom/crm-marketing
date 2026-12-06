@@ -1,6 +1,6 @@
 # Module ownership và dependency
 
-Baseline 1.9; nguồn chính Master 3.0, 2.8, 5.1, 5.19. Chi tiết catalog nguyên văn ở [modules.json](../03-planning/trace/modules.json). Các ranh giới dưới là đề xuất tổ chức triển khai; không tạo 22 service.
+Baseline 2.0 (`4.994` dòng — bảo toàn số dòng `L0001–L4861` + `Phụ lục J` hợp nhất `MDQ-01..24`); nguồn chính Master 3.0, 2.8, 5.1, 5.19 và Phụ lục J. Chi tiết catalog nguyên văn (`24` module `M01–M24`) ở [modules.json](../03-planning/trace/modules.json). Các ranh giới dưới là đề xuất tổ chức triển khai; không tạo 24 service rời.
 
 | ID | Owner logic / phạm vi dữ liệu | Core / extension | Slice chính đề xuất |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Owner ở đây là domain chịu trách nhiệm, chưa phải nhân sự đã �
 
 ```mermaid
 flowchart TD
-  Master[Master 1.9 và hash] --> Index[Index và ownership]
+  Master[Master 2.0 và hash] --> Index[Index và ownership]
   Master --> Registry[Registry và source locations]
   Index --> Inv[Invariants]
   Index --> Templates[Module và contract templates]
@@ -108,9 +108,9 @@ M21→M19 public ingest/connection contract; M21→M18 metric definitions; M21�
 
 [M22 — Quản trị nhân sự](../02-specs/modules/M22-HUMAN-RESOURCES.md) kế thừa identity/authority M14, entitlement M10; không tạo engine quyền hoặc hoa hồng thứ hai. [SL09–11](../02-specs/slices/SL09-11-HRM.md) phân kỳ triển khai, không thay ưu tiên SL08 đã đề xuất.
 
-## Mở rộng Đề xuất sau Master v1.9 (`M01–M24` — Đồng bộ Wave 1.5 `CR-20261116-WAVE1-5-HARDENING`)
+## Các Module & Chức năng Mở rộng Hợp nhất vào Master v2.0 (`M18+`, `M23`, `M24` — Đồng bộ Wave 1.5 & [CR-20261206-MASTER-V2-SYNC](../02-specs/changes/archive/CR-20261206-MASTER-V2-SYNC.md))
 
-Để đồng bộ toàn bộ năng lực quản trị, bảo mật vận hành, báo cáo hợp nhất và hiệu năng trước khi bóc tách tiếp Wave 2 (`M01`), hệ thống chuẩn hóa các đặc tả mở rộng và hợp đồng công khai nền tảng dưới đây (không sửa đổi Baseline Master v1.9):
+Các năng lực quản trị, bảo mật vận hành, báo cáo hợp nhất và hiệu năng khởi tạo sau `v1.9` đã được chuẩn hóa đầy đủ đặc tả chi tiết, hợp đồng công khai và chính thức hợp nhất Tầng 1 BRD lên `Phụ lục J` của `Master v2.0`:
 
 | ID | Owner logic / phạm vi dữ liệu | Core / extension | Slice chính đề xuất | Tệp đặc tả & Public Contract |
 |---|---|---|---|---|

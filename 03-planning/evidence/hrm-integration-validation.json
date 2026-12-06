@@ -1,7 +1,7 @@
 {
-  "checked_at": "2026-12-06T00:31:00.319890+00:00",
-  "baseline": "1.9",
-  "sha256": "b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c",
+  "checked_at": "2026-12-06T01:19:24.450182+00:00",
+  "baseline": "2.0",
+  "sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "kind": "documentation structural validation only",
   "counts": {
     "M22-F": 28,

@@ -9,7 +9,7 @@
 - **Approved_At:** `2026-11-18`
 - **Phiên bản:** `v1.0` (`schema_version = "1.0"`, additive-only compatibility)
 - **Module cung cấp (`SSoT Provider`):** `M02` — Quản trị Lead & Phễu Bán hàng ([M02-LEAD-DEAL-PIPELINE.md](../modules/M02-LEAD-DEAL-PIPELINE.md), đối chiếu thuật ngữ tại [GLOSSARY.md](../../01-architecture/GLOSSARY.md) & Biên bản [wave1-2-grill-me-decisions-20261118.md](../../03-planning/audits/wave1-2-grill-me-decisions-20261118.md))
-- **Baseline Anchor (`requirements.json` SHA-256):** `b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`
+- **Baseline Anchor (`requirements.json` SHA-256):** `519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`
 - **Chính sách Tương thích:** Mọi thay đổi trên trường tùy chọn phải tuân thủ additive-only; Consumer bỏ qua unknown fields; cấm breaking-change trên `M02.DealWonHandedOff` và `conversion_key` sau khi Wave 3 (`M07`/`M08`) tiêu thụ; mọi điều chỉnh sau khi `C02` lên `Reviewed` bắt buộc lập `CR-*` tại `02-specs/changes/`.
 
 ---

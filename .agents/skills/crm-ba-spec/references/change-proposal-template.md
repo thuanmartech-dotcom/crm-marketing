@@ -9,7 +9,7 @@ Lưu tại `02-specs/changes/CR-YYYYMMDD-<TEN-NGAN>.md` khi đề xuất sửa �
 - **Mã đề xuất:** `CR-YYYYMMDD-<TEN-NGAN>`
 - **Trạng thái:** `Proposed` | `Approved` | `Applied` | `Rejected`
 - **Loại thay đổi baseline (nếu có):** `BASELINE-CHALLENGE`; dẫn Evidence/Finding trong hồ sơ research, quy định hiện hành và delta cần quyết định. Trạng thái vẫn Proposed tới khi có phê duyệt đúng phạm vi.
-- **Baseline Master tham chiếu:** `v1.9` (`SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`)
+- **Baseline Master tham chiếu:** `v2.0` (`SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`)
 - **Độ phức tạp triển khai ước tính (`Implementation_Complexity`):** `S` | `M` | `L` | `XL` *(nếu `L`/`XL`, bắt buộc nêu phương án cắt gọn `MVP Thin-Slice` để Chủ dự án cân nhắc chi phí)*
 - **Cờ đồng bộ ngược Master (`Master_Merge_Flag`):** `NONE (Chi tiết SRS/Kỹ thuật)` | `[PENDING-MASTER-MERGE]` *(đăng ký vào `03-planning/MASTER-DELTA-QUEUE.md` sau khi CR được duyệt nếu là bổ sung/thay đổi cấp BRD)*
 - **Phân loại nguồn:** `[MASTER-CLARIFICATION]` (làm rõ câu chữ Master có sẵn) | `[PROPOSED-EXTENSION]` (đề xuất mới ngoài Master — giữ nguyên nhãn `[PROPOSED]` kèm `decision_ref`, không đổi thành `[MASTER]`) | `[STAKEHOLDER-GAP-CLOSURE]` (đóng `[OPEN-GAP]` từ `Luồng C`) | `[BACKWARD-CONTRACT-DRIFT]` (mở rộng additive lên contract Wave trước)

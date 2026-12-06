@@ -1,6 +1,6 @@
 # Từ điển Thuật ngữ Nghiệp vụ & Chỉ số Chuẩn (`Business Glossary & Canonical Metrics`)
 
-> **Nguồn chuẩn:** [Master v1.9](../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`Chương 1.1–1.4`, `Chương 8.1–8.6`), [INVARIANTS.md](INVARIANTS.md) (`INV-01..28`) và [INDEX.md](INDEX.md).  
+> **Nguồn chuẩn:** [Master v2.0](../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`Chương 1.1–1.4`, `Chương 8.1–8.6`, `Phụ lục J`), [INVARIANTS.md](INVARIANTS.md) (`INV-01..28`) và [INDEX.md](INDEX.md).  
 > **Mục đích:** Khóa ngôn ngữ nghiệp vụ thống nhất (*Ubiquitous Language*) xuyên suốt `M01–M24` và `SL00–SL11`. Cấm hai module dùng cùng một từ tiếng Việt/Anh cho hai khái niệm khác nhau hoặc cộng gộp sai phạm vi đo lường.
 
 ---

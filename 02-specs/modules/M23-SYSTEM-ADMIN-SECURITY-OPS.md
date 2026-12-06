@@ -6,7 +6,7 @@
 
 ## 1. Manifest
 
-- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`.
+- **Baseline nguồn:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md), Phiên bản `2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`.
 - **Mục nguồn trong Master v1.9:**
   - Mục `2.3` (`Lõi dùng chung và gói ngành`), `3.2/3.6/3.7.1/3.9/3.10.1/3.10.2/3.14/3.16` (Danh mục, Ma trận duyệt, Lịch làm việc)
   - Chương `5`: `5.1` (`11 cột gốc + legal_entity_id` thành **12 cột chuẩn `Nhóm A`**, `L2487–2553`), `5.13` (`ENTITY-L2783` `Assets, Asset_Versions, Approvals`; `ENTITY-L2787` `Audit_Logs`), `5.18` (`ENTITY-L2885` `Policy_Definitions, Policy_Versions`), `5.19` (`Gate triển khai vật lý & dependency closure`)

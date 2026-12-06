@@ -7,7 +7,7 @@
 ## 1. Phạm vi, Baseline & Bất biến Kế thừa
 
 - **Wave:** `Wave x — <Tên cụm nghiệp vụ>`
-- **Baseline Master v1.9:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`)
+- **Baseline Master v2.0:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`)
 - **Trạng thái Kế hoạch:** `Active` | `Completed` | `On_Hold`
 - **Tài liệu Nền tảng Kế thừa:**
   - [DECOMPOSITION-PLAN.md](../DECOMPOSITION-PLAN.md)

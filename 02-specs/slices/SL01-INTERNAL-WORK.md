@@ -9,7 +9,7 @@
 | Hạng mục | Giá trị Chuẩn hóa (`Wave 1.5` & Bước `20b`) |
 |---|---|
 | **Slice ID & Tên** | `SL01` — Giao việc nội bộ, nhận việc và duyệt kết quả (`Internal Work Pilot`) |
-| **Baseline** | [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`v1.9`, `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c`) |
+| **Baseline** | [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`v2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`) |
 | **Status** | `Reviewed` |
 | **Approved_Scope** | `Wave 1.5 Internal Work Pilot (SL01 Task Core Text-Only Subset — 8 Bảng M16, Simple Mode & REASSIGN_REVIEWER)` |
 | **Approved_By** | `Chủ dự án` |

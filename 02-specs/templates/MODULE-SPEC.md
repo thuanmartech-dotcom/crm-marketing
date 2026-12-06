@@ -6,7 +6,7 @@
 
 ## 1. Manifest
 
-- **Baseline:** `Master v1.9` (`00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md`) — `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c` — Nguồn mục/dòng: `<Mục 3.x L...; 4.x L...; 5.x L...>`
+- **Baseline:** `Master v2.0` (`00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md`) — `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448` — Nguồn mục/dòng: `<Mục 3.x L...; 4.x L...; 5.x L...>`
 - **Status:** `Draft` *(chỉ nâng lên `Reviewed` hoặc `Ready (Scope: <phạm vi>)` khi có xác nhận và điền đủ 4 trường duyệt bên dưới; giữ nguyên `Documentation-Only`)*
 - **Approved_Scope:** `N/A (Draft)` *(khi `Reviewed`/`Ready`: nêu rõ phạm vi đã duyệt)*
 - **Approved_By:** `N/A (Draft)` *(vai trò/chủ dự án duyệt)*

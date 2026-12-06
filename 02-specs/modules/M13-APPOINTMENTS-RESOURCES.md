@@ -7,7 +7,7 @@
 ## 1. Manifest
 
 - **Module:** `M13` — Lịch hẹn & Đặt Tài nguyên (`Resources`, `Appointments`, `Appointment_Participants`, `Resource_Bookings`, `Appointment_Reminders`, `Appointment_Outcomes`, `Field_Checkin_Evidences`, `Appointment_Lifecycle_Events`)
-- **Baseline:** `Master v1.9` ([CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md)) — `SHA-256: b6a3279f328e96e1e97d845e209be7a326516a0dba5e3a033d88e1f2162e421c` — Nguồn mục/dòng: `3.8.1 L991–1028; 3.10.1 L1142–1158; 4.x L2060–2195; 5.18/5.19 L2777, L2863, L2879–2880, L2924; 9.x L3708, L3752, L3769, L3785–3786; L4760`
+- **Baseline:** `Master v2.0` ([CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md)) — `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448` — Nguồn mục/dòng: `3.8.1 L991–1028; 3.10.1 L1142–1158; 4.x L2060–2195; 5.18/5.19 L2777, L2863, L2879–2880, L2924; 9.x L3708, L3752, L3769, L3785–3786; L4760`
 - **Status:** `Reviewed` *(Đã chốt trọn gói `BLK-M13-01..03` tại `GM-03`, `GM-04`, `GM-05`, `GM-07` theo `DEC-20261118-WAVE1-2-GRILL-ME`, hoàn tất User Flow 2 tầng `UF-M13-01..04` & `5` chuẩn BA v2; Chủ dự án phê duyệt nâng `Reviewed` toàn Wave 2 ngày `2026-11-18`; giữ nguyên giai đoạn `Documentation-Only`)*
 - **Approved_Scope:** `Wave 2 — Module 8 (M13 + C13 Reviewed; giữ Fail-Closed / Safe Default cho GAP-07, GAP-16, W-O03, GAP-M13-01..03; khóa cứng P2 OFF cho GPS M13-F07 tại SL03; Documentation-Only — application_tests: Not Run)`
 - **Approved_By:** `Chủ dự án`

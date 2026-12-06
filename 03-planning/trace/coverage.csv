@@ -493,6 +493,10 @@ M18-F04,M18-F,M18,1257,,Not Run,Not Implemented / no application evidence,namesp
 M18-F05,M18-F,M18,1258,,Not Run,Not Implemented / no application evidence,namespace
 M18-F06,M18-F,M18,1259,,Not Run,Not Implemented / no application evidence,namespace
 M18-F07,M18-F,M18,1260,,Not Run,Not Implemented / no application evidence,namespace
+M18-F08,M18-F,M18,4918,"CEO-U23,U10,U20",Not Run,Not Implemented / no application evidence,namespace
+M18-F09,M18-F,M18,4919,"U17,U20",Not Run,Not Implemented / no application evidence,namespace
+M18-F10,M18-F,M18,4920,"U16,U17",Not Run,Not Implemented / no application evidence,namespace
+M18-F11,M18-F,M18,4921,U20,Not Run,Not Implemented / no application evidence,namespace
 M19-AC01,M19-AC,M19,252,"M19-AC02,M19-AC03,SEC-U01,SEC-U02,SEC-U04,U01,U15",Not Run,Not Implemented / no application evidence,namespace
 M19-AC02,M19-AC,M19,252,"M19-AC01,M19-AC03,SEC-U01,SEC-U02,SEC-U04,U01,U15",Not Run,Not Implemented / no application evidence,namespace
 M19-AC03,M19-AC,M19,252,"M19-AC01,M19-AC02,SEC-U01,SEC-U02,SEC-U04,U01,U15",Not Run,Not Implemented / no application evidence,namespace
@@ -557,6 +561,26 @@ M22-F25,M22-F,M22,2031,H-T44,Not Run,Not Implemented / no application evidence,n
 M22-F26,M22-F,M22,2032,"H-T45,H-T46",Not Run,Not Implemented / no application evidence,namespace
 M22-F27,M22-F,M22,2033,H-T47,Not Run,Not Implemented / no application evidence,namespace
 M22-F28,M22-F,M22,2034,H-T48,Not Run,Not Implemented / no application evidence,namespace
+M23-F01,M23-F,M23,4885,U16,Not Run,Not Implemented / no application evidence,namespace
+M23-F02,M23-F,M23,4886,"U16,U17",Not Run,Not Implemented / no application evidence,namespace
+M23-F03,M23-F,M23,4887,"U16,U17",Not Run,Not Implemented / no application evidence,namespace
+M23-F04,M23-F,M23,4888,U07,Not Run,Not Implemented / no application evidence,namespace
+M23-F05,M23-F,M23,4889,"U07,U16",Not Run,Not Implemented / no application evidence,namespace
+M23-F06,M23-F,M23,4890,U17,Not Run,Not Implemented / no application evidence,namespace
+M23-F07,M23-F,M23,4891,"U16,U17",Not Run,Not Implemented / no application evidence,namespace
+M23-F08,M23-F,M23,4892,U17,Not Run,Not Implemented / no application evidence,namespace
+M23-F09,M23-F,M23,4893,U22,Not Run,Not Implemented / no application evidence,namespace
+M23-F10,M23-F,M23,4894,U03,Not Run,Not Implemented / no application evidence,namespace
+M23-F11,M23-F,M23,4895,U19,Not Run,Not Implemented / no application evidence,namespace
+M23-F12,M23-F,M23,4896,U21,Not Run,Not Implemented / no application evidence,namespace
+M24-F01,M24-F,M24,4905,"OC03,U17,U24",Not Run,Not Implemented / no application evidence,namespace
+M24-F02,M24-F,M24,4906,"OC03,U17",Not Run,Not Implemented / no application evidence,namespace
+M24-F03,M24-F,M24,4907,"U02,U17",Not Run,Not Implemented / no application evidence,namespace
+M24-F04,M24-F,M24,4908,"OC11,U15",Not Run,Not Implemented / no application evidence,namespace
+M24-F05,M24-F,M24,4909,"OC11,U17",Not Run,Not Implemented / no application evidence,namespace
+M24-F06,M24-F,M24,4910,"U16,U17",Not Run,Not Implemented / no application evidence,namespace
+M24-F07,M24-F,M24,4911,,Not Run,Not Implemented / no application evidence,namespace
+M24-F08,M24-F,M24,4912,"U16,U21",Not Run,Not Implemented / no application evidence,namespace
 NFR01,NFR,PLATFORM,3271,,Not Run,Not Implemented / no application evidence,proposed cross-cutting control owner
 NFR02,NFR,PLATFORM,3272,,Not Run,Not Implemented / no application evidence,proposed cross-cutting control owner
 NFR03,NFR,PLATFORM,3273,,Not Run,Not Implemented / no application evidence,proposed cross-cutting control owner

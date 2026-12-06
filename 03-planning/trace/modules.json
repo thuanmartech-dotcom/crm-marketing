@@ -218,5 +218,25 @@
     "priority_source": "HR-A hồ sơ/phép/công cơ bản; HR-B ca/OT; HR-C payroll sau gate; không kéo toàn bộ vào P0 CRM",
     "source_line": 406,
     "implementation_status": "Not Implemented / repository not established"
+  },
+  {
+    "id": "M23",
+    "name": "Quản trị hệ thống, bảo mật vận hành, ma trận thẩm quyền, tài sản dùng chung và outbox nội bộ",
+    "actors": "Owner, CEO, Security, Admin, Compliance",
+    "owned_data_source": "Policy_Versions, Audit_Logs, Approval_Requests, Assets, System_Calendars, Internal_Outbox",
+    "dependencies_source": "Tất cả module M01 đến M24; trọng tâm M14, M18, M19, M20, M24",
+    "priority_source": "P0 bảo mật, ma trận duyệt, lịch chuẩn, kho tài sản và outbox nội bộ; DLP và xoay khóa nâng cao P1",
+    "source_line": 4873,
+    "implementation_status": "Not Implemented / repository not established"
+  },
+  {
+    "id": "M24",
+    "name": "Hiệu suất người dùng, tìm kiếm toàn cục, bộ nhớ đệm phiên bản quyền, cô lập 3 làn hàng đợi và xuất dữ liệu nền",
+    "actors": "Toàn bộ người dùng nội bộ, Platform Ops",
+    "owned_data_source": "Read_Model_Projections, Bulk_Jobs, Export_Requests, Notification_Digests",
+    "dependencies_source": "M01 đến M03, M14, M16, M18, M19, M20, M23",
+    "priority_source": "P0 cô lập 3 làn hàng đợi, đồng bộ phiên bản quyền, Ctrl+K và Split-View; thao tác hàng loạt có chạy thử và lưu trữ lạnh P1",
+    "source_line": 4874,
+    "implementation_status": "Not Implemented / repository not established"
   }
 ]
