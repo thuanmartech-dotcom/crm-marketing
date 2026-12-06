@@ -13,12 +13,13 @@
   - Mục `5.9` (`Consent_Logs` đầy đủ: `ENTITY-L2687`, dòng `2687–2702`), `5.13` (`ENTITY-L2783` `Assets`, `ENTITY-L2784`, `ENTITY-L2785`, `ENTITY-L2787` `Audit_Logs`), `5.14` (`Consent_Logs` index), `5.18` (`ENTITY-L2885`, `ENTITY-L2893`, auto-promote danh tính tạm dòng `2895`), `5.22.1` (`ENTITY-L3031` dòng `3021+`)
   - Mục `6.2` (`Bảo vệ dữ liệu & Download Gateway`, dòng `3114–3123`), `6.3` (`ĐẶC TẢ MODULE M20` & `Khung pháp lý Việt Nam — Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP`, dòng `3124–3175`, gồm commands L3143, audio/GPS L3166, không hứa `0s` L3172), `6.4` (`Lưu giữ, xóa và legal hold`, dòng `3176–3181`), `6.8` (HR/Payroll AI guard L3257–3259)
   - Chương `7` (`7.1 NFR05..12`, `7.3` trình tự Restore DR dòng `3294`), Chương `9`, Phụ lục `E.3` (`CR12`, dòng `4600`) & Phụ lục `A/F` (`U06`, `U15`, `U18`, `U21`, `U22`, `INT17`, `INT23`, `INT24`, `INT26`, `INT28`, `RV11`, `RV16`, `RV17`, `OC03`, `OC12`, `OC17`, `OC19`, `OC20`, `OC22`, `CX-U12`, `CX-U15`, `CX-U20`, `SEC03`, `SEC05`, `SEC-U03`, `SEC-U05`, `O03`, `O06`, `O08`).
-- **Status:** `Reviewed (CR-20261116-WAVE1-5-HARDENING Applied; CR-20261116-WAVE1-REVIEW-FIXES Applied); CR-20261116-SKILL-TEMPLATE-ALIGN` *(Đồng bộ hậu kiểm toán Luồng A `CR-20261116-WAVE1-RECONCILIATION`, nâng chuẩn Wave 1.5 `CR-20261116-WAVE1-5-HARDENING`, và rà soát Wave 1 `CR-20261116-WAVE1-REVIEW-FIXES`; mọi ca kiểm thử ứng dụng giữ trạng thái `Not Run`)*
+- **Status:** `Reviewed (CR-20261116-WAVE1-5-HARDENING Applied; CR-20261116-WAVE1-REVIEW-FIXES Applied; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT Applied); CR-20261116-SKILL-TEMPLATE-ALIGN` *(Đồng bộ hậu kiểm toán Luồng A `CR-20261116-WAVE1-RECONCILIATION`, nâng chuẩn Wave 1.5 `CR-20261116-WAVE1-5-HARDENING`, rà soát Wave 1 `CR-20261116-WAVE1-REVIEW-FIXES`, và nâng chuẩn Bước 20b-2 User Flow 2 tầng & 5 chuẩn BA v2 theo `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`; mọi ca kiểm thử ứng dụng giữ trạng thái `Not Run`)*
 - **Approved_Scope:** `Wave 1/1.5 M20 Privacy, Consent, Suppression, Retention & AI Gateway (M20-F01..08, C20)`
 - **Approved_By:** `Chủ dự án`
-- **Decision_Ref:** `CR-20261116-WAVE1-5-HARDENING; CR-20261116-WAVE1-REVIEW-FIXES; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M03-INBOX-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; DEC-20261118-WAVE1-2-GRILL-ME; CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; CR-20261122-M09-AR-FINANCE-ALIGNMENT; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M17-BUDGET-FUNDING-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; CR-20261205-WAVE5-CLOSING-ALIGNMENT`
-- **Approved_At:** `2026-11-16` *(đồng bộ SSoT `Channel_Identities` `M01`, `Legal_Hold` `M03` & `M02`: `2026-11-17`; bổ sung `M13` `APPOINTMENT` & khóa dòng `Lane 3` `SELECT ... FOR UPDATE`: `2026-11-18`; đồng bộ additive `M12` VoC/CSAT/Recovery/CAPA `Rule 4b & INV-27`: `2026-11-22`; đồng bộ đóng Wave 4 `GM4-05`: `2026-11-23`)*
-- **Change Proposal & ADRs liên quan:** `CR-20261116-WAVE1-5-HARDENING`, [CR-20261116-WAVE1-REVIEW-FIXES.md](../changes/archive/CR-20261116-WAVE1-REVIEW-FIXES.md) (đồng bộ cùng [CR-20261116-WAVE1-RECONCILIATION.md](../changes/archive/CR-20261116-WAVE1-RECONCILIATION.md)), [CR-20261117-M01-SL02-ALIGNMENT.md](../changes/archive/CR-20261117-M01-SL02-ALIGNMENT.md), [CR-20261117-M03-INBOX-ALIGNMENT.md](../changes/archive/CR-20261117-M03-INBOX-ALIGNMENT.md), [CR-20261117-M02-PIPELINE-ALIGNMENT.md](../changes/archive/CR-20261117-M02-PIPELINE-ALIGNMENT.md), [CR-20261118-M03-THREAD-REVISION-SEND-GUARD.md](../changes/archive/CR-20261118-M03-THREAD-REVISION-SEND-GUARD.md), [CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md](../changes/archive/CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md), [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-008](../../01-architecture/decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md).
+- **Decision_Ref:** `CR-20261116-WAVE1-5-HARDENING; CR-20261116-WAVE1-REVIEW-FIXES; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M03-INBOX-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; DEC-20261118-WAVE1-2-GRILL-ME; CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; CR-20261122-M09-AR-FINANCE-ALIGNMENT; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M17-BUDGET-FUNDING-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; CR-20261205-WAVE5-CLOSING-ALIGNMENT; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`
+- **Approved_At:** `2026-11-16` *(đồng bộ SSoT `Channel_Identities` `M01`, `Legal_Hold` `M03` & `M02`: `2026-11-17`; bổ sung `M13` `APPOINTMENT` & khóa dòng `Lane 3` `SELECT ... FOR UPDATE`: `2026-11-18`; đồng bộ additive `M12` VoC/CSAT/Recovery/CAPA `Rule 4b & INV-27`: `2026-11-22`; đồng bộ đóng Wave 4 `GM4-05`: `2026-11-23`; đồng bộ Bước 20b-2 User Flow 2 tầng & BA v2: `2026-12-06`)*
+- **Implementation_Complexity:** `L` *(12 thực thể SSoT gồm 7 bảng `Nhóm B-Governance-Sensitive`, 2 khóa HMAC độc lập đa phiên bản trên 6 bảng, 5+1 bảng PITR/WAL & `DR Startup Fence` 5 bước đảo thứ tự, `INV-27` xóa đa chủ thể trên `Lane 3`, `AI Data Gateway` + DLP server-side + `Placeholder_Vault` & cổng `SEC03`. **Phương án cắt gọn `MVP Thin-Slice` (`SL00/SL01` & `ADR-010`):** triển khai `SL00` với đủ 12 bảng trên `1` cụm Managed PostgreSQL 16 + Cloud KMS/Vault duy nhất, giữ toàn bộ tham chiếu sang `M01/M03/M19` ở dạng UUID logical reference chờ gắn Physical FK tại `SL02`, khởi tạo đồng bộ `hmac_key_version = 'v1'` cho cả 2 khóa, mở trước `M20-F01/02/04/05/06/08` + `SEC03` ở `SL00–SL01`, kích hoạt cổng chặn gửi đa kênh `M20-F03` tại `SL02`, và giữ `M20-F07` AI Gateway ở chế độ `Fail-Closed` chờ `SL07`)*
+- **Change Proposal & ADRs liên quan:** `CR-20261116-WAVE1-5-HARDENING`, [CR-20261116-WAVE1-REVIEW-FIXES.md](../changes/archive/CR-20261116-WAVE1-REVIEW-FIXES.md) (đồng bộ cùng [CR-20261116-WAVE1-RECONCILIATION.md](../changes/archive/CR-20261116-WAVE1-RECONCILIATION.md)), [CR-20261117-M01-SL02-ALIGNMENT.md](../changes/archive/CR-20261117-M01-SL02-ALIGNMENT.md), [CR-20261117-M03-INBOX-ALIGNMENT.md](../changes/archive/CR-20261117-M03-INBOX-ALIGNMENT.md), [CR-20261117-M02-PIPELINE-ALIGNMENT.md](../changes/archive/CR-20261117-M02-PIPELINE-ALIGNMENT.md), [CR-20261118-M03-THREAD-REVISION-SEND-GUARD.md](../changes/archive/CR-20261118-M03-THREAD-REVISION-SEND-GUARD.md), [CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md](../changes/archive/CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md), `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`, [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-008](../../01-architecture/decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md).
 - **Domain Owner & Vai trò chịu trách nhiệm:**
   - **Accountable Business Role:** Privacy Owner / Pháp chế & Chủ dự án (`Owner`).
   - **Operational Executors:** Data Steward (`M01`), Integration Operator (`M19`), Finance/Legal Approver (xác nhận `Legal_Hold` chứng từ `M08/M09`/`M16`), Security/DR Ops (`M23`).
@@ -93,7 +94,9 @@
 
 ## 3. Hành vi
 
-### 3.0A. Tổng quan Cơ chế Hoạt động của Module `M20` (`Executive & Business Walkthrough`)
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng của Module `M20` (`Executive & Business Walkthrough`)
+
+#### 3.0A.1. Kiến trúc Luồng Xử lý & Cổng Nền tảng
 
 Trong toàn bộ hệ thống CRM, nếu `M14` là *"Trạm kiểm soát nhân viên nội bộ ai được xem gì"*, thì **`M20` là "Trạm Kiểm soát Pháp lý Dữ liệu Cá nhân & Chống Làm phiền Khách hàng"**. `M20` đảm bảo doanh nghiệp tuân thủ Luật Bảo vệ dữ liệu cá nhân của Việt Nam (`Luật số 91/2025/QH15` và `Nghị định 356/2025/NĐ-CP`) đồng thời bảo vệ uy tín thương hiệu qua **4 vòng kiểm soát khép kín**:
 
@@ -105,20 +108,20 @@ Trong toàn bộ hệ thống CRM, nếu `M14` là *"Trạm kiểm soát nhân v
 ```mermaid
 flowchart TD
     subgraph Ingest["1. ĐẦU VÀO: MỤC ĐÍCH & SỰ ĐỒNG Ý (M20-F01, F02)"]
-        F01["M20-F01: Phê duyệt Mục đích Xử lý<br/>(Đăng ký kênh/AI mới vào Processing_Records)"]
-        F02["M20-F02: Ghi nhận & Rút Consent<br/>(Lưu bằng chứng theo SĐT/Email + Mục đích)"]
+        F01["M20-F01: Phê duyệt Mục đích Xử lý - Đăng ký kênh hoặc AI mới vào Processing_Records"]
+        F02["M20-F02: Ghi nhận và Rút Consent - Lưu bằng chứng theo SĐT/Email và Mục đích"]
         F01 --> F02
     end
 
     subgraph Gate["2. GÁC CỔNG THỜI GIAN THỰC (M20-F03, F07)"]
-        F03["M20-F03: Cổng Chặn Gửi (Suppression Gate)<br/>(Kiểm tra lúc Xếp hàng VÀ ngay giây Phát tin)"]
-        F07["M20-F07: Cổng Kiểm soát AI & Vendor<br/>(Chặn vendor chưa duyệt + Tự động che SĐT/CCCD)"]
+        F03["M20-F03: Cổng Chặn Gửi (Suppression Gate) - Kiểm tra lúc Xếp hàng và ngay giây Phát tin"]
+        F07["M20-F07: Cổng Kiểm soát AI và Vendor - Chặn vendor chưa duyệt và tự động che SĐT/CCCD"]
     end
 
     subgraph Lifecycle["3. QUYỀN CHỦ THỂ, LƯU GIỮ & SỰ CỐ (M20-F04, F05, F06, F08)"]
-        F04["M20-F04: Tiếp nhận Yêu cầu Xem/Sửa/Xóa<br/>(Không lộ hồ sơ trước khi xác minh danh tính)"]
-        F05["M20-F05: Tính Hạn Pháp lý (Deadline Engine)<br/>(Không tự reset hạn khi xác minh trễ)"]
-        F06["M20-F06: Xóa phân tầng & Sổ Xóa HMAC<br/>(Xóa MKT/Chat + Khóa Legal Hold Kế toán + Chống hồi sinh sau Restore)"]
+        F04["M20-F04: Tiếp nhận Yêu cầu Xem/Sửa/Xóa - Không lộ hồ sơ trước khi xác minh danh tính"]
+        F05["M20-F05: Tính Hạn Pháp lý (Deadline Engine) - Không tự reset hạn khi xác minh trễ"]
+        F06["M20-F06: Xóa phân tầng và Sổ Xóa HMAC - Xóa MKT/Chat, khóa Legal Hold và chống hồi sinh sau Restore"]
         F08["M20-F08: Ứng phó Sự cố Dữ liệu (Data Incident)"]
         F04 --> F05 --> F06
     end
@@ -127,6 +130,51 @@ flowchart TD
     F01 --> F07
     F06 --> F03
 ```
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`Tầng 1 — UF-M20-01`) & Bảng Truy vết
+
+Sơ đồ hành trình người dùng tổng quan **`UF-M20-01`** phân vai đầy đủ giữa `Chủ thể dữ liệu / Khách hàng`, `Privacy Owner / Compliance Officer / Data Steward / Finance-Legal`, `Module gửi tin & AI (M03/M04/M06/M12/M18/M19)` và `Hệ thống M20`, liên kết tới 2 sơ đồ chi tiết Tầng 2 (`UF-M20-02` tại `§3.4` và `UF-M20-03` tại `§3.7`) cùng 4 Domain Events trên [C20](../contracts/M20-SUPPRESSION-PRIVACY-GATE.md):
+
+```mermaid
+flowchart TD
+    subgraph SG_SUBJ["Vai trò: Chủ thể Dữ liệu / Khách hàng (/ext & Kênh ngoài)"]
+        S00(["Bắt đầu: Bấm Unsubscribe, rút Consent, gửi yêu cầu DSAR hoặc khiếu nại lộ dữ liệu"]) --> S01["S01: Gửi rút Consent (POST /v1/consents/revoke), Unsubscribe 1-click hoặc nộp DSAR Zero-Disclosure (M20-F02/03/04) [MASTER]"]
+    end
+
+    subgraph SG_PRIV["Vai trò: Privacy Owner, Compliance Officer, Data Steward & Finance/Legal (AGENCY)"]
+        S02["S02: Tạo & Duyệt Processing_Records, Policies (Deadline/Retention), Vendor_Data_Flows & Legal_Holds (M20-F01/05/06/07) [MASTER/PROPOSED]"]
+        S03["S03: Báo cáo, Cô lập & Xác nhận Data_Incidents giữ nguyên awareness_at (M20-F08) [MASTER]"]
+    end
+
+    subgraph SG_CALL["Vai trò: Sales/CSKH/MKT, AI M06, BI M18, M19 Outbox & Download Gateway SEC03"]
+        S04["S04: Yêu cầu gửi tin đa kênh, chuyển dữ liệu AI/Vendor hoặc tải tệp nhạy cảm SEC03 (M20-F03/06/07) [MASTER/PROPOSED]"]
+    end
+
+    subgraph SG_M20["Hệ thống: M20 & Cổng Nền tảng (C20 / M14 / M23 / DR Fence)"]
+        S01 --> G01{"G01: Đủ O03/Policy ACTIVE, đúng scope AGENCY vs CLIENT (Nhóm B-Gov) & CAS?"}
+        S02 --> G01
+        S03 --> G01
+        S04 --> G01
+        G01 -- "Vi phạm Policy/Scope/CAS (403/422/409)" --> B01[["B01: Chặn Fail-Closed - Giữ nguyên Draft form & hạn gốc; Privacy Owner/Steward gỡ kẹt"]]
+        G01 -- "Hợp lệ" --> W01{{"W01: Khúc 1 Đồng bộ - Commit Consent/Suppression (200/202), Nhận DSAR hoặc Mở Incident"}}
+        W01 --> S05["S05: Xử lý DSAR, Xóa Phân tầng INV-27 & Legal Hold (Xem chi tiết UF-M20-02 tại §3.4)"]
+        W01 --> S06["S06: Cổng Gửi tin 5 bước & AI/Vendor DLP + Placeholder Vault (Xem chi tiết UF-M20-03 tại §3.7)"]
+        W01 -. "Bàn giao: C20.EndpointSuppressed / SubjectErasureExecuted / LegalHoldChanged / DataIncidentEscalated" .-> S07["S07: Khúc 2 Bất đồng bộ - M19 hủy queue, Lane 3 xóa PII, M14 khóa Hold, SEC03 & DR Gate 6 bảng PITR"]
+    end
+
+    S05 --> S99(["Kết thúc: Chặn gửi/AI an toàn, Xóa sạch ngoài Hold, Tải file SEC03 sạch & Ghi Audit bất biến"])
+    S06 --> S99
+    S07 --> S99
+```
+
+| Flow / Bước | Vai trò & Bề mặt | M20-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-M20-01 / S02` | `Privacy Owner`, `Compliance Officer`, `Finance/Legal Approver` (`AGENCY`) | `M20-F01`, `M20-F05`, `M20-F06`, `FR41`, `O06`, `C20` (`Processing_Records`, `Legal_Deadline_Policies`, `Retention_Policies`, `Legal_Holds`) | `[MASTER]`, `[PROPOSED]`, `[OPEN-GAP: GAP-06, GAP-M14-02, GAP-M20-01, GAP-M20-02]` | `M20-AC02`, `M20-AC03`, `OC03`, `FR41`, `P-T35`, `P-T38`, `H-T47`, `RV16`, `RV17` *(Not Run)* |
+| `UF-M20-01 / S01` | Chủ thể dữ liệu / Khách hàng (`/ext`), `CSKH/Sales`, `Webhook`, `Expire Worker` *(Chạy nền `ExpireConsentSweep` & `M19.MessageReceiptUpdated` — tác động tại `S01/S07`)* | `M20-F02`, `M20-F03`, `FR02`, `CONTRACT-L0268`, `SEC05`, `C20` (`M20.EndpointSuppressed`) | `[MASTER]`, `[PROPOSED]` (`ADR-007`), `[OPEN-GAP: GAP-M20-03, GAP-M20-04, GAP-M20-10]` | `M20-AC01`, `CX-U20`, `CR12`, `U06`, `OC12`, `U15`, `INT17`, `OC17`, `U18`, `RV11`, `OC22`, `SEC-U05` *(Not Run)* |
+| `UF-M20-01 / S03` | `Security/Privacy Owner`, `M23-F08`, `Customer/Partner` (`CX-U12`), Nhân viên | `M20-F08`, `C20` (`M20.DataIncidentEscalated`, `Data_Incidents`) | `[MASTER]`, `[PROPOSED]` (`ADR-007`), `[OPEN-GAP: GAP-M20-08, GAP-M20-09]` | `M20-AC02`, `RV16`, `CX-U12`, `INT24`, `U21`, `INT26` *(Not Run)* |
+| `UF-M20-01 / S04, G01, B01, W01, S07` | Hệ thống `M20`, `Download Gateway SEC03`, `M14`, `M19`, `M23-F12`, `M24` *(Chạy nền Retention Sweep, `SEC03`, `DR Startup Fence` 5 bước — tác động tại `S04/S07`)* | `M20-F06`, `SEC03`, `FR37`, `C20 §2.3–2.4` (`EvaluateAssetDownloadPrivacyGate`, `VerifyPostRestoreComplianceGate`) | `[MASTER]`, `[PROPOSED]` (`ADR-006`, `ADR-007`), `[OPEN-GAP: GAP-M20-02, GAP-M20-03]` | `SEC-U03`, `SEC03`, `U16`, `U21`, `INT26`, `OC19`, `NFR06`, `INT23`, `NFR05`, `NFR07`, `NFR10`, `NFR11`, `NFR12` *(Not Run)* |
+| `UF-M20-02 / R00..R15, R99` | Chủ thể dữ liệu, `Data Steward`, `Privacy Owner`, `Owner/CEO`, `Finance/Legal Approver`, `Lane 3` Erasure Worker | `M20-F04`, `M20-F05`, `M20-F06`, `UC11`, `C20` (`M20.SubjectErasureExecuted`, `M20.LegalHoldChanged`, `INV-27`) | `[MASTER]`, `[PROPOSED]` (`DEC-20261118-WAVE1-2-GRILL-ME` `GM-05`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`), `[OPEN-GAP: GAP-M20-01, GAP-M20-02, GAP-M20-03]` | `M20-AC02`, `M20-AC03`, `RV16`, `OC03`, `U15`, `INT26`, `U21`, `NFR12`, `SEC-U03`, `H-T47` *(Not Run)* |
+| `UF-M20-03 / E00..E18, E99` | `M03/M04/M12/M19`, `M06 AI`, `M18 BI`, `M21`, `UI Session`, `Privacy Owner`, `Data Steward`, `Marketing` | `M20-F03`, `M20-F07`, `FR09`, `FR13`, `FR34`, `SEC05`, `C20 §2.1–2.2B` (`EvaluateOutboundCompliance`, `EvaluateVendorAndAiTransfer`, `DetokenizePlaceholderVault` `C20-P02B`) | `[MASTER]`, `[PROPOSED]` (`DEC-20261205-WAVE5-GRILL-ME`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`), `[OPEN-GAP: GAP-M20-04, GAP-M20-05, GAP-M20-06, GAP-M20-07]` | `M20-AC01`, `M20-AC03`, `SEC-U05`, `FR34`, `U15`, `INT17`, `OC17`, `U18`, `U22`, `INT28`, `OC20`, `M06-F01`, `RV17`, `CX-U15`, `INT24` *(Not Run)* |
 
 ---
 
@@ -256,6 +304,45 @@ stateDiagram-v2
 - **Xử lý Đồng thời, Idempotency & Side Effects:**
   - Dùng `Idempotency-Key` khi tiếp nhận; mọi chuyển trạng thái dùng `expected_version` (`409 CONFLICT_VERSION`); tự động tạo `Task` ở `M16` khi thiếu thông tin định danh và ghi `Audit_Logs` (`M23-F06`).
 
+#### Luồng chi tiết Tầng 2 (`UF-M20-02` — Xử lý Yêu cầu Quyền Chủ thể `Privacy_Requests` & Xóa Phân tầng `INV-27` + `Legal_Hold`)
+
+```mermaid
+flowchart TD
+    subgraph SG_DSAR_IN["Vai trò: Chủ thể Dữ liệu & Data Steward (Zero-Disclosure Intake)"]
+        R00(["Bắt đầu: Nộp yêu cầu ACCESS / RECTIFY / ERASE / RESTRICT / WITHDRAW_CONSENT"]) --> R01["R01: ReceivePrivacyRequest -> RECEIVED, khóa received_at, mở kể cả khi O03 = NULL (gán Owner/CEO) & Zero-Disclosure [MASTER]"]
+        R01 --> R02{"R02: StartIdentityVerification -> VALIDATING_IDENTITY - Danh tính hợp lệ?"}
+        R02 -- "Thất bại / Giả mạo / Quá hạn" --> R03[["R03: REJECTED_UNVERIFIED - Không lộ hồ sơ, giữ Audit; Chủ thể nộp lại kèm chứng cứ hợp lệ"]]
+    end
+
+    subgraph SG_DSAR_PROC["Vai trò: Privacy Owner / Pháp chế & Deadline Engine (M20-F04/05/06)"]
+        R02 -- "Hợp lệ (CAS expected_version)" --> R04["R04: IN_PROGRESS - Khóa valid_request_received_at (cấm reset RV16), tính hạn từ Legal_Deadline_Policies ACTIVE hoặc MANUAL_DEADLINE_REQUIRED [OPEN-GAP: GAP-M20-01]"]
+        R04 --> R05{"R05: Gia hạn có thông báo, Từ chối theo luật hay Thực thi yêu cầu?"}
+        R05 -. "409 CONFLICT_VERSION (giữ Draft phản hồi/quyết định & tải lại bản mới)" .-> R04
+        R05 -- "Cần thêm thời gian" --> R06{{"R06: EXTENDED_WITH_NOTICE - Giữ hạn gốc + lưu extension_notice_evidence_ref"}}
+        R06 -- "Có căn cứ pháp luật" --> R07(["Kết thúc: REFUSED_BY_LAW - Lưu legal_refusal_basis & chữ ký Privacy Owner"])
+        R05 -- "Có căn cứ từ chối" --> R07
+        R05 -- "ACCESS / RECTIFY / RESTRICT" --> R08["R08: Xuất JSON/CSV qua SEC03 (NFR12), đẩy sửa M01/M22 hoặc khóa RESTRICTED_PROCESSING"]
+        R06 -- "ACCESS / RECTIFY / RESTRICT" --> R08
+        R05 -- "ERASE (ExecuteSubjectErasure)" --> R09{"R09: Kiểm chế độ TEAM: verified_by != executed_by (Maker != Checker)?"}
+        R06 -- "Thực thi ERASE" --> R09
+        R09 -- "Vi phạm Maker == Checker" --> R10[["R10: Chặn 403 MAKER_CHECKER_VIOLATION - Giữ nguyên ca IN_PROGRESS & Draft quyết định; Privacy Owner khác vào duyệt thực thi"]]
+    end
+
+    subgraph SG_INV27["Khúc 2 Bất đồng bộ: Lane 3 Erasure (INV-27) & Multi-Legal Hold"]
+        R09 -- "Đạt Maker != Checker" --> R11{{"R11: Ghi Deletion_Ledger (Nhóm C PITR, deletion_ledger_hmac_key, tách AGENCY vs CLIENT OC03) & phát M20.SubjectErasureExecuted"}}
+        R11 -. "Bàn giao: C20.SubjectErasureExecuted (erased_subject_refs[])" .-> R12["R12: Lane 3 (privacy_erasure_system_role) chạy SELECT ... FOR UPDATE scrub Nhóm A Content-Immutable, giữ content_sha256 gốc & tính redacted_content_sha256 [PROPOSED]"]
+        R12 --> R13{"R13: Bản ghi có vướng active_legal_hold_ids[] hoặc lưu trữ kế toán?"}
+        R13 -- "Không vướng Hold" --> R99(["Kết thúc: COMPLETED - Hoàn tất cung cấp/sửa/hạn chế hoặc đã xóa/ẩn danh sạch + thu hồi Export/Vault/Cache"])
+        R13 -- "Đang vướng Legal_Hold" --> R14{{"R14: PARTIALLY_COMPLETED_LEGAL_HOLD - Khóa RESTRICTED_LEGAL_HOLD (C20.LegalHoldChanged) & ghi pending_erasure_ledger_ids[]"}}
+        R14 -. "Finance/Legal ReleaseLegalHold -> mảng hold rỗng" .-> R15["R15: Tự động quét xóa bù pending_erasure_ledger_ids[] & Privacy Owner đóng COMPLETED"]
+        R15 --> R99
+    end
+
+    R08 --> R99
+```
+
+- **Bảo toàn công sức & Xử lý `409 CONFLICT_VERSION` (`UF-M20-02`):** Trên mọi lệnh chuyển trạng thái có CAS `expected_version` (`R02 -> R04`, `R05 -> R06/R07/R08/R09`, `R14 -> R15`), nếu phát sinh **`409 CONFLICT_VERSION`** do hai tác nhân thao tác đồng thời, hệ thống bảo toàn nguyên vẹn `Draft` nội dung phản hồi, `extension_reason`, `legal_refusal_basis` hoặc quyết định đang soạn của `Privacy Owner / Data Steward`, tải lại phiên bản mới nhất của `Privacy_Requests` để rà soát và gửi lại mà không mất dữ liệu nhập tay; tương tự tại `R10` (`403 MAKER_CHECKER_VIOLATION`), ca giữ nguyên `IN_PROGRESS` chờ `Privacy Owner` độc lập khác duyệt thực thi.
+
 ---
 
 ### 3.5. `M20-F05` — Tính Hạn Xử lý Nghĩa vụ Pháp lý (`Legal Deadline & Obligation Engine`)
@@ -321,6 +408,35 @@ stateDiagram-v2
   3. `[MASTER]` + `[PROPOSED]` **Ubiquitous (`6.3 L3174`, `6.8 L3257–3259`, `U22`, `INT28`, `OC20`, `decision_ref: DEC-20261205-WAVE5-GRILL-ME`):** `M20-F07` chỉ áp dụng rule chặn ngay `BLOCK (PROHIBITED_DATA_CLASS_INCLUDED)` cho `NATIONAL_ID_CCCD`, `BANK_ACCOUNT_OR_PAYMENT`, `HRM_PAYROLL` đối với **`feature_code IN ('AI_SUMMARY', 'AI_DRAFT', 'AI_SUGGEST', 'AI_TRANSCRIBE', 'AI_RAG_QUERY')`** (kèm bắt buộc **server-side DLP scanner** với AI prompt trên cả đơn nguồn lẫn mảng tùy chọn `source_segments[]`), còn `M18_CLOSED_LOOP_ADS_EXPORT` / `M19_EXTERNAL_WEBHOOK` / `REMOTE_VENDOR_API` đánh giá qua whitelist `allowed_data_classes` + `dpa_signed_ref` + `Processing_Records == ACTIVE`. Bắt buộc gắn `untrusted_data_fenced = true` cho dữ liệu khách hàng/file ngoài (`U22`, `AI_PROMPT_TOOL_POLICY_BLOCKED`), phối hợp `M14.CompileScopeFilter` (`OC20`), hỗ trợ mảng additive `source_segments[]` gắn đúng `(source_resource_type, source_resource_id)` từng token trong `Placeholder_Vault`, và ép `DetokenizePlaceholderVault` giữ cứng `vault.actor_id == caller_id` + `M14.EvaluateAccessDecision` lên đúng `(source_resource_type, source_resource_id)` (Reviewer khác `acting_user` giữ `[PII_REDACTED]` trong bản nháp và mở nguồn trực tiếp qua `C14`; `TTL` `[OPEN-GAP: GAP-M20-06]`).
 - **Xử lý Đồng thời, Idempotency & Side Effects:**
   - Mỗi phiên ẩn danh gắn `session_correlation_id`; hết TTL tự xóa vĩnh viễn dòng `Placeholder_Vault`. Ghi `Audit_Logs` mỗi lần bị chặn `BLOCK` để `M23-F08` theo dõi tấn công prompt injection.
+
+#### Luồng chi tiết Tầng 2 (`UF-M20-03` — Cổng `EvaluateOutboundCompliance` 5 Bước, `EvaluateVendorAndAiTransfer` DLP/TIA & `C20-P02B DetokenizePlaceholderVault`)
+
+```mermaid
+flowchart TD
+    subgraph SG_OUT["Nhánh A: EvaluateOutboundCompliance 5 Bước (M20-F03 - M03/M04/M12/M19)"]
+        E00(["Bắt đầu A: Gửi tin ENQUEUE_PREVIEW / DISPATCH_AUTHORITATIVE kèm endpoint_hashes_by_version[]"]) --> E01{"E01: Bước 1 - Đủ khóa HMAC (ACTIVE + VERIFY_ONLY) & Không khớp Deletion_Ledger / Endpoint_Suppressions?"}
+        E01 -- "Thiếu khóa xoay vòng" --> E02[["E02: BLOCK (MISSING_HMAC_KEY_VERSION) - Giữ Draft; Platform Ops nạp đủ phiên bản khóa"]]
+        E01 -- "Bị Suppression / Đã xóa" --> E03[["E03: BLOCK (OUTBOUND_SUPPRESSED_*) - Marketing/Import bị 403 IMMUTABLE; Chỉ Privacy Owner/Steward gọi FR34 VerifyAndRelease có chứng cứ"]]
+        E01 -- "Sạch Suppression" --> E04{"E04: Bước 2-3 - Processing_Records ACTIVE & Phân tách Marketing vs Transactional?"}
+        E04 -- "Marketing thiếu Consent GRANTED / Purpose chưa ACTIVE" --> E05[["E05: BLOCK (PRIVACY_PURPOSE_UNAPPROVED / NO_CONSENT) - Giữ Draft; Khách phải opt-in có bằng chứng"]]
+        E04 -- "Marketing hợp lệ hoặc Transactional Ticket/HĐ (OC17)" --> E06{"E06: Bước 4-5 - Không vướng Hold/Restrict & Sender Profile (SPF/DKIM/DMARC) hợp lệ?"}
+        E06 -- "Lỗi Sender / Restrict" --> E07[["E07: BLOCK (SENDER_PROFILE_UNVERIFIED / RESTRICTED) - Giữ Draft; Ops xác thực đầu gửi"]]
+        E06 -- "Đạt đủ 5 bước" --> E08(["Kết thúc A: ALLOW - Bàn giao M19 phát tin ra kênh ngoài"])
+    end
+
+    subgraph SG_AI["Nhánh B: EvaluateVendorAndAiTransfer & C20-P02B DetokenizePlaceholderVault (M20-F07)"]
+        E09(["Bắt đầu B: M06/M18/M19/M21 gọi EvaluateVendorAndAiTransfer (đơn nguồn hoặc source_segments[])"]) --> E10{"E10: Processing ACTIVE, Vendor APPROVED (No-Train != ZDR RV17) & đủ hồ sơ TIA 60 ngày Luật 91/2025/QH15 + NĐ 356/2025/NĐ-CP [OPEN-GAP: GAP-M20-07]?"}
+        E10 -- "Thiếu duyệt / Thiếu ZDR hoặc TIA" --> E11[["E11: BLOCK (VENDOR_TRANSFER_POLICY_BLOCKED) + fallback_manual_mode - Giữ Draft soạn tay; Privacy Owner duyệt Vendor Flow"]]
+        E10 -- "Đạt hồ sơ Vendor" --> E12{"E12: Phân nhánh AI_* (M06 + DLP Server-Side) vs Tích hợp Whitelist (M18/M19)"}
+        E12 -- "AI_* dính CCCD/Bank/Payroll, Prompt Injection hoặc M18/M19 ngoài Whitelist" --> E13[["E13: BLOCK (PROHIBITED_DATA_CLASS_INCLUDED / AI_PROMPT_TOOL_POLICY_BLOCKED) + Alert M23-F08; Giữ Draft để sửa bỏ dữ liệu cấm"]]
+        E12 -- "Whitelist M18/M19 đạt allowed_data_classes + DPA" --> E18(["Kết thúc B1: 200 ALLOW - Truyền thẳng tích hợp nghiệp vụ M18/M19 (không đi qua Placeholder_Vault)"])
+        E12 -- "AI_* (M06) sạch DLP" --> E14["E14: Rào untrusted_data_fenced = true & Lưu PII tạm vào Placeholder_Vault gắn actor_id + TTL [OPEN-GAP: GAP-M20-06]"]
+        E14 -. "UI Session / M06 gọi C20-P02B DetokenizePlaceholderVault" .-> E15{"E15: Còn TTL, vault.actor_id == caller_id & M14.EvaluateAccessDecision ALLOW trên nguồn?"}
+        E15 -- "Hết TTL" --> E16[["E16: 410 VAULT_TOKEN_EXPIRED - Giữ [PII_REDACTED]; Người dùng mở trực tiếp hồ sơ nguồn qua C14"]]
+        E15 -- "Khác actor hoặc mất quyền M14" --> E17[["E17: 403 AUTH_VAULT_ACTOR_MISMATCH / AUTH_RBAC_FORBIDDEN - Reviewer giữ [PII_REDACTED] trong draft & xem nguồn bằng quyền C14"]]
+        E15 -- "Khớp 100%" --> E99(["Kết thúc B2: 200 OK - Giải mã đúng phiên UI người gọi AI"])
+    end
+```
 
 ---
 
@@ -441,6 +557,23 @@ erDiagram
 | `POST /v1/privacy/incidents`, `.../assess`, `.../confirm` (`Report/Assess/ConfirmDataIncident`) | `Security/Privacy Owner`, `M23-F08` | Khóa `detected_at` & `awareness_at`; lưu `affected_vendor_flow_ids[]`/`affected_connection_ids[]`; gắn `Legal_Hold`; `Confirm` cấm reset hạn (`RV16`), không lộ mục tiêu nếu `CX-U12` chưa xác minh; CAS `expected_version` | `201/200` + phát `M20.DataIncidentEscalated`; `409 CONFLICT_VERSION` |
 | `GET /v1/privacy/{consents\|suppressions\|requests\|legal-holds\|incidents\|vendor-flows\|policies}` | Vai trò được cấp quyền `M14-F04` | Buộc qua `CompileScopeFilter` + RLS `Nhóm B-Governance-Sensitive` (`OC03`, `ADR-002:41`, `ADR-004:35`: bản ghi `workspace_id IS NULL` gồm cả `Legal_Deadline_Policies` & `Retention_Policies` chỉ mở cho `app.current_workspace_type IN ('AGENCY', 'SYSTEM')`, chặn `CLIENT` đọc trực tiếp); masking PII thô cho vai trò không phải `Privacy Owner` | `200 OK` (paginated, correlation_id) |
 
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm (`Role × Action × Scope × Field Masking`)
+
+Khóa ranh giới BOPLA, `Nhóm B-Governance-Sensitive` (`ADR-002:41`, `ADR-004:35`, `OC03`) và nguyên tắc `Zero-Disclosure` trên toàn bộ thực thể quản trị dữ liệu cá nhân của `M20`:
+
+| Vai trò Nghiệp vụ | Hành động / Command | Phạm vi Dữ liệu (`Scope`) | Trường Che (`Field Masking`) & Non-Disclosure | Điều kiện Duyệt kép / Ngoại lệ (`M23`) |
+|---|---|---|---|---|
+| `Privacy Owner` | Phê duyệt `Processing_Records`, `Legal_Deadline_Policies`, `Retention_Policies`, `Vendor_Data_Flows`, điều phối `Privacy_Requests` (`Assign/Extend/Refuse/Fulfill/ExecuteSubjectErasure/Close`), `VerifyAndReleaseEndpointSuppression` (`FR34`), quản trị `Legal_Holds` & `Data_Incidents` | Toàn `Tenant` (`AGENCY` & `CLIENT` trong vai trò `Controller`/`Processor` hợp lệ; đọc `Nhóm B-Governance-Sensitive` `workspace_id IS NULL`) | Không đọc plaintext `Placeholder_Vault.original_value_encrypted` của actor khác (`403 AUTH_VAULT_ACTOR_MISMATCH`); không ghi plaintext PII vào `Deletion_Ledger` / `Audit_Logs` (`Redact-Before-Insert`); tuân thủ `Zero-Disclosure` khi DSAR chưa qua `VALIDATING_IDENTITY` | Ở chế độ `TEAM`, `ExecuteSubjectErasure` bắt buộc **`Maker != Checker` (`verified_by != executed_by`, vi phạm trả `403 MAKER_CHECKER_VIOLATION`)**; cấm Bulk Delete (`M24-F03`); kích hoạt policy chặn nếu `O03 = NULL` (`422 POLICY_UNCONFIGURED_PRIVACY_OWNER`) |
+| `Compliance Officer` | Tạo & rà soát `Processing_Records`, `Legal_Deadline_Policies`, `Retention_Policies`, `Vendor_Data_Flows` (`DRAFT -> REVIEWED`), rà soát hồ sơ `TIA 60 ngày` (Luật `91/2025/QH15` & `NĐ 356/2025/NĐ-CP`), kiểm tra `Data_Incidents` & `Deletion_Ledger` | `Workspace AGENCY` & bảng quản trị `Nhóm B-Governance-Sensitive` trong `Tenant` | Chỉ đọc `endpoint_masked` / `endpoint_lookup_hash` (che PII gốc khi không có thẩm quyền xử lý DSAR trực tiếp); cấm đọc `Placeholder_Vault` của actor khác; cấm `UPDATE/DELETE` trên `Consent_Logs` & `Deletion_Ledger` (`Nhóm C`) | Không tự duyệt chuyển `REVIEWED -> ACTIVE / APPROVED` nếu không giữ vai trò `Privacy Owner` độc lập (`Maker != Checker` ở `TEAM`) |
+| `Data Steward` | Tiếp nhận & xác minh danh tính `Privacy_Requests` (`StartIdentityVerification`, `VerifyAndScopeRequest`), đối soát `Consent_State` khi `Merge/Undo Merge` (`M01`), khôi phục endpoint có bằng chứng `VerifyAndReleaseEndpointSuppression` (`FR34`) | `Workspace AGENCY` (và `CLIENT` được phân công quản trị dữ liệu) | Chặn tiết lộ sự tồn tại hồ sơ khách ở `RECEIVED / VALIDATING_IDENTITY`; che trường nhạy cảm ngoài phạm vi xác minh; cấm xóa cứng hay dùng phép `OR` mở rộng consent khi `Merge` | `VerifyAndReleaseEndpointSuppression` bắt buộc có `evidence_ref` + CAS `expected_version` (`FR34`); không tự thực thi `ExecuteSubjectErasure` cho chính ca mình vừa `verified_by` ở chế độ `TEAM` |
+| `Finance / Legal Approver` | Đặt, gia hạn rà soát và giải phóng `Legal_Holds` (`PlaceOrReleaseLegalHold`, `ReviewLegalHold`) trên chứng từ hợp đồng/tài chính/tranh chấp (`M08/M09/M10/M16/M17/M22...`) | `Workspace AGENCY` & tài nguyên thuộc phạm vi `Legal_Entity` / tranh chấp được giao | Chỉ xem metadata `Privacy_Requests` phần liên quan đối tượng bị hold; không truy xuất gói `ACCESS` xuất cho chủ thể hay nội dung `Placeholder_Vault` | Bắt buộc có `legal_basis`, `authority_user_id`, `review_due_at > created_at`; giải phóng Hold cuối cùng tự kích hoạt quét xóa bù `pending_erasure_ledger_ids[]` (`INV-27`) |
+| `Sales / CSKH / Marketing` | Ghi nhận `Consent_Logs` (kèm bằng chứng `evidence_asset_id`), kích hoạt `POST /v1/consents/revoke` khi khách yêu cầu, xem trạng thái `Consent_State` & `Endpoint_Suppressions` (chỉ đọc) trên khách thuộc quyền | `OWN_ONLY / TEAM / BRANCH` trong `AGENCY` qua `M14.CompileScopeFilter` | **Chặn cứng `403 SUPPRESSION_IMMUTABLE_BY_IMPORT_OR_MARKETING`** nếu `Marketing` hoặc job `Import` cố tắt/xóa/ghi đè `Endpoint_Suppressions` (`SEC-U05`); ẩn toàn bộ danh sách `Privacy_Requests` & `Data_Incidents` chưa thuộc quyền; ẩn hồ sơ vướng `RESTRICTED_LEGAL_HOLD` | Không có nút `Verify & Release (FR34)` trên UI; mọi gửi tin bắt buộc qua `EvaluateOutboundCompliance` ở cả `ENQUEUE_PREVIEW` và `DISPATCH_AUTHORITATIVE` |
+| `AI / Vendor Service Principal` | Gọi đồng bộ `EvaluateVendorAndAiTransfer` (`C20`), `EvaluateOutboundCompliance` (`M19`), `DetokenizePlaceholderVault` (`C20-P02B` đại diện đúng phiên `acting_user`) | Đúng `(tenant_id, workspace_id)` đã cấp phép trong `Vendor_Data_Flows = APPROVED` & `Processing_Records = ACTIVE` | Với **`AI_*`**: server-side DLP scanner **chặn cứng `NATIONAL_ID_CCCD / BANK_ACCOUNT_OR_PAYMENT / HRM_PAYROLL`** (`PROHIBITED_DATA_CLASS_INCLUDED`), rào `untrusted_data_fenced = true` chống prompt injection (`U22`); với **`C20-P02B`**: giữ cứng `vault.actor_id == caller_id` (`403 AUTH_VAULT_ACTOR_MISMATCH`), hết TTL trả `410 VAULT_TOKEN_EXPIRED` | Tích hợp `M18_CLOSED_LOOP_ADS_EXPORT / M19_EXTERNAL_WEBHOOK / REMOTE_VENDOR_API` bắt buộc qua whitelist `allowed_data_classes` + `dpa_signed_ref`; `Data_Incident S1/S2` đóng băng tức thì `Vendor_Data_Flows` |
+| `Chủ thể dữ liệu / Khách hàng` | Bấm link/header `PublicOneClickUnsubscribe` (`/ext`), gọi rút consent, gửi yêu cầu `Privacy_Requests` (`ACCESS/RECTIFY/ERASE/RESTRICT`) hoặc báo cáo nghi lộ dữ liệu (`CX-U12`) | Chỉ dữ liệu của chính chủ thể sau khi xác minh danh tính hợp lệ (không cần login cho `PublicOneClickUnsubscribe`) | **`Zero-Disclosure` tuyệt đối:** `PublicOneClickUnsubscribe`, trang tiếp nhận DSAR và khiếu nại `CX-U12` chưa xác minh không bao giờ tiết lộ sự tồn tại hồ sơ khách, tên Contact hay cấu trúc nội bộ; gói `ACCESS` (`JSON/CSV` `NFR12`) chỉ tải qua `Download Gateway SEC03` khớp danh tính người nhận | Yêu cầu chưa xác minh hoặc giả mạo chuyển `REJECTED_UNVERIFIED`; cổng tiếp nhận DSAR luôn mở ngay cả khi `O03 = NULL` (định tuyến `Owner/CEO`) |
+| `PORTAL_CLIENT` | Kiểm tra gián tiếp tuân thủ tải tệp `SEC03` (`EvaluateAssetDownloadPrivacyGate`) hoặc tương tác trên `CLIENT Workspace` được cấp quyền | Duy nhất `workspace_id` của chính `CLIENT` đó (`O06`: `AGGREGATE_ONLY` mặc định) | **RLS `Nhóm B-Governance-Sensitive` chặn 100% (`404`/0 dòng) truy vấn trực tiếp vào cả `7` bảng quản trị `M20` có `workspace_id IS NULL`** (`OC03`, `ADR-002:41`, `ADR-004:35`) và cô lập hoàn toàn `Deletion_Ledger` giữa các `CLIENT workspace` | Chỉ mở `SCOPED_PII_WITH_DPA` khi có `Processing_Records (PROCESSOR)` + `dpa_contract_ref` `ACTIVE` (`FR41`) |
+| `Security / DR Ops` | Khởi chạy `VerifyPostRestoreComplianceGate` (`DR Startup Fence` Bước 3 dưới `maintenance_compliance_role`), vận hành xoay khóa HMAC (`ACTIVE + VERIFY_ONLY`) & ứng phó `Data_Incidents` | Cấp hệ thống trong cửa sổ `MAINTENANCE_COMPLIANCE_LOCK` (fan-out từng `workspace_id`, `NOBYPASSRLS`) | Không đọc khóa bí mật KMS/Vault thô ở log (`NFR11`); cấm `UPDATE/DELETE` trên `Consent_Logs`, `Deletion_Ledger`, `M23.Audit_Logs` (`Nhóm C` `6.2 L3120`) | Cổng DR chỉ trả `gate_status = PASSED` khi `pending_reapply_count == 0` và `hmac_keys_verified == true` **trước** khi replay `M23-F12` |
+| `TECH_ADMIN` (`SEC06`) | Hỗ trợ hạ tầng kỹ thuật dịch vụ `M20` & giám sát sức khỏe cổng tích hợp ngoài dữ liệu cá nhân | Phạm vi vận hành kỹ thuật `/ops/*` không chứa PII trong `Tenant`; không có quyền mặc định đọc dữ liệu nghiệp vụ/DSAR | **Cấm đọc PII DSAR thô** (`Privacy_Requests`, gói trích xuất `ACCESS`) & **cấm đọc `Placeholder_Vault`** (`403 AUTH_VAULT_ACTOR_MISMATCH`); **cấm tuyệt đối `UPDATE/DELETE` trên `Consent_Logs` & `Deletion_Ledger` (`Nhóm C` Append-Only)** cùng `M23.Audit_Logs` (`6.2 L3120`) | Chỉ được hỗ trợ sự cố hạ tầng có giới hạn phạm vi qua **`M23-F03` `Break-Glass <= 240p` (`GM-08`), bắt buộc `Maker != Checker` ở chế độ `TEAM`** kèm `incident_ticket_id`, không vượt `Legal_Hold` hay quyền `Nhóm C` bất biến |
+
 ---
 
 ## 5. UI/operations
@@ -461,6 +594,15 @@ erDiagram
 - **Metric Freshness (`Độ tươi dữ liệu`):**
   - `Endpoint_Suppressions` & `Consent_State` tại `DISPATCH_AUTHORITATIVE`: **Đọc thẳng Primary DB (`0` cache stale cho chặn gửi)**; hủy queue bất đồng bộ theo SLA giám sát riêng (`GAP-M20-10`, không hứa `0 giây` vật lý `Master 6.3 L3172`).
   - `Privacy_Requests` SLA & `Data_Incidents` clock: Cập nhật thời gian thực và job quét cảnh báo mỗi `<= 5 phút`.
+- **Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`):**
+  - **Tiếp nhận nhanh (`Intake <= 3` trường) tách khỏi bước Thẩm định Pháp lý:** Khi Sales/CSKH ghi nhận rút Consent hoặc tiếp nhận yêu cầu DSAR hộ khách hàng, biểu mẫu mở đầu chỉ yêu cầu `endpoint` (SĐT/Email/Kênh), `purpose_code` hoặc `request_type`, và `source` — hệ thống tự động tính `endpoint_lookup_hash` theo `hmac_key_version` đang `ACTIVE`, tự khóa mốc `received_at` và định tuyến `owner_user_id` (`O03` hoặc fallback `Owner/CEO`). Các trường chuyên sâu (`verification_evidence_ref`, `extension_notice_evidence_ref`, `legal_refusal_basis`, `scope_tenant_wide`, `retained_legal_hold_reason`) chỉ hiển thị theo từng chặng xử lý cho `Data Steward / Privacy Owner`, tránh việc nhân viên chép tay danh sách chặn gửi hoặc theo dõi hạn DSAR ra bảng tính Excel rời.
+  - **Khai báo `Processing_Records` & `Vendor_Data_Flows` theo Preset Vai trò (`CONTROLLER` vs `PROCESSOR`):** Chọn `CONTROLLER` tự ẩn trường `dpa_contract_ref` bắt buộc; chọn `PROCESSOR` mới mở khối ràng buộc `workspace_id` + `dpa_contract_ref`; chọn `processing_region` ngoài Việt Nam mới tự động bung khối checklist hồ sơ **`TIA 60 ngày`** (`Luật 91/2025/QH15` & `NĐ 356/2025/NĐ-CP`, `[OPEN-GAP: GAP-M20-07]`).
+- **Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`):**
+  - Mọi thông báo khách hàng/nội bộ của `M20` dùng mẫu phiên bản hóa tại `M23-F11.Shared_Templates`, kiểm soát nghiêm `Zero-Disclosure` và `NFR11` (không chứa PII thô trong tiêu đề thông báo/log):
+    1. **`TPL-M20-DSAR-ACK` (Xác nhận tiếp nhận & hướng dẫn xác minh danh tính DSAR):** Biến trộn `{{request_code}}`, `{{request_type_label}}`, `{{received_at}}`, `{{verification_channel_instructions}}` (tuyệt đối không trộn tên khách hàng hay xác nhận hồ sơ có tồn tại trước bước `VALIDATING_IDENTITY`; nếu `request_code` hoặc `received_at` là `NULL` thì chặn xuất bản `422 TEMPLATE_VARIABLE_MISSING`).
+    2. **`TPL-M20-DSAR-RESOLUTION` (Thông báo gia hạn `EXTENDED_WITH_NOTICE`, từ chối `REFUSED_BY_LAW`, hoàn tất một phần `PARTIALLY_COMPLETED_LEGAL_HOLD` hoặc hoàn tất `COMPLETED` / trả gói `ACCESS`):** Biến trộn `{{request_code}}`, `{{resolution_status_label}}`, `{{action_due_at}}`, `{{legal_basis_or_hold_summary}}`, `{{secure_download_portal_url}}` (snapshot tại thời điểm chốt trạng thái; nhánh `REFUSED_BY_LAW` thiếu `legal_basis_or_hold_summary` hoặc nhánh `ACCESS` thiếu `secure_download_portal_url` qua `SEC03` bị chặn xuất bản — cấm đính kèm file JSON/CSV trần qua email).
+    3. **`TPL-M20-UNSUB-CONFIRM` (Trang/email xác nhận `PublicOneClickUnsubscribe` trên `/ext`):** Biến trộn `{{channel_label}}`, `{{purpose_scope_label}}`, `{{effective_at}}` (`Zero-Disclosure`, không in email/SĐT thô hay tên Contact).
+    4. **`TPL-M20-DUE-AND-INCIDENT-ALERT` (Cảnh báo trước hạn `24h` `[OPEN-GAP: GAP-M20-09]` & Sự cố `Data_Incidents` nội bộ qua `M24-F05`):** Biến trộn `{{record_code}}`, `{{record_kind}}`, `{{severity_or_type}}`, `{{due_at}}`, `{{owner_label}}`, `{{deep_link_ref}}` (cấm PII thô `NFR11`; nếu `due_at` là `NULL` do `Legal_Deadline_Policies` còn `DRAFT` thì dùng fallback chuẩn `"MANUAL_DEADLINE_REQUIRED — Chờ Privacy Owner gán hạn"`).
 
 ### 5.2. Vận hành, Giám sát, Lưu trữ, DR & Xử lý Lỗi Tích hợp (`Observability & Operations`)
 
@@ -496,6 +638,11 @@ erDiagram
 3. **Feature Flag Closure (`INV-14`, `RV20`, `M23-F09`):**
    - Khi tắt `M06` (AI): `M20-F07` vẫn chặn mọi lệnh gọi AI (`VENDOR_TRANSFER_POLICY_BLOCKED`), tự động xóa các token `Placeholder_Vault` hết hạn, không mở bypass tool `U22`.
    - Khi tắt `M04` (Journey) hoặc `M21` (`CLIENT workspace` PII `O06 = AGGREGATE_ONLY`): `Processing_Records` giữ `DRAFT/SUSPENDED`, vẫn giữ nguyên xử lý `Privacy_Requests` và `Endpoint_Suppressions` hiện hữu.
+- **Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`):**
+  - **Thứ tự Nạp Cưỡng chế (`Endpoint_Suppressions` & `Legal_Holds` TRƯỚC `Contacts/Leads`):** Bắt buộc làm sạch, chuẩn hóa (Unicode NFKC + E.164 / lowercase email theo `ADR-007`) và nạp toàn bộ danh sách chặn gửi lịch sử (`UNSUBSCRIBE`, `HARD_BOUNCE`, `SPAM_COMPLAINT`, `MANUAL_DNC` từ Excel/công cụ email cũ) vào `Endpoint_Suppressions` **cùng** các chứng từ/tranh chấp đang bị khóa pháp lý vào `Legal_Holds` **TRƯỚC** khi nạp `Contacts / Leads` (`SL02`) và trước khi kích hoạt bất kỳ kết nối gửi tin `M19` nào.
+  - **Khóa Cứng `Consent_State = UNKNOWN` (Cấm tự điền `GRANTED`):** Toàn bộ danh bạ khách hàng cũ không có chứng từ đồng ý hợp lệ (`evidence_asset_id` + mục đích + thời điểm rõ ràng) khi di trú từ Excel/hệ thống cũ phải nạp ở trạng thái **`Consent_State = UNKNOWN`**; tuyệt đối cấm tự động điền `GRANTED` hay kích hoạt chiến dịch/Journey tự động trong lúc cutover (`U18`, `RV11`, `SEC-U05`).
+  - **Khởi tạo Đồng bộ `hmac_key_version = 'v1'` theo `ADR-010`:** Trước khi chạy batch nạp, cấp phát cặp khóa tách biệt **`endpoint_lookup_hmac_key`** và **`deletion_ledger_hmac_key`** ở phiên bản đầu tiên **`hmac_key_version = 'v1'`** trong Cloud KMS/Vault (`ADR-007` & `ADR-010`), băm toàn bộ bản ghi lịch sử và ghi đồng nhất `hmac_key_version = 'v1'` trên đủ `6` bảng (`Endpoint_Suppressions`, `Consent_Logs`, `Consent_State`, `Privacy_Requests`, `Deletion_Ledger` và `M19.Outbound_Intents`).
+  - **Chuyển tiếp Hồ sơ DSAR/Sự cố Dở dang & Giữ Policy `DRAFT` (`Fail-Closed`):** Mọi yêu cầu quyền chủ thể (`Privacy_Requests`) và sự cố (`Data_Incidents`) đang mở từ quy trình thủ công được nạp với mốc gốc `received_at`, `valid_request_received_at`, `awareness_at` bảo toàn nguyên vẹn (cấm reset đồng hồ pháp lý `RV16`); `Legal_Deadline_Policies`, `Retention_Policies`, `Processing_Records` và `Vendor_Data_Flows` giữ ở trạng thái `DRAFT` (`Fail-Closed`) trong quá trình nạp cho tới khi `Privacy Owner` rà soát và ký duyệt `ACTIVE / APPROVED`, đồng thời tắt cảnh báo/auto-purge trong suốt cửa sổ cutover.
 
 ---
 

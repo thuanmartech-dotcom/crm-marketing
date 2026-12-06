@@ -27,7 +27,7 @@ Baseline 1.9; nguồn chính Master 3.0, 2.8, 5.1, 5.19. Chi tiết catalog nguy
 | M21 | Partner sharing profiles/datasets/imports/reconciliation/reports | Agency outcome integration, core theo mức chia sẻ | SL08 sau foundation; API theo capability |
 | M22 | Employee/employment/leave/attendance/payroll | HR extension; same app, separate data authority | SL09 HR-A; SL10 HR-B; SL11 HR-C |
 
-Owner ở đây là domain chịu trách nhiệm, chưa phải nhân sự đã được chỉ định. BA/PO chỉ định người accountable trước enable. Một projection không được biến thành nguồn ghi; hạ tầng Outbox tích hợp ngoài `M19` tách biệt khỏi **Outbox/DLQ sự kiện nội bộ tại `M23-F12`** (`ADR-005`) và không sở hữu ý nghĩa event nghiệp vụ `M16`. Reviewer cấp quyền `M14` không tự được duyệt kết quả `M16` nếu thiếu assignment/authority. Đối chiếu thuật ngữ kinh doanh và công thức KPI xuyên module tại [GLOSSARY.md](GLOSSARY.md).
+Owner ở đây là domain chịu trách nhiệm, chưa phải nhân sự đã được chỉ định. BA/PO chỉ định người accountable trước enable. Một projection không được biến thành nguồn ghi; hạ tầng Outbox tích hợp ngoài `M19` tách biệt khỏi **Outbox/DLQ sự kiện nội bộ tại `M23-F12`** (`ADR-005`) và không sở hữu ý nghĩa event nghiệp vụ `M16`. Reviewer cấp quyền `M14` không tự được duyệt kết quả `M16` nếu thiếu assignment/authority. Đối chiếu thuật ngữ kinh doanh và công thức KPI xuyên module tại [GLOSSARY.md](GLOSSARY.md); đối chiếu kiến trúc giao diện `3` Route Shell (`/app/*`, `/portal/*`, `/ops/*`), Design System `packages/ui` và Wireframe `6` màn hình tác chiến lõi tại [UX-IA-DESIGN-SYSTEM.md](UX-IA-DESIGN-SYSTEM.md).
 
 ## Bản đồ tài liệu
 
@@ -137,3 +137,5 @@ M21→M19 public ingest/connection contract; M21→M18 metric definitions; M21�
 7. [ADR-007 — Tách khóa & Multi-Version `HMAC`, `Legal_Holds` (`PROJECT/DELIVERABLE/TASK`) & Đảo Thứ tự 5 Bước `DR Startup Fence`](decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md)
 8. [ADR-008 — Khóa Toàn cục `Channel_Connections`, `Inbound_Event_Dedup_Keys`, `requires_reauth`, Early Receipts & Consumer Matrix Wave 1.5](decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md)
 9. [ADR-009 — Ranh giới `M16` (`Work_Queues.queue_manager_user_id NN`, `M14-F07` vs `M16-F07`, `M23-F04` vs `Acceptances`, `Assets` Registry & 11 Domain Events)](decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md)
+10. [ADR-010 — Physical Engineering Blueprint: Single-Cluster PostgreSQL-First & Stack Pinning (Đóng `GAP-02` & `GAP-18`)](decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md)
+11. [UX & Information Architecture Design System — `3` Route Shells, `packages/ui` & Wireframe `6` Màn hình Tác chiến Lõi](UX-IA-DESIGN-SYSTEM.md)

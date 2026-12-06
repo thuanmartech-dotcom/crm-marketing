@@ -14,12 +14,13 @@
   - Mục `5.1` (Nguyên tắc schema `11 cột chuẩn gốc` + `legal_entity_id` theo `ADR-004` thành **12 cột `Nhóm A`**, gồm `business_line_id`, dòng `2487–2553`), `5.13` (`ENTITY-L2761..2763`, `ENTITY-L2787`), `5.14` (RLS & pooled connection), `5.18` (`ENTITY-L2860`, `ENTITY-L2863`, `ENTITY-L2881`, `ENTITY-L2882`, `ENTITY-L2885`)
   - Chương `6` (`6.1 Mô hình quyền`, `6.2 Download gateway & revoke`, `6.5 Quyền Inbox`, `6.6 Quyền Work`, `6.7 Quyền M21`, `6.8 Quyền M22`, dòng `3083–3260`) & Chương `7` (`7.1` `NFR05..12`, `7.3`, dòng `3271–3300`)
   - Chương `9` & Phụ lục `A/F` (`U05`, `U16`, `U17`, `U22`, `INT15`, `INT23`, `INT26`, `INT28`, `INT29`, `OC03`, `OC14`, `OC18`, `OC20`, `CEO-U01/03/10/15/17/18/26`, `CMO-U17/22`, `CX-U01/02/09/19/21`, `H-T04/35/40/41/43/44/47`, `P-T02..06/30/31/35/36`, `W-T01/02/07/29/36`, `RV01/10/15`, `CR01/10`, `SEC03`, `SEC06`, `SEC-U03`, `SEC-U06`, `O03`, `O04`, `O06`, `O08`, `W-O01/04/06`).
-- **Status:** `Reviewed (CR-20261116-WAVE1-RECONCILIATION & CR-20261116-WAVE1-5-HARDENING Applied); CR-20261116-SKILL-TEMPLATE-ALIGN` *(Đã áp dụng đồng bộ vá lỗi Wave 1 & Wave 1.5 Hardening: `Principals`/`Service_Principals`/`Portal_Clients`, `Legal_Hold_Scope_Registry`, `Security_Revocation_Ledger` PITR #6, bộ 6 GUC + Bootstrap `SECURITY DEFINER`, `Entity-Mapped CompileScopeFilter`, `M14-F07/F08` & `M20.SubjectErasureExecuted`; chờ Fresh-Context Re-Audit Wave 1.5)*.
+- **Status:** `Reviewed (CR-20261116-WAVE1-RECONCILIATION, CR-20261116-WAVE1-5-HARDENING & CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT Applied); CR-20261116-SKILL-TEMPLATE-ALIGN` *(Đã áp dụng đồng bộ vá lỗi Wave 1, Wave 1.5 Hardening và Bước 20b-2 User Flow 2 tầng & 5 chuẩn BA v2 theo `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`: `Principals`/`Service_Principals`/`Portal_Clients`, `Legal_Hold_Scope_Registry`, `Security_Revocation_Ledger` PITR #6, bộ 6 GUC + Bootstrap `SECURITY DEFINER`, `Entity-Mapped CompileScopeFilter`, `M14-F07/F08` & `M20.SubjectErasureExecuted`; mọi ca kiểm thử ứng dụng giữ trạng thái `Not Run`)*.
 - **Approved_Scope:** `Wave 1/1.5 M14 Organization, Principal, Access & Delegation Core (M14-F01..08, C14)`
 - **Approved_By:** `Chủ dự án`
-- **Decision_Ref:** `CR-20261116-WAVE1-RECONCILIATION; CR-20261116-WAVE1-5-HARDENING; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M03-INBOX-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; CR-20261122-M09-AR-FINANCE-ALIGNMENT; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M17-BUDGET-FUNDING-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT; CR-20261205-WAVE5-REAUDIT-HOTFIX`
-- **Approved_At:** `2026-11-16` *(đồng bộ FK `SL02` `M01.Accounts`, `M03` & `M02` `LEAD|DEAL|ACTIVITY` `Legal_Hold`: `2026-11-17`; bổ sung `M13` `APPOINTMENT`: `2026-11-18`; đồng bộ `M12` VoC/CSAT/Recovery/CAPA `C12`: `2026-11-22`)*
-- **Change Proposal & ADRs liên quan:** [CR-20261116-WAVE1-RECONCILIATION.md](../changes/archive/CR-20261116-WAVE1-RECONCILIATION.md), [CR-20261117-M01-SL02-ALIGNMENT.md](../changes/archive/CR-20261117-M01-SL02-ALIGNMENT.md), [CR-20261117-M03-INBOX-ALIGNMENT.md](../changes/archive/CR-20261117-M03-INBOX-ALIGNMENT.md), [CR-20261117-M02-PIPELINE-ALIGNMENT.md](../changes/archive/CR-20261117-M02-PIPELINE-ALIGNMENT.md), [CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md](../changes/archive/CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md), ``CR-20261116-WAVE1-5-HARDENING`` *(hồ sơ hardening Wave 1.5)*, [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-003](../../01-architecture/decisions/ADR-003-PERMISSION-VERSION-CACHE-AND-MODE-GOVERNANCE.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-008](../../01-architecture/decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md), [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md).
+- **Decision_Ref:** `CR-20261116-WAVE1-RECONCILIATION; CR-20261116-WAVE1-5-HARDENING; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M03-INBOX-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; CR-20261122-M09-AR-FINANCE-ALIGNMENT; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M17-BUDGET-FUNDING-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; DEC-20261205-WAVE5-GRILL-ME; CR-20261205-WAVE5-CLOSING-ALIGNMENT; CR-20261205-WAVE5-REAUDIT-HOTFIX; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`
+- **Approved_At:** `2026-11-16` *(đồng bộ FK `SL02` `M01.Accounts`, `M03` & `M02` `LEAD|DEAL|ACTIVITY` `Legal_Hold`: `2026-11-17`; bổ sung `M13` `APPOINTMENT`: `2026-11-18`; đồng bộ `M12` VoC/CSAT/Recovery/CAPA `C12`: `2026-11-22`; đồng bộ Bước 20b-2 User Flow 2 tầng & BA v2: `2026-12-06`)*
+- **Implementation_Complexity:** `XL` *(28 thực thể SSoT, 6-GUC `SET LOCAL` + `FORCE RLS`, `CompileScopeFilter` 6 tầng, siêu lớp `Principals`, bàn giao 2 pha 13 hạng mục & PITR #6 `Security_Revocation_Ledger`. **Phương án cắt gọn `MVP Thin-Slice` (`SL00/SL01` & `ADR-010`):** triển khai trước `26` bảng Core `M14-F01..06` trên `1` cụm Managed PostgreSQL 16 duy nhất — đọc thẳng `Principal_Permission_Versions` nằm gọn trong `1` trang `8 KB` Shared Buffers không cần Redis rời, cấu hình sẵn `2` chi nhánh thuộc `1` pháp nhân mặc định theo `GM-08`, giữ `Workspace_Account_Links`/`Contract_Workspace_Grants` ở dạng UUID logical reference chờ gắn Physical FK tại `SL02`/`SL04`; hoãn `M14-F07` [`Capacity_Cost_Snapshots`] sang `SL06` và `M14-F08` [`Scorecard_Reviews`, cờ `ENABLE_M14_SCORECARD_P2 = false`] sang `SL07`)*
+- **Change Proposal & ADRs liên quan:** [CR-20261116-WAVE1-RECONCILIATION.md](../changes/archive/CR-20261116-WAVE1-RECONCILIATION.md), [CR-20261117-M01-SL02-ALIGNMENT.md](../changes/archive/CR-20261117-M01-SL02-ALIGNMENT.md), [CR-20261117-M03-INBOX-ALIGNMENT.md](../changes/archive/CR-20261117-M03-INBOX-ALIGNMENT.md), [CR-20261117-M02-PIPELINE-ALIGNMENT.md](../changes/archive/CR-20261117-M02-PIPELINE-ALIGNMENT.md), [CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md](../changes/archive/CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT.md), ``CR-20261116-WAVE1-5-HARDENING`` *(hồ sơ hardening Wave 1.5)*, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`, [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-003](../../01-architecture/decisions/ADR-003-PERMISSION-VERSION-CACHE-AND-MODE-GOVERNANCE.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-008](../../01-architecture/decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md), [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md).
 - **Domain Owner & Vai trò chịu trách nhiệm:**
   - **Accountable Business Role:** Chủ dự án / CEO (`Owner`) & Ops/Privacy Owner (phê duyệt cấu trúc tổ chức, thẩm quyền cấp quyền, chính sách kiêm nhiệm `SOLO_PILOT` $\leftrightarrow$ `TEAM`).
   - **Technical Reviewer:** Security / Platform Architect.
@@ -90,14 +91,16 @@
 | `P-T02..06`, `P-T30..31`, `P-T35..36` | Master `9.17` | Kiểm thử cô lập `CLIENT workspace`, thu hồi thành viên/Partner, chặn lộ hợp đồng/hoa hồng `AGENCY` (`FR41`) | `ACL & Scope Provider` cho `M21` | `### 3.1/3.3/3.4`, `C14 §2.2` | `P0` | Từ `SL04/SL09` | `P-T02`, `P-T03`, `P-T04`, `P-T05`, `P-T06`, `P-T30`, `P-T31`, `P-T35`, `P-T36` | Not Run |
 | `W-T01/02/07/29/36`, `W-O01/04/06` | Master `9.16`, `A.6` | Quyền xem/duyệt công việc, ẩn `PERSONAL` task khỏi cấp trên (`W-O04`), Custodian mặc định (`W-O01`), thiếu `cost_rate` không quy `0` (`W-O06`) | `Scope & Capacity Provider` cho `M16` | `### 3.4–3.7`, `C14/C16` | `P0–P1` | Từ `SL01/SL06` | `W-T01`, `W-T02`, `W-T07`, `W-T29`, `W-T36` | Not Run |
 | `NFR05`, `NFR06`, `NFR07`, `NFR10`, `NFR11`, `NFR12` | Master `7.1` (dòng `3275–3282`) | `NFR05`: Khả dụng SLO `99,9%/tháng` (~`43,2p` downtime); `NFR06`: `RPO <= 15p`, `RTO <= 4h`, restore không hồi sinh revoke; `NFR07`: Cô lập `0` truy cập chéo tenant/workspace (API, file, search, BI, AI); `NFR10`: Accessibility; `NFR11`: Log có `correlation_id`, không PII/secret; `NFR12`: Portability export mở | `Core Owner` (`NFR07`) & `Core Contributor` (`NFR05/06/10/11/12`) | `Mục 5.1–5.2`, `C14 §2.1–2.2` | `P0` | Mọi release (`SL00+`) | `U17`, `SEC-U03`, `INT26`, `RV15`, `UI-A11Y-M14` | Not Run |
-| `O03` / `O04` / `O06` / `O08` | Master `A.6` (dòng `4211–4216`) | Tham số mở về kiêm nhiệm (`O03`), tài khoản ngân hàng pháp nhân `M09` vs nhân viên `M22` (`O04`), chế độ dữ liệu `CLIENT workspace` (`O06`), gán chi nhánh–pháp nhân (`O08`) | `Policy Schema Contributor` (trên `M23.Policy_Versions`) | `Mục 4.3` | `P0` | Cấu hình trước Go-live | `M14-W15-02`, `[OPEN-GAP: GAP-05, GAP-06, GAP-M14-01, GAP-M14-02, GAP-M14-03, GAP-M14-04]` | Not Run |
+| `O03` / `O04` / `O06` / `O08` | Master `A.6` (dòng `4211–4216`) | Tham số mở về kiêm nhiệm (`O03`), tài khoản ngân hàng pháp nhân `M09` vs nhân viên `M22` (`O04`), chế độ dữ liệu `CLIENT workspace` (`O06`), gán chi nhánh–pháp nhân (`O08`) | `Policy Schema Contributor` (trên `M23.Policy_Versions`) | `Mục 4.3` | `P0` | Cấu hình trước Go-live | `M14-W15-02`, `[OPEN-GAP: GAP-05, GAP-06, GAP-M14-01, GAP-M14-02, GAP-M14-04]` *(riêng `GAP-M14-03` đã đóng tại `GM-08` — `DEC-20261118-WAVE1-2-GRILL-ME`)* | Not Run |
 | `ENTITY-L2761..2763`, `ENTITY-L2787`, `ENTITY-L2860`, `ENTITY-L2863`, `ENTITY-L2881`, `ENTITY-L2882`, `ENTITY-L2885` | Master `5.13` & `5.18` | Các thực thể tổ chức/quyền thuộc `M14`; riêng `ENTITY-L2787` (`Audit_Logs`) & `ENTITY-L2885` (`Policy_Definitions/Versions`) dùng chung do `M23` quản trị nền tảng (`ADR-004`); `ENTITY-L2860` tách `Bank_Accounts` sang `M09/M22` | `Schema Owner` (`M14` Entities) & `Consumer` (`M23` Shared) | `Mục 4.2`, `Mục 4.1` | `P0` | Tách bảng chi tiết tại Mục `4. Data/API` | `M14-W15-01` | Not Run |
 
 ---
 
 ## 3. Hành vi
 
-### 3.0A. Tổng quan Cơ chế Hoạt động của Module `M14` (`Executive & Business Walkthrough`)
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng của Module `M14` (`Executive & Business Walkthrough`)
+
+#### 3.0A.1. Kiến trúc Luồng Xử lý & Cổng Nền tảng
 
 Trong toàn bộ kiến trúc CRM (`M01–M24`), **`M14` đóng vai trò là "Bộ khung Tổ chức + Trạm Kiểm soát Cửa ra vào + Trung tâm Bàn giao Công việc"**. Mọi module nghiệp vụ khác (Bán hàng `M02`, Hộp thư đa kênh `M03`, Báo giá/Hợp đồng `M07/M08`, Tài chính `M09`, Hoa hồng `M10`, Giao việc `M16`, Nhân sự `M22`...) trước khi cho phép bất kỳ ai **xem, sửa, duyệt, tải tệp đính kèm hay xuất báo cáo** đều bắt buộc đi qua `M14`.
 
@@ -109,26 +112,74 @@ Cơ chế vận hành tổng thể của `M14` xoay quanh **3 trụ cột nối 
 ```mermaid
 flowchart TD
     subgraph Setup["1. THIẾT LẬP TỔ CHỨC & CẤP QUYỀN (M14-F01, F02, F03)"]
-        F01["M14-F01: Dựng khung Công ty<br/>(Chi nhánh, Pháp nhân ký HĐ, Workspace Agency/Client)"]
-        F02["M14-F02: Xếp người vào Nhóm & Vai trò<br/>(Sales, AM, Delivery, Kế toán, HR...)"]
-        F03["M14-F03: Chia sẻ lẻ từng Hồ sơ<br/>(Cấp quyền xem 1 Khách hàng/Dự án có thời hạn)"]
+        F01["M14-F01: Dựng khung Công ty - Chi nhánh, Pháp nhân ký HĐ, Workspace Agency/Client"]
+        F02["M14-F02: Xếp người vào Nhóm & Vai trò - Sales, AM, Delivery, Kế toán, HR"]
+        F03["M14-F03: Chia sẻ lẻ từng Hồ sơ - Cấp quyền xem 1 Khách hàng hoặc Dự án có thời hạn"]
         F01 --> F02 --> F03
     end
 
     subgraph Runtime["2. GÁC CỔNG MỌI THAO TÁC HẰNG NGÀY (M14-F04)"]
-        F04["M14-F04: Trạm Kiểm tra Quyền Thực thi<br/>(Chặn xem trộm khác chi nhánh/workspace, ẩn SĐT/Lương, chặn tải file trái phép)"]
+        F04["M14-F04: Trạm Kiểm tra Quyền Thực thi - Chặn xem trộm khác chi nhánh/workspace, ẩn SĐT/Lương, chặn tải file trái phép"]
     end
 
     subgraph Handover["3. VẮNG MẶT, NGHỈ VIỆC & NGUỒN LỰC (M14-F05, F06, F07, F08)"]
-        F05["M14-F05: Ủy nhiệm Thay ca<br/>(Làm thay khi nghỉ phép, KHÔNG mất Deal/Hoa hồng của người cũ)"]
-        F06["M14-F06: Nghỉ việc / Chuyển bộ phận<br/>(Cắt quyền tức thì + Gom 13 nhóm việc đang mở giao người nhận)"]
-        F07["M14-F07: Lịch rảnh & Đơn giá giờ công chuẩn<br/>(Tính chi phí dự án mà KHÔNG lộ lương cá nhân)"]
+        F05["M14-F05: Ủy nhiệm Thay ca - Làm thay khi nghỉ phép, không mất Deal hoặc Hoa hồng của người cũ"]
+        F06["M14-F06: Nghỉ việc hoặc Chuyển bộ phận - Cắt quyền tức thì và gom 13 nhóm việc đang mở giao người nhận"]
+        F07["M14-F07: Lịch rảnh và Đơn giá giờ công chuẩn - Tính chi phí dự án mà không lộ lương cá nhân"]
         F08["M14-F08: Thẻ điểm đánh giá có ngữ cảnh (P2)"]
     end
 
     Setup --> Runtime
     Handover --> Runtime
 ```
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`Tầng 1 — UF-M14-01`) & Bảng Truy vết
+
+Sơ đồ hành trình người dùng tổng quan **`UF-M14-01`** mô tả luồng vận hành đầu-cuối theo từng vai trò (`Owner/CEO`, `Org Admin`, `Branch/Team Manager`, `HR Approver`, `Finance Cost Controller`, `Employee`, `PORTAL_CLIENT`) kết nối trực tiếp tới 2 sơ đồ chi tiết Tầng 2 (`UF-M14-02` tại `§3.4` và `UF-M14-03` tại `§3.6`) và các sự kiện bất đồng bộ trên [C14](../contracts/M14-PRINCIPAL-ACCESS-DECISION.md):
+
+```mermaid
+flowchart TD
+    subgraph SG_ADMIN["Vai trò: Owner/CEO & Org Admin (AGENCY /app & /ops)"]
+        S00(["Bắt đầu: Phiên ACTIVE đã xác thực MFA & 6-GUC"]) --> S01["S01: Dựng Chi nhánh, Pháp nhân, CLIENT Workspace & Bridge (M14-F01) [MASTER]"]
+        S01 --> S02["S02: Quản lý Principals, Gán Role_Bindings, Break-Glass & SOLO/TEAM (M14-F02) [MASTER/PROPOSED]"]
+        S02 --> S03["S03: Chia sẻ hồ sơ lẻ Entity_Team_Grants hoặc B2C (M14-F03) [MASTER]"]
+    end
+
+    subgraph SG_OPS["Vai trò: Manager, HR Approver, Finance Controller & Employee (AGENCY)"]
+        S00 --> S04["S04: Tạo Ủy nhiệm thay ca hoặc Mở ca Offboard/Transfer (M14-F05/F06) [MASTER/PROPOSED]"]
+        S00 --> S05["S05: Cập nhật Cost Rate/Availability & Giải trình Scorecard P2 (M14-F07/F08) [MASTER/PROPOSED]"]
+    end
+
+    subgraph SG_SYS["Hệ thống: M14 & Cổng Nền tảng (C14 / M20 / M23 / M24)"]
+        S01 --> G01{"G01: Đủ grant_authority, DPA M20, Maker != Checker & CAS expected_version?"}
+        S02 --> G01
+        S03 --> G01
+        S04 --> G01
+        S05 --> G01
+        G01 -- "Vi phạm quyền/DPA/CAS (403/422/409)" --> B01[["B01: Chặn Fail-Closed - Giữ nguyên Draft form & báo correlation_id; Owner/Admin/Manager gỡ kẹt"]]
+        G01 -- "Hợp lệ" --> W01{{"W01: Khúc 1 Đồng bộ - Lưu DB, ghi PITR #6, bump permission_version hoặc Chờ duyệt M23-F04"}}
+        W01 --> S06["S06: Cổng kiểm quyền thực thi 7 bước & CompileScopeFilter (Xem chi tiết UF-M14-02 tại §3.4)"]
+        W01 --> S07["S07: Điều phối Bàn giao 2 Pha 13 hạng mục & Custodian (Xem chi tiết UF-M14-03 tại §3.6)"]
+    end
+
+    subgraph SG_DOWN["Khúc 2 Bất đồng bộ & Tác động tới Người dùng cuối (AGENCY / PORTAL_CLIENT)"]
+        W01 -. "Bàn giao: C14.PermissionVersionBumped / WorkspaceActivated / UserOffboardingLocked" .-> S08["S08: M23-F02 cắt phiên, M24-F06 xóa cache, nhận M20/M22/M18/C16 bất đồng bộ"]
+        S06 --> S99(["Kết thúc: Truy cập đúng BOPLA & Non-Disclosure 404 hoặc Hoàn tất bàn giao giữ lịch sử INT15"])
+        S07 -. "Bàn giao: C14.WorkHandoverAssigned" .-> S99
+        S08 --> S99
+    end
+```
+
+| Flow / Bước | Vai trò & Bề mặt | M14-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-M14-01 / S01` | `Owner/CEO`, `Org Admin` (`AGENCY /app`, `/ops`) | `M14-F01`, `UC14`, `FR41`, `C14` (`M14.WorkspaceActivated`) | `[MASTER]`, `[PROPOSED]` (`O08`, `GM-08`), `[OPEN-GAP: GAP-12, GAP-M14-02]` | `M14-AC01`, `U17`, `CEO-U10`, `CEO-U17`, `RV10`, `P-T02`, `P-T06` *(Not Run)* |
+| `UF-M14-01 / S02` | `Owner/CEO`, `Org Admin`, `Branch Manager`, `M23-F03/F05`, `M22` Adapter *(Chạy nền `hr.employment.changed.v1` — tác động tại `S02/S08`)* | `M14-F02`, `SEC06`, `C14 §2.4–2.5` (`ApplyBreakGlassGrant`, `SetTenantOperatingMode`) | `[MASTER]`, `[PROPOSED]` (`ADR-003`, `GM-08`), `[OPEN-GAP: GAP-06]` | `M14-AC02`, `SEC-U06`, `M14-W15-01`, `M14-W15-02`, `H-T04` *(Not Run)* |
+| `UF-M14-01 / S03` | Resource Owner (`SHARE_GRANT`), `AM/Team Lead`, `Data Steward` (`AGENCY`) | `M14-F03`, `FR08`, `FR41`, `C14` (`GrantEntityAccess`, `Contract_Workspace_Grants`) | `[MASTER]`, `[PROPOSED]` (`DEC-20261205-WAVE5-GRILL-ME` `GM5-08`) | `M14-AC01`, `U05`, `U17`, `CX-U01`, `CX-U02`, `CEO-U17`, `RV10`, `P-T02`, `P-T35` *(Not Run)* |
+| `UF-M14-01 / S04` | `Delegator`, `Branch/Team Manager`, `HR Approver`, `Ops Admin`, `Custodian` | `M14-F05`, `M14-F06`, `UC12`, `FR35`, `C14 §2.6` (`M14.UserOffboardingLocked`, `M14.WorkHandoverAssigned`) | `[MASTER]`, `[PROPOSED]` (`ADR-009`), `[OPEN-GAP: GAP-05, GAP-M14-01, GAP-M14-06]` | `M14-AC03`, `INT15`, `CEO-U15`, `CX-U09`, `CX-U19`, `CX-U21`, `OC18`, `M14-W15-02` *(Not Run)* |
+| `UF-M14-01 / S05` | `Finance Cost Controller`, `Ops/Delivery Lead`, `Employee`, `M22/M18/M16` *(Chạy nền `hr.availability.changed.v1`, `M16.*`, `M18.*` — tác động tại `S05/S08`)* | `M14-F07`, `M14-F08`, `FR27`, `C14 §2.7` (`GetCapacityCostSnapshots`) | `[MASTER]`, `[PROPOSED]` (`ADR-009`, `P1/P2`), `[OPEN-GAP: GAP-M14-05]` | `CEO-U01`, `CMO-U17`, `CMO-U22`, `M14-AC03`, `M14-W15-03`, `H-T35`, `H-T40` *(Not Run)* |
+| `UF-M14-01 / G01, B01, W01, S08` | Hệ thống `M14`, `M20`, `M23-F02/04/06/12`, `M24-F06` *(Chạy nền Outbox/DR/Erasure — tác động tại `W01/S08`)* | `M14-F01..08`, `C14 §2.1–2.7` (`M14.PermissionVersionBumped`, `M20.SubjectErasureExecuted`) | `[MASTER]`, `[PROPOSED]` (`ADR-002`, `ADR-003`, `ADR-007`) | `INT26`, `CEO-U26`, `NFR06`, `OC14`, `CR01`, `CR10`, `M14-W15-03`, `NFR05`, `NFR10`, `NFR11`, `NFR12`, `UI-A11Y-M14` *(Not Run)* |
+| `UF-M14-02 / D00..D14, D99` | Mọi vai trò (`AGENCY`, `PORTAL_CLIENT`, `SERVICE_PRINCIPAL`), `Download Gateway`, `Worker`, `M06 AI` | `M14-F04`, `FR21`, `FR25`, `FR37`, `SEC03`, `C14 §2.1–2.3` (`BindDbTransactionContext`, `EvaluateAccessDecision`, `CompileScopeFilter`, `ResolveConnectionScopeByWebhookEndpoint`) | `[MASTER]`, `[PROPOSED]` (`ADR-002`, `ADR-003`, `ADR-007`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`) | `M14-AC01`, `INT29`, `U16`, `SEC-U03`, `U17`, `NFR07`, `OC03`, `INT23`, `CEO-U18`, `M20-LEGAL-HOLD-ACL`, `RV15`, `RV01`, `U22`, `OC20`, `INT28`, `W-T01`, `W-T07`, `W-T36`, `M14-W15-01`, `P-T03`, `P-T30` *(Not Run)* |
+| `UF-M14-03 / H00..H13, H99` | `HR Approver`, `Ops Admin`, `Branch/Queue Manager`, `Custodian`, `Proposed Recipient`, `M22` Event Adapter | `M14-F06`, `UC12`, `M22-F22`, `C14 §2.6` (`InitiateOffboardingOrTransfer`, `CancelScheduledOffboarding`, `ConfirmWorkHandoverItem`, `CompleteOffboardingCase`) | `[MASTER]`, `[PROPOSED]` (`ADR-007`, `ADR-009`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`), `[OPEN-GAP: GAP-05, GAP-M14-06]` | `M14-AC03`, `U16`, `SEC-U03`, `OC18`, `CX-U21`, `INT15`, `CEO-U15`, `H-T41`, `H-T47`, `W-T29`, `W-T36`, `M14-W15-02`, `M14-W15-03` *(Not Run)* |
 
 ---
 
@@ -297,6 +348,34 @@ stateDiagram-v2
   - `BindDbTransactionContext`, `ResolveConnectionScopeByWebhookEndpoint`, `EvaluateAccessDecision`, `CompileScopeFilter` đều thuần đọc / context-binding (`Read-Only / Idempotent`), chạy trong transaction ngắn gắn **6 biến `SET LOCAL app.current_*`** (`app.current_tenant_id`, `app.current_workspace_id`, `app.current_workspace_type`, `app.current_principal_id`, `app.current_permission_version`, `app.current_acting_mode`) tự xóa khi commit/rollback trên PG pool (`RV15`).
   - Side effect duy nhất là ghi bất đồng bộ `Audit_Logs` (`M23-F06`) + cảnh báo `M23-F08` khi dùng `BREAK_GLASS`/`DELEGATED` hoặc phát hiện thử xâm nhập `AUTH_CROSS_WORKSPACE_BLOCKED` / `AUTH_INSUFFICIENT_GRANT_AUTHORITY` / rollback version.
 
+#### Luồng chi tiết Tầng 2 (`UF-M14-02` — Kiểm tra Quyền Thực thi 7 Bước `EvaluateAccessDecision` & `CompileScopeFilter`)
+
+```mermaid
+flowchart TD
+    subgraph SG_CALLER["Tác nhân gọi (API / Search / Download Gateway SEC03 / Worker M19-M24 / AI M06)"]
+        D00(["Bắt đầu: Yêu cầu truy cập kèm 6-GUC hoặc Webhook Bootstrap C14"]) --> D01["D01: BindDbTransactionContext 6-GUC hoặc ResolveConnectionScopeByWebhookEndpoint [PROPOSED]"]
+    end
+
+    subgraph SG_EVAL["Hệ thống M14-F04: Trạm Quyết định 7 Bước Tất định (C14 §2.2-2.3)"]
+        D01 --> D02{"D02: Bước 1 - Principal ACTIVE & Role_Bindings trong hạn hiệu lực?"}
+        D02 -- "Inactive / Hết hạn / Thiếu 6-GUC" --> D03[["D03: Chặn 401 AUTH_UNAUTHENTICATED_OR_SESSION_REVOKED - Giữ Draft cục bộ; Đăng nhập lại hoặc Admin mở khóa"]]
+        D02 -- "Hợp lệ" --> D04{"D04: Bước 2 - So khớp client_version với db_version trên Primary DB"}
+        D04 -- "client_version > db_version (DR Rollback)" --> D05[["D05: Chặn 401 mọi mode, cấm reload cache + Alert M23-F08; SRE/Security Ops kiểm tra DR Fence"]]
+        D04 -- "GUARDED_EXECUTION & expected < db_version" --> D06[["D06: 401/403 DOWNLOAD_FILE (SEC03) hoặc 409 AUTH_PERMISSION_VERSION_STALE (Worker/Bulk/Export) - Giữ bộ lọc để tạo lại"]]
+        D04 -- "INTERACTIVE_READ & client < db_version" --> D07["D07: Xóa cache M24-F06, nạp quyền mới từ Primary DB"]
+        D04 -- "Khớp db_version" --> D08{"D08: Bước 3-4 - Khớp Workspace/Bridge, Legal_Entity & không chạm PERSONAL?"}
+        D07 --> D08
+        D08 -- "Ngoài Workspace / Thiếu Bridge / Nhóm B từ CLIENT" --> D09[["D09: Trả 404 RESOURCE_NOT_FOUND_OR_DENIED Non-Disclosure, 0 lộ count; AM/Admin tạo Bridge hợp lệ"]]
+        D08 -- "Chạm PERSONAL hoặc sai legal_entity_id" --> D10[["D10: Chặn 403 AUTH_PERSONAL_SCOPE_DENIED / LEGAL_ENTITY_MISMATCH - Giữ Draft; Chủ hồ sơ cấp Entity_Team_Grant"]]
+        D08 -- "Đúng Scope" --> D11{"D11: Bước 5-6 - Kiểm Legal Hold, Deny-Wins & Maker != Checker?"}
+        D11 -- "active_legal_hold_ids > 0 (ngoài Finance/Privacy/Auditor)" --> D12[["D12: Khóa 403 AUTH_LEGAL_HOLD_RESTRICTED - Giữ Draft; Privacy/Legal Approver gỡ Hold để mở"]]
+        D11 -- "Có Role/Entity DENY hoặc Tự duyệt (TEAM)" --> D13[["D13: Chặn 403 AUTH_DENY_POLICY_ACTIVE / SELF_APPROVAL_BLOCKED - Giữ Draft phiếu; Người duyệt độc lập xử lý"]]
+        D11 -- "Đạt đủ RBAC + ABAC" --> D14["D14: Bước 7 - CompileScopeFilter 6 tầng & Xuất field_policy BOPLA [MASTER/PROPOSED]"]
+    end
+
+    D14 -. "Bàn giao: C14.AccessDecisionOutput + CompileScopeFilter predicate_ast" .-> D99(["Kết thúc: ALLOW trả dữ liệu đã che PII/Giá vốn; ghi Audit_Logs khi Break-Glass/Delegated"])
+```
+
 ---
 
 ### 3.5. `M14-F05` — Ủy nhiệm và Thay ca (`Delegations` — Quyết định `/grill-me` #1)
@@ -350,6 +429,38 @@ stateDiagram-v2
   5. `[PROPOSED]` **State-Driven — Đóng ca bàn giao phân biệt `case_type` & Tiêu thụ Xóa PII (`UC12`, `ADR-007`):** `M14` chỉ cho phép `CompleteOffboardingCase` chuyển `Offboarding_Cases.status = 'COMPLETED'` khi 100% items đạt `CONFIRMED` hoặc `CANCELLED_BY_MANAGER` (chỉ `case_type = 'OFFBOARD'` mới chuyển `Users.status = 'OFFBOARDED'`). Khi nhận **`M20.SubjectErasureExecuted` (`erased_subject_refs[]`)**, `M14` thực hiện ẩn danh PII trên `Users` (`email`, `display_name`, `auth_subject`), `Portal_Clients`, các trường `reason` và `Offboarding_Checklist_Items.rejection_reason` ngoài `Legal_Hold`, đồng thời giữ nguyên UUID `id` lịch sử để bảo toàn `created_by` & hoa hồng (`INT15`).
 - **Xử lý Đồng thời, Idempotency & Side Effects:**
   - Dùng `Idempotency-Key` chống kích hoạt trùng ca bàn giao (kể cả khi `M22` gửi lặp `hr.offboarding.effective.v1`); mỗi `ConfirmWorkHandoverItem` kiểm tra `expected_version`. Mọi chuyển trạng thái ghi `Audit_Logs` (`M23-F06`), `Security_Revocation_Ledger` (khi cắt quyền) và phát event qua Outbox (`M23-F12`).
+
+#### Luồng chi tiết Tầng 2 (`UF-M14-03` — Bàn giao 2 Pha `OFFBOARD` vs `BRANCH_TRANSFER / ROLE_CHANGE`, 13 Hạng mục & `Custodian`)
+
+```mermaid
+flowchart TD
+    subgraph SG_INIT["Vai trò: HR Approver, Ops Admin, Branch Manager hoặc M22 Event Adapter"]
+        H00(["Bắt đầu: Khởi tạo InitiateOffboardingOrTransfer kèm Idempotency-Key & case_type"]) --> H01{"H01: effective_at > now() (Lên lịch trước)?"}
+        H01 -- "Có (SCHEDULED)" --> H02{{"H02: Ca ở SCHEDULED - Nếu nhân sự ở lại trước hạn gọi CancelScheduledOffboarding"}}
+        H02 -- "Hủy trước hạn" --> H03(["Kết thúc: CANCELLED - Không thu hồi quyền, ghi Audit_Logs"])
+    end
+
+    subgraph SG_P1["Pha 1 - Cắt quyền Tức thì & Gom 13 Hạng mục (Hệ thống M14 fan-out từng workspace_id)"]
+        H01 -- "effective_at <= now()" --> H04{"H04: Phân nhánh case_type tại LOCKED_IN_HANDOVER"}
+        H02 -- "Chạm mốc effective_at" --> H04
+        H04 -- "OFFBOARD" --> H05["H05: Users = OFFBOARDING_LOCKED, thu hồi 100% quyền + Delegations/Break-Glass, PITR #6 & M23-F02 cắt phiên [MASTER]"]
+        H04 -- "BRANCH_TRANSFER / ROLE_CHANGE" --> H06["H06: Giữ Users = ACTIVE, khóa Membership/quyền nhánh hoặc vai trò cũ + thu hồi Delegations cũ & PITR #6 [PROPOSED]"]
+        H05 --> H07["H07: Quét đủ 13 item_category (M02..M23) & gán Custodian W-O01 (CUSTODIAN_HOLD) + Cảnh báo aging 24h [OPEN-GAP: GAP-M14-06]"]
+        H06 --> H07
+    end
+
+    subgraph SG_P2["Pha 2 - Phân bổ, Xác nhận & Đóng ca (Queue/Branch Manager & Người nhận mới)"]
+        H07 -. "Bàn giao: C14.UserOffboardingLocked & M24-F05 Nhắc việc Custodian" .-> H08["H08: Quản lý gán proposed_recipient_id (PENDING_ACCEPT) hoặc hủy mục hết hiệu lực (CANCELLED_BY_MANAGER)"]
+        H08 -- "Gán proposed_recipient_id (PENDING_ACCEPT)" --> H09{"H09: Người nhận ConfirmWorkHandoverItem (CAS expected_version)?"}
+        H09 -- "409 CONFLICT_VERSION" --> H10[["H10: Xung đột phiên bản - Giữ Draft lý do, tải lại trạng thái item để thao tác tiếp"]]
+        H09 -- "REJECT (bắt buộc reason)" --> H07
+        H09 -- "ACCEPT (CONFIRMED)" --> H11["H11: Cập nhật owner/assignee mới nhưng GIỮ created_by & hoa hồng lịch sử INT15 [MASTER]"]
+        H11 -- "Phát C14.WorkHandoverAssigned (workspace_id)" --> H12{"H12: CompleteOffboardingCase - Đủ 100% items CONFIRMED/CANCELLED?"}
+        H08 -- "CANCELLED_BY_MANAGER" --> H12
+        H12 -- "Thiếu item" --> H13[["H13: Chặn 422 OFFBOARDING_INCOMPLETE_CHECKLIST - Giữ các mục đã xác nhận; Manager xử lý nốt item sót"]]
+        H12 -- "Đủ 100% items CONFIRMED/CANCELLED" --> H99(["Kết thúc: Offboarding_Cases = COMPLETED - Chỉ OFFBOARD mới chuyển Users = OFFBOARDED"])
+    end
+```
 
 ---
 
@@ -492,10 +603,10 @@ erDiagram
 
 | Mã tham số / GAP | Tên biến cấu hình trong `M23.Policy_Versions` | Kiểu dữ liệu | Giá trị Mặc định An toàn (`Safe Default / Fail-Closed`) khi chưa cấu hình `[PROPOSED]` | Vai trò Phê duyệt (`Active`) |
 |---|---|---|---|---|
-| `O03` / `GAP-15` | `tenant_operating_mode` & `team_mode_min_approvers` | `enum('SOLO_PILOT', 'TEAM')`, `int` (đề xuất `>= 3`) `[OPEN-GAP: GAP-15]` | Mặc định `SOLO_PILOT` (gắn cờ audit `self_approved_in_pilot_mode = true` và khóa nguyên trạng khi nâng lên `TEAM`); ở `TEAM` khóa cứng `Maker != Checker` (`COALESCE(delegated_from_id, approver_id) <> maker_id`), và hạ `TEAM -> SOLO_PILOT` bắt buộc `Maker != Checker` (`>= 2` approvers gồm `Owner/CEO`). | `Owner / CEO` |
+| `O03` / `GAP-15` | `tenant_operating_mode` & `team_mode_min_approvers` | `enum('SOLO_PILOT', 'TEAM')`, `int` (`>= 3`) *(Đã đóng tại `GM-08` — `DEC-20261118-WAVE1-2-GRILL-ME`)* | Mặc định `SOLO_PILOT` (gắn cờ audit `self_approved_in_pilot_mode = true` và khóa nguyên trạng khi nâng lên `TEAM`); ở `TEAM` khóa cứng `Maker != Checker` (`COALESCE(delegated_from_id, approver_id) <> maker_id`), và hạ `TEAM -> SOLO_PILOT` bắt buộc `Maker != Checker` (`>= 2` approvers gồm `Owner/CEO`). | `Owner / CEO` |
 | `O03` / `GAP-06` | `privacy_and_steward_role_binding_ids` | `uuid[] NULL` `[OPEN-GAP: GAP-06]` | Luôn mở luồng tiếp nhận `Privacy_Requests` định tuyến về `Owner/CEO` (`Master 6.3 L3149`), nhưng nếu `NULL` thì **Fail-Closed (`POLICY_UNCONFIGURED_PRIVACY_OWNER`)** mọi duyệt xuất PII hàng loạt, auto-purge, merge danh tính rủi ro cao và kích hoạt AI xử lý PII. | `Owner / CEO` |
 | `O06` / `GAP-M14-02` | `client_workspace_allowed_data_mode` | `enum('AGGREGATE_ONLY', 'SCOPED_PII_WITH_DPA')` `[OPEN-GAP: GAP-M14-02]` | Mặc định `AGGREGATE_ONLY`: cấm tạo/đồng bộ PII khách cuối vào `CLIENT workspace` khi chưa có `Processing_Records` + DPA `ACTIVE` tại `M20-F01` (`PRIVACY_PURPOSE_UNAPPROVED`). | `Owner / CEO` + `Privacy Owner` |
-| `O08` / `GAP-12` / `GAP-M14-03` | `multi_branch_and_legal_entity_mode` | `boolean` (mặc định `false` khi Pilot) `[OPEN-GAP: GAP-12, GAP-M14-03]` | Khi `false`: gán `default_branch_id` & `default_legal_entity_id`; khi `true`: bắt buộc chỉ định tường minh cặp chi nhánh–pháp nhân theo cấu hình doanh nghiệp (`CEO-U10`). | `Owner / CEO` + `Finance Lead` |
+| `O08` / `GAP-12` / `GAP-M14-03` | `multi_branch_and_legal_entity_mode` | `boolean` (`multi_branch_mode = true`, `multi_legal_entity_mode = false` theo `GM-08`) `[OPEN-GAP: GAP-12]` *(riêng `GAP-M14-03` đã đóng tại `GM-08` — `DEC-20261118-WAVE1-2-GRILL-ME`)* | Khi `false`: gán `default_branch_id` & `default_legal_entity_id`; khi `true`: bắt buộc chỉ định tường minh cặp chi nhánh–pháp nhân theo cấu hình doanh nghiệp (`CEO-U10`). | `Owner / CEO` + `Finance Lead` |
 | `O04` / `GAP-M14-04` | `corporate_vs_personal_bank_owner_rule` | `constraint (fixed true theo ADR-004)` + danh mục tài khoản thực `[OPEN-GAP: GAP-M14-04]` | Khóa kiến trúc bất biến (`ADR-004`): Tài khoản ngân hàng Pháp nhân thuộc `M09`; tài khoản lương nhân viên thuộc `M22`; chặn đọc chéo giữa 2 miền qua `M14-F04`. `O04` chỉ chốt danh mục ngân hàng/ERP thực tế khi vận hành. | `Owner / CEO` + `Finance Lead` |
 | `W-O01` / `GAP-05` | `default_offboarding_custodian_role` | `uuid NULL` (`M16.Work_Queues.queue_manager_user_id`) `[OPEN-GAP: GAP-05]` | Lấy từ `M16.Work_Queues.queue_manager_user_id` (`NOT NULL` theo `ADR-009`), fallback về `Teams.lead_user_id` $\rightarrow$ `Branches.manager_user_id` $\rightarrow$ `Owner/CEO`, tuyệt đối không để open work vô chủ (`UC12`). | `Ops Lead` |
 | `W-O04` | `personal_work_supervisor_visibility` | `boolean` (cố định `false` theo `INV-02`) | Luôn `false`: Cấp trên không tự xem được `PERSONAL` task của nhân viên nếu chưa được share/publish. | Khóa cứng theo `INV-02` |
@@ -529,6 +640,22 @@ erDiagram
 | `POST /v1/internal/webhooks/resolve-scope` (`ResolveConnectionScopeByWebhookEndpoint` — `C14`) | `M19 Webhook Ingress` (`SECURITY DEFINER`) | Nhận `(provider, provider_namespace, webhook_endpoint_token [nullable khi dùng app-level webhook resolver kiểm chữ ký])`, chỉ đọc tối thiểu trên `M19.Channel_Connections` (không trả secret/PII); trả đủ `(connection_id, tenant_id, workspace_id, workspace_type, connection_status, acting_principal_id, permission_version)` để gọi ngay `BindDbTransactionContext` đủ 6 GUCs | `200 OK` (`resolved: true/false`, đủ 7 trường scope + acting_principal/version); `401/404` non-disclosure |
 | `GET /v1/access/effective-preview` (`PreviewEffectivePermissions`) | `Org/Security Admin` (trong scope) | Giải thích nguồn `ALLOW / DENY` (Role/Grant/Legal Hold/Break-Glass); **không lộ nội dung dữ liệu nghiệp vụ** (`3.8.2 L1044`) | `200 OK` |
 
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm (`Role × Action × Scope × Field Masking`)
+
+Khóa ranh giới BOPLA (`INV-02`, `SEC06`, `ADR-002`) trên toàn bộ thực thể sở hữu của `M14` để chống leo thang đặc quyền, chống rò rỉ dữ liệu tài chính/nhân sự và cách ly tuyệt đối giữa `AGENCY` với `PORTAL_CLIENT`:
+
+| Vai trò Nghiệp vụ | Hành động / Command | Phạm vi Dữ liệu (`Scope`) | Trường Che (`Field Masking`) & Non-Disclosure | Điều kiện Duyệt kép / Ngoại lệ (`M23`) |
+|---|---|---|---|---|
+| `Owner / CEO` | Quản trị `Branches`, `Legal_Entities`, `Workspaces` (`UC14`), `Roles`, `Role_Bindings`, duyệt `SetTenantOperatingMode`, xem `Effective Preview`, `Capacity_Cost_Snapshots` & `Scorecard_Reviews` | Toàn `Tenant` (`AGENCY` & cầu nối `CLIENT` đã duyệt) | Không được đọc `PERSONAL` tasks của nhân viên (`W-O04`, trả `403`); không hiển thị bảng lương thực nhận hay lý do nghỉ chi tiết từ `M22` (`H-T35/40/41`) | Ở `TEAM`: cấm tự duyệt nâng quyền nhạy cảm (`Maker != Checker`); hạ `TEAM -> SOLO_PILOT` bắt buộc `>= 2` approvers độc lập gồm `Owner/CEO` qua `M23-F05` |
+| `Org Admin` | Tạo `Branches`, `Departments`, `Teams`, `Memberships`, `InviteUser / Activate / Suspend / Reactivate`, `ProvisionPortalClient`, `GrantContractWorkspaceBridge`, xem `Effective Preview` | `Workspace AGENCY` & danh mục tổ chức trong `Tenant` (trong `grantable_role_codes`) | Cấm đọc `Capacity_Cost_Snapshots.standard_cost_rate` nếu không có quyền `FINANCIAL_COST_READ` (che/cắt hoàn toàn tại Server DTO); `Effective Preview` chỉ hiện nguồn `ALLOW/DENY`, không lộ nội dung hồ sơ nghiệp vụ; che `credential_fingerprint_sha256` | Không tự gán quyền `FINANCE / PRIVACY / PAYROLL` (`403 AUTH_INSUFFICIENT_GRANT_AUTHORITY`); cấp vai trò nhạy cảm ở `TEAM` qua `DRAFT_PENDING_APPROVAL` (`M23-F04`) |
+| `Branch / Team Manager` | Gán `Role_Bindings` trong chi nhánh, cấp `Entity_Team_Grants` (khi có `SHARE_GRANT`), duyệt `Delegations`, điều phối Pha 2 `Offboarding_Checklist_Items` (`Assign / Cancel`), xem `Scorecard_Reviews` đội nhóm (`P2`) | Đúng `branch_id` / `team_id` được giao trong `AGENCY` | Cấm gán quyền ngoài `branch_id` (`403`); trả `404 RESOURCE_NOT_FOUND_OR_DENIED` khi dò hồ sơ khác workspace; cắt sạch `standard_cost_rate` nếu thiếu `FINANCIAL_COST_READ`; ẩn `PERSONAL` tasks (`W-O04`) | `Delegation` > `delegation_max_duration_days` hoặc chứa quyền duyệt nhạy cảm phải qua `M23-F04` với `COALESCE(delegated_from_id, approver_id) <> maker_id` |
+| `HR Approver` | Khởi tạo/hủy ca `Offboarding_Cases` (`InitiateOffboardingOrTransfer`, `CancelScheduledOffboarding`), giám sát tiến độ 13 hạng mục bàn giao, đọc `Departments` & `gross_available_hours_after_hr_leave` | Toàn `AGENCY` cho nghiệp vụ nhân sự/bàn giao | Không có quyền mở rộng `Role_Bindings` kinh doanh/tài chính (`H-T04`); không đọc nội dung chi tiết Deal/Contract/Finance trong checklist bàn giao (chỉ thấy metadata `item_category`, `item_id`, `handover_status`) | `CompleteOffboardingCase` chặn `422 OFFBOARDING_INCOMPLETE_CHECKLIST` nếu chưa đủ `100%` mục `CONFIRMED/CANCELLED_BY_MANAGER` |
+| `Finance Cost Controller` | Đọc/tạo/cập nhật `Capacity_Cost_Snapshots.standard_cost_rate` & `rate_unit` (`UpsertCostRateSnapshot`, `GetCapacityCostSnapshots`), đọc `Legal_Entities` & đối soát `billing_legal_entity_id` | `Workspace AGENCY` & `Legal_Entities` được phân công | **Yêu cầu quyền tường minh `FINANCIAL_COST_READ`** mới thấy `Capacity_Cost_Snapshots.standard_cost_rate` (mọi vai trò khác bị cắt trường tại DTO); cấm đọc lương cá nhân/CCCD/lý do nghỉ `M22` | Mọi thay đổi `standard_cost_rate` tạo version kỳ hiệu lực mới, không ghi đè kỳ đã chốt (`CMO-U17`) và ghi `Audit_Logs` (`M23-F06`) |
+| `TECH_ADMIN` | Đăng ký `Service_Principals` kỹ thuật, kiểm tra sức khỏe đồng bộ `M14`/`M24` & xem cấu hình `Roles` không nhạy cảm | Phạm vi hạ tầng kỹ thuật `/ops/*` trong `Tenant` | **Cấm tuyệt đối tự gán hoặc gán quyền `FINANCE / PRIVACY / BUSINESS_READ / PAYROLL`** (`403 AUTH_INSUFFICIENT_GRANT_AUTHORITY`, `SEC-U06`); cấm đọc dữ liệu nghiệp vụ khách hàng, `standard_cost_rate`, bảng lương `M22` và `Users` PII ngoài vận hành | Mọi truy cập khẩn cấp vào dữ liệu vận hành phải xin `Break_Glass_Requests` qua `M23-F03` có `incident_ticket_id`, TTL `<= 240` phút (`GM-08`), `Maker != Checker` ở `TEAM`, và `hr_payroll_explicitly_approved = false` mặc định |
+| `PORTAL_CLIENT` | Đăng nhập `CLIENT Workspace`, đọc/tương tác tài nguyên đã publish qua `Contract_Workspace_Grants` & `SECURITY DEFINER` Write Port | Duy nhất `workspace_id` của chính `CLIENT` đó | **Membership RLS trên bảng `Users` chặn 100% đọc danh sách `Users` nội bộ `AGENCY` (`M21-F13`, `P-T02..06`)**; chặn cứng `404` mọi bảng `Nhóm B-Governance-Sensitive` (`workspace_id IS NULL`), báo cáo P&L/`standard_cost_rate` Agency (`CEO-U17`) và `CLIENT workspace` khác (`U17`) | Không có quyền cấp/sửa `Role_Bindings` hay `Contract_Workspace_Grants`; bị thu hồi tức thì qua `RevokeAccess` / `Portal_Clients.portal_grant_status = REVOKED` |
+| `Employee` | Xem hồ sơ quyền của chính mình, tạo `Delegation` thường cho đồng nghiệp cùng nhánh/base role, bấm `ACCEPT/REJECT` bàn giao được gán, xem & gửi giải trình `employee_rebuttal_note` trên `Scorecard_Reviews` (`P2`) | `OWN_ONLY` (và bản ghi được gán `proposed_recipient_id`) | Chỉ thấy `Scorecard_Reviews` của bản thân (ẩn bảng điểm nhân sự khác, ẩn `standard_cost_rate` nếu không có `FINANCIAL_COST_READ`); `Scorecard` khóa ranking khi `INSUFFICIENT_DATA` (`M14-AC03`); che `Users` khác ngoài phạm vi `Memberships` | Không thể tự duyệt `Delegation` nhạy cảm hoặc tự phê duyệt `Entity_Team_Grant` cho chính mình (`403 AUTH_SELF_APPROVAL_BLOCKED`) |
+| `Security / Privacy / Legal Auditor` | Đọc kiểm toán `Legal_Hold_Scope_Registry`, `Security_Revocation_Ledger`, `Offboarding_Cases` và các hồ sơ đang ở `RESTRICTED_LEGAL_HOLD` | Toàn `Tenant` (`AGENCY` & `CLIENT` chỉ đọc kiểm toán theo lệnh `Legal_Hold`) | Chỉ `READ` / `VIEW_AUDIT`; cấm chỉnh sửa/xóa bản ghi `Nhóm C` (`Security_Revocation_Ledger` / `Audit_Logs` — Append-Only + `Redact-Before-Insert`) | Mọi lệnh xuất hồ sơ kiểm toán phải đi qua hàng đợi duyệt 2 lớp `M23-F07` & `Download Gateway SEC03` |
+
 ---
 
 ## 5. UI/operations
@@ -558,6 +685,16 @@ erDiagram
   - `Principal_Permission_Versions` & `EvaluateAccessDecision`: **Đồng bộ thời gian thực (`0ms` stale tại `GUARDED_EXECUTION` / `Download Gateway` trên Primary DB)**; kiểm tra rollback `client_version > db_version -> 401`; `M24-F06` cache invalidation mục tiêu `< 1s` (`ADR-003`).
   - `Capacity_Cost_Snapshots`: Cập nhật trong `<= 1 phút` sau sự kiện `hr.availability.changed.v1` hoặc lệnh `UpsertCostRateSnapshot`, gắn nhãn `effective_from`.
   - `Scorecard_Reviews` (`P2`): Tổng hợp theo batch hằng đêm hoặc on-demand khi Manager mở kỳ review kèm timestamp `last_computed_at` và cờ `Sample Size` (`M18-F01`).
+- **Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`):**
+  - **Bước khởi tạo nhanh (`Pilot` & thao tác hằng ngày `<= 3` trường bắt buộc):** Khi `InviteUser` chỉ bắt buộc `email`, `display_name`, `branch_id` (tự điền pháp nhân mặc định (`multi_legal_entity_mode = false`) và chọn nhanh 1 trong 2 chi nhánh mặc định (`multi_branch_mode = true` theo `GM-08`)) và `1` gói vai trò chuẩn `role_id` (`Presets` theo chức danh) — ẩn các cấu hình nâng cao (`Entity_Team_Grants` chi tiết từng trường `masked_fields/forbidden_fields`, `valid_until`, `legal_entity_id` ngoại lệ) trong khối mở rộng *Tùy chọn nâng cao*.
+  - **Ủy nhiệm thay ca 1 màn hình (`M14-F05`):** Mặc định điền sẵn `valid_from = now()`, `valid_until = now() + 3 ngày` `[PROPOSED]`, tự lọc chỉ hiện `delegatee_id` đạt `ACTIVE Membership + Base Role` để tránh lỗi `422 DELEGATION_TARGET_MISSING_BASE_ROLE`; chỉ bật khung đính kèm yêu cầu duyệt `M23-F04` khi người dùng tick quyền nhạy cảm hoặc chọn quá `delegation_max_duration_days` (`14` ngày).
+  - **Bàn giao nghỉ việc không dồn toàn bộ vào 1 biểu mẫu (`M14-F06`):** Bước 1 HR/Manager chỉ nhập `user_id`, `case_type`, `effective_at` và `default_custodian_id` (đã gợi ý sẵn từ `M16.Work_Queues.queue_manager_user_id`); hệ thống tự gom 13 nhóm việc nền và cho phép gán hàng loạt theo nhóm (`Assign by Category`) ở Pha 2 thay vì bắt chọn tay từng dòng một như file Excel bàn giao.
+- **Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`):**
+  - Mọi mẫu thông báo nội bộ/email của `M14` được phiên bản hóa tại `M23-F11.Shared_Templates` và gửi qua `M24-F05` (nội bộ, cấm PII nhạy cảm `NFR11`) hoặc `M19` (email mời tài khoản):
+    1. **`TPL-M14-INVITE-USER` (Email mời kích hoạt tài khoản `USER` / `PORTAL_CLIENT`):** Biến trộn `{{tenant_name}}`, `{{workspace_name}}`, `{{invite_expires_at}}`, `{{activation_url_signed}}` (snapshot tại thời điểm tạo lời mời; nếu `activation_url_signed` hoặc `tenant_name` là `NULL` thì chặn phát `422 TEMPLATE_VARIABLE_MISSING`, cấm gửi link trống hoặc gửi kèm mật khẩu thô).
+    2. **`TPL-M14-OFFBOARD-HANDOVER` (Thông báo bàn giao 2 Pha & Cảnh báo Aging `24h` qua `M24-F05`):** Biến trộn `{{case_type}}`, `{{departing_user_label}}`, `{{custodian_name}}`, `{{open_items_count}}`, `{{category_summary}}`, `{{deep_link_ref}}` (tuyệt đối không trộn PII khách hàng/giá trị hợp đồng; nếu `departing_user_label` đã ẩn danh theo `M20.SubjectErasureExecuted` thì dùng fallback `REDACTED-SUBJECT-#<short_hash>`).
+    3. **`TPL-M14-DELEGATION-APPROVAL` (Thông báo yêu cầu duyệt / kích hoạt / thu hồi `Delegations` & `Entity_Team_Grants`):** Biến trộn `{{delegator_label}}`, `{{delegatee_label}}`, `{{scope_summary}}`, `{{valid_from}}`, `{{valid_until}}`, `{{approval_status}}` (fallback `Không giới hạn` chỉ cho `Entity_Team_Grants.valid_until = NULL`; cấm trống `valid_until` ở `Delegations`).
+    4. **`TPL-M14-MODE-CHANGE-ALERT` (Cảnh báo bảo mật hạ cấp `TEAM -> SOLO_PILOT` hoặc `self_approved_in_pilot_mode` tới `Owner/CEO` & `M23-F08`):** Biến trộn `{{actor_label}}`, `{{approver_labels}}`, `{{from_mode}}`, `{{to_mode}}`, `{{reason_redacted}}`, `{{correlation_id}}` (bắt buộc đủ 100% biến, thiếu bất kỳ biến nào chặn xuất bản và ghi cảnh báo `Audit_Logs`).
 
 ### 5.2. Vận hành, Giám sát, Lưu trữ, DR & Xử lý Lỗi Tích hợp (`Observability, Retention & Operations`)
 
@@ -609,9 +746,13 @@ erDiagram
 3. **Feature Flag Closure (`ADR-003` / `ADR-004`):**
    - `O03` (`M14.Tenants.operating_mode` SSoT): Mặc định `SOLO_PILOT`; khi nâng `SOLO_PILOT -> TEAM` tự động đánh dấu `self_approved_in_pilot_mode = true` để ép hậu kiểm và khóa `Maker == Checker`; khi hạ `TEAM -> SOLO_PILOT` bắt buộc `Maker != Checker` (2 Admin duyệt độc lập).
    - `O06` (`client_workspace_allowed_data_mode`): Mặc định `AGGREGATE_ONLY`; chỉ mở PII khách khi `M20-F01` duyệt DPA.
-   - `O08` (`multi_branch_and_legal_entity_mode`): Mặc định `false` (Pilot); bật `true` bắt buộc chọn tường minh chi nhánh & pháp nhân.
+   - `O08` (`multi_branch_and_legal_entity_mode`): Tách rõ `multi_branch_mode = true` (`2` chi nhánh đã chốt tại `GM-08` — `DEC-20261118-WAVE1-2-GRILL-ME`, đóng `GAP-M14-03`, bắt buộc chọn tường minh chi nhánh) và `multi_legal_entity_mode = false` (`1` pháp nhân mặc định; chỉ còn `[OPEN-GAP: GAP-12]` nếu mở rộng đa pháp nhân về sau, khi bật `true` mới bắt buộc chọn tường minh cặp chi nhánh–pháp nhân theo `CEO-U10`).
    - `ENABLE_M14_SCORECARD_P2`: Mặc định `false`; khi tắt ẩn UI và trả `404 CAPABILITY_DISABLED`.
 4. **Phục hồi Sau Restore Backup — DR Startup Fence 5 Bước (`INT26`, `CEO-U26`, `ADR-007`):** Khóa 3 lane ingress + `M16` schedulers $\rightarrow$ khôi phục `M14.Security_Revocation_Ledger` (PITR #6), replay mọi revocation/offboard/legal hold trong cửa sổ `RPO`, thực hiện **leapfrog `acl_epoch / permission_version > pre_crash_max_version`**, wipe cache `M24-F06` & sessions `M23-F02` $\rightarrow$ chạy `M20.VerifyPostRestoreComplianceGate` trước khi bật `M23-F12` replay & mở traffic.
+- **Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`):**
+  - **Bootstrap `SOLO_PILOT -> TEAM` (`ADR-003`, `GM-08`):** Khởi tạo `Tenants` ở `operating_mode = 'SOLO_PILOT'` với sẵn `1` Pháp nhân mặc định (`multi_legal_entity_mode = false`) và `2` Chi nhánh (`multi_branch_mode = true`), `1` `AGENCY Workspace` mặc định, cùng tài khoản `Owner/CEO` đầu tiên có MFA. Toàn bộ bản ghi cấp quyền tự duyệt trong pha bootstrap gắn cứng `self_approved_in_pilot_mode = true`; trước khi bật chính thức `TEAM` (`SetTenantOperatingMode('TEAM')`), bắt buộc xác minh có tối thiểu `>= 3` người duyệt độc lập (`GM-08`), rà soát danh sách `self_approved_in_pilot_mode = true` và khóa vĩnh viễn tự duyệt.
+  - **Đối chiếu Nhân sự & Tài khoản Sống (Chống tạo grant giả & giữ lịch sử `INT15`):** Danh sách nhân sự đang làm việc (`~40–45` tài khoản từ Excel/công cụ cũ hoặc `M22.Employees`) được làm sạch trùng email/chính tả và nạp vào `Principals + Users + Memberships` ở trạng thái `INVITED` (chỉ chuyển `ACTIVE` sau khi xác minh danh tính/MFA và gán `Role_Bindings` tường minh — **tuyệt đối không tự tạo `Entity_Team_Grants` hay gán mặc định quyền `Admin/Finance/Privacy`**). Nhân sự **đã nghỉ việc** nhưng còn đứng tên lịch sử trên Deal/Hợp đồng/Hoa hồng được nạp trực tiếp ở trạng thái **`OFFBOARDED`** (không có `Role_Bindings` hoạt động, không thể đăng nhập, không cần tạo ca `Offboarding_Cases` giả) chỉ để bảo toàn UUID `created_by` và quyền hoa hồng lịch sử (`INT15`).
+  - **Nhân sự Đang trong Quy trình Chuyển giao & Dữ liệu Cost/Capacity:** Mọi ca nghỉ việc hoặc chuyển chi nhánh đang dở dang tại thời điểm cutover được mở trực tiếp ca `Offboarding_Cases` ở trạng thái `LOCKED_IN_HANDOVER` với danh sách open work đã chốt từ bảng kiểm kê Excel (tắt tạm thông báo tự động `M24-F05` trong bước nạp khởi tạo để tránh bão cảnh báo). Riêng `Capacity_Cost_Snapshots` (`SL06`) nếu chưa có đơn giá chuẩn đã duyệt từ Finance thì để trống (`standard_cost_rate = NULL, rate_status = 'UNKNOWN'`, cấm điền `0` để chống báo lãi ảo `100%` `CEO-U01`).
 
 ---
 

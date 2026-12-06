@@ -34,28 +34,16 @@ LEGACY_EXEMPT_SLICES = {
 # Pre-existing module specs authored before the mandatory 2-tier User Flow (`UF-Mxx-*`) gate.
 # Remove each file from this set once its `UF-Mxx-01` + trace table are added via Draft update or CR.
 PRE_USER_FLOW_MODULES = {
-    'M14-ORG-ACCESS-DELEGATION.md',
-    'M16-WORK-PROJECTS-TASK-CORE.md',
-    'M19-INTEGRATION-ADAPTERS-OUTBOX.md',
-    'M20-PRIVACY-CONSENT-RETENTION.md',
     'M21-PARTNER-BUSINESS-RESULTS.md',
     'M22-HUMAN-RESOURCES.md',
-    'M23-SYSTEM-ADMIN-SECURITY-OPS.md',
-    'M24-PERFORMANCE-AND-PRODUCTIVITY.md',
 }
 
 # Pre-existing module specs authored before the BA v2 practical governance gate
 # (`Implementation_Complexity`, `4.5` Role/Masking Matrix, `5` Progressive Disclosure & Templates,
 # `6.1` In-flight Business Cutover). Remove files once upgraded via Draft or CR; inspect with `--require-ba-v2`.
 PRE_BA_V2_MODULES = {
-    'M14-ORG-ACCESS-DELEGATION.md',
-    'M16-WORK-PROJECTS-TASK-CORE.md',
-    'M19-INTEGRATION-ADAPTERS-OUTBOX.md',
-    'M20-PRIVACY-CONSENT-RETENTION.md',
     'M21-PARTNER-BUSINESS-RESULTS.md',
     'M22-HUMAN-RESOURCES.md',
-    'M23-SYSTEM-ADMIN-SECURITY-OPS.md',
-    'M24-PERFORMANCE-AND-PRODUCTIVITY.md',
 }
 
 REQUIRED_MODULE_SECTIONS = [
@@ -699,10 +687,6 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
                         continue
                     if full_ev not in pub_consumers:
                         issues.append(f'{cp.name}: subscribes to undeclared event {full_ev}')
-                        continue
-                    next_pos = ev_matches[idx_m + 1].start() if (idx_m + 1) < len(ev_matches) else len(cell0)
-                    trailing_note = cell0[m_ev.end():next_pos]
-                    if prod_mod == 'M16' and re.search(r'Pending\s+Step\s+20b\s+Back-Sync', trailing_note, re.I):
                         continue
                     declared_c = pub_consumers[full_ev]
                     has_wildcard = bool(re.search(r'M01[–-]M24|Toàn\s+bộ|Domain\s+nguồn|Mọi\s+consumer', declared_c, re.I))

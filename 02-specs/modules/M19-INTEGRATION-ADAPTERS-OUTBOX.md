@@ -14,11 +14,12 @@
   - Mục `5.1` (`L2491`, `L2495–2506` Quy tắc tên bảng & kế thừa cột), `5.13` (`ENTITY-L2786`), `5.14` (Outbox/transaction lock), `5.16` (`ENTITY-L2816`, `ENTITY-L2823..2826`, `ENTITY-L2829`, dòng `2810–2837`), `5.17` (`CONTRACT-L2845`), `5.18` (`ENTITY-L2893`, `L2895`, `L2897`), `6.3` (`L3159`), `6.4` (`L3178`)
   - Mục `7.1` (`NFR04–08`, `NFR10–11`), `7.3` (`L3294`), `7.6` (`ONFR01–06`, dòng `3306–3320`), `7.9` (`H-NFR08`)
   - Chương `9` & Phụ lục `A/E/F/G` (`SEC01`, `SEC02`, `SEC04`, `SEC-U01`, `SEC-U02`, `SEC-U04`, `SEC-U05`, `U01`, `U15`, `OC01..24`, `INT01`, `INT11`, `INT15`, `INT23..26`, `RV05`, `RV11`, `RV15`, `RV17`, `CEO-U18`, `CEO-U26`, `CMO-U08`, `CMO-U09`, `CMO-U22`, `CMO-U25`, `CX-U08`, `CX-U20`, `CX-U22`, `OM-G01..10`, `P-T17`, `UC-W10`, `W-T32`, `W-T33`, `CR11`, `CR12`, `O04`, `O06`, `O08`, `L4713`).
-- **Status:** `Reviewed (CR-20261116-WAVE1-RECONCILIATION Applied; CR-20261116-WAVE1-5-HARDENING Applied; CR-20261116-WAVE1-REVIEW-FIXES Applied; CR-20261118-M03-THREAD-REVISION-SEND-GUARD Applied); CR-20261116-SKILL-TEMPLATE-ALIGN` *(Đã đối soát đồng bộ `C19`, `C14`, `C16`, `C20`, `ADR-002..009`, `Master v1.9` theo [CR-20261116-WAVE1-RECONCILIATION.md](../changes/archive/CR-20261116-WAVE1-RECONCILIATION.md), `CR-20261116-WAVE1-5-HARDENING`, [CR-20261116-WAVE1-REVIEW-FIXES.md](../changes/archive/CR-20261116-WAVE1-REVIEW-FIXES.md) và mở rộng additive `domain_send_guard` / `CancelStaleDomainOutboundIntents` theo `CR-20261118-M03-THREAD-REVISION-SEND-GUARD`)*.
+- **Status:** `Reviewed (CR-20261116-WAVE1-RECONCILIATION Applied; CR-20261116-WAVE1-5-HARDENING Applied; CR-20261116-WAVE1-REVIEW-FIXES Applied; CR-20261118-M03-THREAD-REVISION-SEND-GUARD Applied; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT Applied); CR-20261116-SKILL-TEMPLATE-ALIGN` *(Đã đối soát đồng bộ `C19`, `C14`, `C16`, `C20`, `ADR-002..010`, `Master v1.9` theo [CR-20261116-WAVE1-RECONCILIATION.md](../changes/archive/CR-20261116-WAVE1-RECONCILIATION.md), `CR-20261116-WAVE1-5-HARDENING`, [CR-20261116-WAVE1-REVIEW-FIXES.md](../changes/archive/CR-20261116-WAVE1-REVIEW-FIXES.md), mở rộng additive `domain_send_guard` / `CancelStaleDomainOutboundIntents` theo `CR-20261118-M03-THREAD-REVISION-SEND-GUARD`, và nâng chuẩn Bước 20b-2 User Flow 2 tầng & 5 chuẩn BA v2 theo `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`)*.
 - **Approved_Scope:** `Wave 1/1.5 M19 External Integrations, Durable Ingest, Outbox Dispatch & Recovery (M19-F01..08, C19 + Wave 2 M01/M02/M03 Additive Extensions)`
 - **Approved_By:** `Chủ dự án`
-- **Decision_Ref:** `CR-20261116-WAVE1-RECONCILIATION; CR-20261116-WAVE1-5-HARDENING; CR-20261116-WAVE1-REVIEW-FIXES; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; CR-20261118-M03-THREAD-REVISION-SEND-GUARD; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; CR-20261205-WAVE5-CLOSING-ALIGNMENT`
-- **Approved_At:** `2026-11-16` *(bổ sung additive hygiene tham chiếu `M01` & `M02 LEAD_FORM`: `2026-11-17`; bổ sung additive hủy trước socket `CancelStaleDomainOutboundIntents` cho `M03 Q01`: `2026-11-18`; đồng bộ additive `M12` `m12_survey_invitation` & pre-socket cancel `C12`: `2026-11-22`)*
+- **Decision_Ref:** `CR-20261116-WAVE1-RECONCILIATION; CR-20261116-WAVE1-5-HARDENING; CR-20261116-WAVE1-REVIEW-FIXES; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; CR-20261118-M03-THREAD-REVISION-SEND-GUARD; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; CR-20261205-WAVE5-CLOSING-ALIGNMENT; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`
+- **Approved_At:** `2026-11-16` *(bổ sung additive hygiene tham chiếu `M01` & `M02 LEAD_FORM`: `2026-11-17`; bổ sung additive hủy trước socket `CancelStaleDomainOutboundIntents` cho `M03 Q01`: `2026-11-18`; đồng bộ additive `M12` `m12_survey_invitation` & pre-socket cancel `C12`: `2026-11-22`; nâng chuẩn User Flow 2 tầng `UF-M19-01..03` & 5 chuẩn BA v2 theo `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`: `2026-12-06`)*
+- **Implementation_Complexity:** `XL` *(Hạ tầng tích hợp biên `15` thực thể độc lập + `Connector_Mappings`, Outbox 3 pha CAS `lease_token`, Reaper 8 nhánh, Zero-Trust `Remote Fetch` và nhiều nhà cung cấp ngoài. Phương án cắt gọn **MVP Thin-Slice** khớp `SL00/SL01/SL02` & `ADR-010`: `SL00` dựng khung bảng cốt lõi, Vault KMS và Bootstrap `SECURITY DEFINER`; `SL01` chưa kích hoạt kênh ngoài live; `SL02` chỉ mở trước `01` kênh nhắn tin/Email đã hoàn tất PoC trên `Lane 1` Ingest + `Lane 3` Remote Fetch cơ bản, giữ toàn bộ `Zalo OA`, `Meta Message Tags`, `TikTok`, `VoIP`, `PMS`, `POS API_READ`, `ERP/Bank/Biometric` ở `OFF` / `UNVERIFIED_UNTIL_POC` theo `GAP-08`, `GAP-M19-03/04/10`)*
 - **Domain Owner & Vai trò chịu trách nhiệm:**
   - **Accountable Business Role:** Integration Owner / Ops Lead.
   - **Technical Role:** Technical Admin / Connection Operator (chỉ thao tác kết nối/health/replay trong scope được `M14` cấp; **không mặc nhiên đọc nội dung chat hay duyệt chứng từ tài chính** — `2.4` dòng `250`). Mở xem raw payload bị cách ly trong `Quarantined_Events` / `Adapter_Dead_Letter_Queue` bắt buộc có `Break-glass / Support Grant` TTL qua `M23-F03` (`Maker != Checker`) + `M14` (`INV-22`); đối soát thu chi tài chính thuộc `Finance` (`M09`), gộp hồ sơ thuộc `Data Steward` (`M01`).
@@ -37,7 +38,7 @@
 - **Public Contracts cung cấp (`02-specs/contracts/`):**
   - [M19-DURABLE-INGEST-OUTBOX.md](../contracts/M19-DURABLE-INGEST-OUTBOX.md) (`v1.2`) — Hợp đồng **5 Cổng/Trụ cột Tích hợp Ngoài** (`IngestWebhookEvent`, `EnqueueOutboundIntent`, `DispatchOutboundIntent`, `ExecuteSafeRemoteFetch`, `ReplayConnectionEvents`) + **Cổng Bàn giao `ListOpenIntentsForPrincipal`** (`M14-F06`) + **Cổng Hủy Trước Socket `CancelStaleDomainOutboundIntents`** (`M03 Q01`, `M12`, `M04`, `M05` & `M18`), **5 Domain Events phát hành** (`M19.InboundEventPersisted`, `M19.OutboundDispatchResulted`, `M19.MessageReceiptUpdated`, `M19.ConnectionHealthChanged`, `M19.SyncCoverageGapReported`) và **11 sự kiện liên module tiêu thụ (`9` nhóm tại `C19 §3.3`)**.
 - **Core vs Industry-Pack Boundary:** Khung lõi `M19-F01..08` thuộc **Platform Core (`P0`, `SL00/SL02+`)**. Ở giai đoạn `Pilot / SL02` ưu tiên chạy tối thiểu 1 kênh/nguồn đã kiểm chứng năng lực thực tế (`FR30`), còn các kênh nâng cao (`Facebook Lead Ads`, `TikTok DM`, `VoIP`, `MISA/ERP`, `Pancake API_READ`, `PMS`, `Biometric/Bank`) chỉ mở sau khi `Connection_Capabilities`, `Processing_Records` (`M20`) và contract test PoC của từng tài khoản được xác nhận độc lập (`[OPEN-GAP: GAP-08]`, `[OPEN-GAP: GAP-M19-03]`, `[OPEN-GAP: GAP-M19-04]`, `[OPEN-GAP: GAP-M19-10]`).
-- **ADRs Kiến trúc Liên quan:** [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-003](../../01-architecture/decisions/ADR-003-PERMISSION-VERSION-CACHE-AND-MODE-GOVERNANCE.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-008](../../01-architecture/decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md), [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md).
+- **ADRs Kiến trúc Liên quan:** [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-003](../../01-architecture/decisions/ADR-003-PERMISSION-VERSION-CACHE-AND-MODE-GOVERNANCE.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-008](../../01-architecture/decisions/ADR-008-OMNICHANNEL-CONTRACTS-RECEIPTS-AND-CROSS-EVENTS.md), [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md).
 - **Read first:** [INVARIANTS.md](../../01-architecture/INVARIANTS.md), [INDEX.md](../../01-architecture/INDEX.md), [M14-PRINCIPAL-ACCESS-DECISION.md](../contracts/M14-PRINCIPAL-ACCESS-DECISION.md), [M16-TASK-CORE-COMMANDS.md](../contracts/M16-TASK-CORE-COMMANDS.md), [M20-SUPPRESSION-PRIVACY-GATE.md](../contracts/M20-SUPPRESSION-PRIVACY-GATE.md), [M19-DURABLE-INGEST-OUTBOX.md](../contracts/M19-DURABLE-INGEST-OUTBOX.md).
 - **Read on demand:** [OMNICHANNEL_AUDIT_RESEARCH_2026-10-16.md](../../04-research/reports/OMNICHANNEL_AUDIT_RESEARCH_2026-10-16.md), [M16-WORK-PROJECTS-TASK-CORE.md](M16-WORK-PROJECTS-TASK-CORE.md), [M12-VOC-RECOVERY-CAPA-EVENTS.md](../contracts/M12-VOC-RECOVERY-CAPA-EVENTS.md), [M12-VOC-CSAT-CX-RECOVERY.md](M12-VOC-CSAT-CX-RECOVERY.md), [M21-PARTNER-BUSINESS-RESULTS.md](M21-PARTNER-BUSINESS-RESULTS.md), [M22-HUMAN-RESOURCES.md](M22-HUMAN-RESOURCES.md), [M23-SYSTEM-ADMIN-SECURITY-OPS.md](M23-SYSTEM-ADMIN-SECURITY-OPS.md), [M24-PERFORMANCE-AND-PRODUCTIVITY.md](M24-PERFORMANCE-AND-PRODUCTIVITY.md).
 - **Allowed write paths (Giai đoạn hiện tại):** Chỉ cập nhật tài liệu trong `02-specs/`, `01-architecture/` và `03-planning/`; chưa mở `application_write_scope` (`AGENTS.md`).
@@ -107,7 +108,9 @@
 
 ## 3. Hành vi
 
-### 3.0A. Tổng quan Cơ chế Hoạt động của Module `M19` (`Executive & Business Walkthrough`)
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng của Module `M19`
+
+#### 3.0A.1. Kiến trúc Luồng Xử lý & Cổng Nền tảng
 
 Trong kiến trúc CRM, **`M19` là "Trạm Trung chuyển Biên giới & Bộ điều hợp Kết nối Ngoài"** (tách biệt dứt khoát với hàng đợi sự kiện nội bộ `M23-F12` theo `ADR-005`). Không một kênh ngoài nào (`Zalo OA/ZBS`, `Facebook Page`, `TikTok Business`, `Telegram`, `Gmail/Outlook`, `Web Form`, `Tổng đài VoIP`, `Ngân hàng/ERP`, `Pancake POS API_READ`, `PMS`, `Thiết bị chấm công`) được ghi trực tiếp vào cơ sở dữ liệu nghiệp vụ của CRM — mọi dữ liệu đi **VÀO** hay đi **RA** đều phải qua **5 Cổng/Trụ cột Tích hợp Chuẩn hóa + Cổng Bàn giao `ListOpenIntentsForPrincipal` (`C19`)** và **3 Lớp Bảo vệ (`ADR-005/006/008`)**:
 
@@ -126,16 +129,54 @@ Trong kiến trúc CRM, **`M19` là "Trạm Trung chuyển Biên giới & Bộ �
 
 ```mermaid
 flowchart LR
-    Ext["Kênh & Hệ thống Ngoài<br/>(Zalo, Meta, TikTok, Telegram, Email,<br/>Web Form, VoIP, POS API_READ, PMS, Bank/Biometric)"] -->|"1. Lane 1: Bootstrap ResolveScope -> BindDbTx -> Dedup_Keys + Inbound_Events trước ACK"| F04["M19-F04: Durable Ingest<br/>(+ Message_Status_Events / Email_Delivery_Events)"]
-    F01["M19-F01/02/03: Global Unique (+PAUSED) + webhook_endpoint_token<br/>requires_reauth + M20 Processing_Records + 11 Capabilities"] --> F04
+    Ext["Kênh và Hệ thống Ngoài (Zalo, Meta, TikTok, Telegram, Email, Web Form, VoIP, POS API_READ, PMS, Bank/Biometric)"] -- "1. Lane 1: Bootstrap ResolveScope -> BindDbTx -> Dedup_Keys + Inbound_Events trước ACK" --> F04["M19-F04: Durable Ingest (+ Message_Status_Events / Email_Delivery_Events)"]
+    F01["M19-F01/02/03: Global Unique (+PAUSED), webhook_endpoint_token, requires_reauth, M20 Processing_Records & 11 Capabilities"] --> F04
     F01 --> F05
-    F04 -->|"M19.InboundEventPersisted / MessageReceiptUpdated"| Core["M01, M02, M03, M09, M16, M20, M21, M22"]
-    Core -->|"2A. EnqueueOutboundIntent (Same DB Tx + actor_type + hmac_key_version)"| F05["M19-F05: DispatchOutboundIntent<br/>(Lease + http_attempted_at + M14/M20 endpoint_hashes_by_version + PMS CONFLICT)"]
-    F05 -->|"2B. Release DB Lock -> Call External API -> Pha 3 INSERT Send_Attempts"| Ext
-    Ext -.->|"Media URL (Cấm WEB_FORM)"| F08["M19-F08 (Lane 3): Remote Fetch Dynamic Policy + DNS-Pin,<br/>Asset_Version PENDING, Safe Replay & Vault Mutex"]
-    F06["M19-F06 (Lane 3): Sync Checkpoints, Watch Renew<br/>& Coverage Gap"] --> F04
-    F07["M19-F07: Health, Backoff, Alert Suppression GAP-M19-11<br/>& Adapter DLQ (Break-glass M23-F03 + Handover M14-F06)"] --> F05
+    F04 -- "M19.InboundEventPersisted / MessageReceiptUpdated" --> Core["M01, M02, M03, M09, M16, M20, M21, M22"]
+    Core -- "2A. EnqueueOutboundIntent (Same DB Tx + actor_type + hmac_key_version)" --> F05["M19-F05: DispatchOutboundIntent (Lease CAS + http_attempted_at + M14/M20 + PMS CONFLICT)"]
+    F05 -- "2B. Release DB Lock -> Call External API -> Pha 3 INSERT Send_Attempts" --> Ext
+    Ext -. "Media URL (Cấm WEB_FORM)" .-> F08["M19-F08 (Lane 3): Remote Fetch Dynamic Policy + DNS-Pin, Asset_Version PENDING, Safe Replay & Vault Mutex"]
+    F06["M19-F06 (Lane 3): Sync Checkpoints, Watch Renew & Coverage Gap"] --> F04
+    F07["M19-F07: Health, Backoff, Alert Suppression GAP-M19-11 & Adapter DLQ (Break-glass M23-F03 + Handover M14-F06)"] --> F05
 ```
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`Tầng 1 — UF-M19-01`) & Bảng Truy vết
+
+Hành trình tổng quan `UF-M19-01` bao phủ toàn bộ vòng đời vận hành của `Integration Owner`, `Integration Operator` và `Security Approver` trên route `/ops/integrations` (`AGENCY` — `PORTAL_CLIENT` và Sales thường bị chặn `403/404` Non-Disclosure), cùng hai khúc bất đồng bộ của `Lane 1` Ingest và `Outbox Dispatch`. Các nhánh ngoại lệ có `>= 3` điều kiện rẽ nhánh được tách sang sơ đồ Tầng 2 (`UF-M19-02` tại `§3.5` và `UF-M19-03` tại `§3.8`).
+
+```mermaid
+flowchart TD
+    subgraph SG_OPS["Vai trò: Integration Owner / Operator (/ops/integrations - AGENCY; chặn PORTAL_CLIENT/Sales)"]
+        S00(["Bắt đầu: Owner mở /ops/integrations đăng ký hoặc vận hành kết nối ngoài"]) --> S01["S01: Đăng ký kết nối, xác thực OAuth & kiểm chứng 11 năng lực (M19-F01..03)"]
+        S06["S06: Xử lý DLQ, đối soát UNKNOWN_OUTCOME/CONFLICT hoặc Replay (M19-F07/08; xem UF-M19-03)"]
+    end
+    subgraph SG_EXT["Tác nhân ngoài & Domain nội bộ (External Provider / M01-M22)"]
+        S02["S02: Provider gửi Webhook (Lane 1) hoặc Domain gọi EnqueueOutboundIntent (Same TX)"]
+    end
+    subgraph SG_SYS["Hệ thống: M19 & Cổng nền tảng (C14, C20, C23, C24)"]
+        S01 --> G01{"G01: Đủ quyền C14, Processing_Records ACTIVE & khóa chống trùng toàn cục?"}
+        G01 -- "409 Trùng chủ / 422 Privacy hoặc Reauth" --> B01[["B01: Chặn Non-Disclosure (giữ form nháp & token Vault cũ; Owner/Privacy Owner gỡ kẹt)"]]
+        G01 -- "Hợp lệ (ACTIVE)" --> W01{{"W01: Khúc 1 - Lưu bền Lane 1 Dedup+Inbound trước ACK hoặc xếp hàng Outbox QUEUED"}}
+        S02 --> W01
+        W01 --> G02{"G02: Recheck C14/C20, CAS lease_token, Backfill Lane 3 & Remote Fetch (Xem UF-M19-02/03)"}
+        G02 -- "Hợp lệ" --> S04["S04: Khúc 2 - Phát sự kiện kết quả/biên nhận & cảnh báo chống bão ONFR05"]
+        G02 -- "Lỗi schema / Timeout / SSRF / 409 PMS" --> S05["S05: Bảo toàn bản ghi ở Quarantine/DLQ/UNKNOWN_OUTCOME (che PII thô; xem raw đòi Break-Glass M23-F03)"]
+    end
+    S05 -. "Cảnh báo có Runbook về Connection Owner / Operator" .-> S06
+    S06 -. "Bàn giao kết quả đối soát / Replay (C19)" .-> S04
+    S04 -. "Bàn giao: M19.InboundEventPersisted / OutboundDispatchResulted / MessageReceiptUpdated" .-> S99(["Kết thúc: Cập nhật M01/M02/M03/M16/M20 hoặc hoàn tất đối soát vận hành"])
+```
+
+- **Quy tắc Phục hồi & Non-Disclosure trên `UF-M19-01`:** Tại `B01`, mọi lỗi `409 CONNECTION_OWNERSHIP_CONFLICT` (`SEC-U02`), `422 PRIVACY_PURPOSE_UNAPPROVED` hoặc `403 OAUTH_BINDING_MISMATCH` (`SEC-U01`) đều giữ nguyên form khai báo nháp và **giữ nguyên token cũ trong Vault** (không ghi đè, không tiết lộ Tenant/Workspace chủ sở hữu); người gỡ kẹt là `Integration Owner` phối hợp `Privacy Owner` (`M20`) hoặc `Org Owner` (`Controlled Transfer`). Tại `S05 -> S06`, dữ liệu không bao giờ bị nuốt mà bảo toàn tại `Quarantined_Events` / `Adapter_Dead_Letter_Queue` / `UNKNOWN_OUTCOME` với raw payload bị che mặc định (`403 BREAK_GLASS_REQUIRED` khi thiếu `Break_Glass_Grants` `M23-F03`); người gỡ kẹt là `Integration Operator`, `Finance Lead` (đối soát `UNKNOWN_OUTCOME` tiền/lương/ZBS phí theo `GAP-M19-06`), hoặc `PM` (`PMS 409 CONFLICT`).
+
+| Flow / Bước | Vai trò & Bề mặt | M19-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-M19-01 / S00–S01, G01, B01` | `Integration Owner / Org Admin (/ops/integrations — AGENCY)` | `M19-F01`, `M19-F02`, `M19-F03`, `FR30`, `SEC01`, `SEC02`, `C19` | `[MASTER]` + `[PROPOSED]` (`ADR-008`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`) + `[OPEN-GAP: GAP-08, GAP-M19-04, GAP-M19-07]` | `M19-AC01`, `SEC-U01`, `SEC-U02`, `OC15`, `OC16`, `OC17`, `OM-G01`, `P-T17` *(giữ `Not Run`)* |
+| `UF-M19-01 / S02, W01` *(Chạy nền `Lane 1` — tác động tại `W01`, `S04`)* | `External Provider` & `M19 Webhook Ingress` (`Hệ thống`) | `M19-F04`, `FR33`, `C19.IngestWebhookEvent`, `C14.ResolveConnectionScopeByWebhookEndpoint` | `[MASTER]` + `[PROPOSED]` (`ADR-002`, `ADR-008`) + `[OPEN-GAP: GAP-M19-03, GAP-M19-08]` | `M19-AC02`, `OC01`, `OC07`, `OC22`, `OM-G02`, `W-T33`, `RV15`, `RV20`, `ONFR01`, `ONFR02` *(giữ `Not Run`)* |
+| `UF-M19-01 / G02, S04` *(Chạy nền `Lane 1/3` — tác động tại `G02`, `S04`)* | `Domain Service Principals`, `M19 Outbox/Sync Worker` (`Hệ thống`) | `M19-F05`, `M19-F06`, `FR34`, `FR38`, `UC21`, `C19.EnqueueOutboundIntent`, `C19.DispatchOutboundIntent` | `[MASTER]` + `[PROPOSED]` (`ADR-005`, `ADR-008`) + `[OPEN-GAP: GAP-M19-01, GAP-M19-05, GAP-M19-09]` | `OC05`, `OC06`, `OC08`, `OC09`, `OC21`, `UC21`, `INT23`, `W-T32`, `ONFR04`, `ONFR05` *(giữ `Not Run`)* |
+| `UF-M19-01 / S05–S06, S99` | `Integration Operator`, `Security / Break-Glass Approver`, `Finance Lead` (`/ops/integrations`) | `M19-F07`, `M19-F08`, `C19.ListOpenIntentsForPrincipal`, `C19.ReplayConnectionEvents`, `C19.ExecuteSafeRemoteFetch` | `[MASTER]` + `[PROPOSED]` (`ADR-006`, `INV-22`) + `[OPEN-GAP: GAP-M19-02, GAP-M19-06, GAP-M19-11]` | `M19-AC03`, `SEC-U04`, `OC14`, `OC19`, `INT15`, `H-NFR08`, `ONFR05`, `ONFR06` *(giữ `Not Run`)* |
+| `UF-M19-02 / D00–D99` *(Tầng 2 tại `§3.5`)* | `Domain Callers`, `M19 Outbox Worker`, `Reaper`, `Integration Operator / Finance Lead` | `M19-F05`, `UC19`, `C19.DispatchOutboundIntent`, `C19.CancelStaleDomainOutboundIntents`, `ADR-005`, `INV-26` | `[MASTER]` + `[PROPOSED]` (`W1-02`, `W1-03`, `CR-20261118-M03-THREAD-REVISION-SEND-GUARD`) + `[OPEN-GAP: GAP-M19-06]` | `M19-AC02`, `OC06`, `OC07`, `OC08`, `OC17`, `OC19`, `INT23`, `INT25`, `SEC-U05`, `W-T32` *(giữ `Not Run`)* |
+| `UF-M19-03 / R00–R99` *(Tầng 2 tại `§3.8`)* | `Integration Owner`, `Integration Operator`, `Reviewer`, `M19 Worker (Lane 3)` | `M19-F02`, `M19-F06`, `M19-F07`, `M19-F08`, `C19.ReplayConnectionEvents`, `C19.ExecuteSafeRemoteFetch`, `SEC01`, `SEC04`, `ADR-006` | `[MASTER]` + `[PROPOSED]` (`ADR-006`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`) + `[OPEN-GAP: GAP-M19-02, GAP-M19-07]` | `M19-AC01`, `M19-AC03`, `SEC-U01`, `SEC-U04`, `OC13`, `OC14`, `OC17`, `UC21`, `NFR08`, `RV15` *(giữ `Not Run`)* |
 
 ---
 
@@ -352,6 +393,38 @@ stateDiagram-v2
   4. `[MASTER]` + `[PROPOSED]` **Unwanted/Error (`2.7 L323`, `INT25`, `OC06`, `OM-G08`, `W-T32`, `ADR-005`, `W1-03`):** Khi `DISPATCHING` quá hạn `lease_expires_at`, Reaper phải thực thi đúng **Bảng Quyết định 8 Nhánh**: (a) nếu `http_attempted_at IS NOT NULL` (hoặc timeout/lỗi mơ hồ sau mở socket) $\rightarrow$ chuyển ngay `UNKNOWN_OUTCOME` (kèm `reconcile_due_at`, tăng `attempt_count`, **cấm đẩy về `QUEUED`/`RETRY_WAITING`**) và chỉ đóng về `ACCEPTED` / `FAILED_TERMINAL` khi có đối soát kèm `evidence_ref` + kiểm soát phê duyệt rủi ro (`[OPEN-GAP: GAP-M19-06]`) hoặc kết quả `2xx` về muộn khớp `last_attempted_lease_token`; (b) nếu `http_attempted_at IS NULL` và `now() >= expires_at` $\rightarrow$ `EXPIRED_CANCELLED`; (c) nếu `http_attempted_at IS NULL` và `now() < expires_at` $\rightarrow$ chuyển `RETRY_WAITING` (khi `allow_auto_retry = true`) hoặc `QUEUED` (khi `allow_auto_retry = false`), tăng `pre_socket_reclaim_count` (không tăng `attempt_count` gọi provider) và khóa sang `FAILED_TERMINAL` nếu `pre_socket_reclaim_count > 3`. Nếu PMS từ chối `409` / lệch `external_version` (`W-T32`), chuyển `CONFLICT` kèm `(source_domain_ref, external_task_id, external_version, echo_operation_key)`.
   5. `[MASTER]` **Ubiquitous (`5.16 L2823`, `5.18 L2893`, `OC07`, `3.12.5 L1334`, `ADR-008`):** Nạp `append-only` vào **`Message_Status_Events`** (`ENTITY-L2823`) và **`Email_Delivery_Events`** (`ENTITY-L2893`), tiếp nhận được cả webhook receipt đến sớm trước khi Pha 3 commit `ACCEPTED`, hỗ trợ chuyển đơn điệu `ACCEPTED -> DELIVERED -> READ`, `ACCEPTED -> READ` (`OC07`) và `ACCEPTED/DELIVERED/READ -> COMPLAINED/FAILED`, phát `M19.MessageReceiptUpdated` (kèm `provider_event_id`, `hmac_key_version`, `endpoint_masked`) sang `M03` & `M20`, và cấm lùi trạng thái khi `DELIVERED` đến sau `READ` hoặc Pha 3 ghi đè ngược receipt đã đến sớm.
 
+#### Luồng chi tiết Tầng 2 (`UF-M19-02`) — Vận chuyển `Outbound_Intents` 3 Pha CAS `lease_token`, Hủy Trước Socket, Reaper 8 Nhánh & Đối soát `UNKNOWN_OUTCOME` / `CONFLICT`
+
+```mermaid
+flowchart TD
+    subgraph SG_DISP_CALLER["Tác nhân: Domain Callers (M03/M04/M05/M09/M12/M16/M18) & Outbox Worker"]
+        D00(["Bắt đầu: Domain commit EnqueueOutboundIntent (Same TX -> QUEUED)"]) --> D01["D01: Worker CAS claim DISPATCHING (gắn lease_owner_id, lease_token, lease_expires_at) & nhả DB lock"]
+    end
+    subgraph SG_DISP_GUARD["Hệ thống: Cổng tiền kiểm C14/C20, Micro-commit CAS & Reaper 8 Nhánh (ADR-005 / INV-26)"]
+        D01 --> G01{"G01: Còn TTL, M14 GUARDED_EXECUTION & M20 Compliance/Vendor Gate hợp lệ?"}
+        G01 -- "Hết TTL / M14 409 / M20 BLOCK / API_READ" --> B01[["B01: Chuyển EXPIRED_CANCELLED hoặc BLOCKED_BY_POLICY (bảo toàn bản ghi nguồn để Domain/Operator xử lý)"]]
+        G01 -- "Hợp lệ" --> G02{"G02: Micro-commit CAS http_attempted_at theo lease_token thành công?"}
+        G02 -- "CAS=0 (Hết lease hoặc CancelStaleDomainOutboundIntents)" --> B02[["B02: Dừng ngay trước socket HTTP; giữ trạng thái hủy mới nhất, cấm worker cũ gửi chồng"]]
+        G02 -- "CAS=1 (Đã đóng DB TX)" --> W01{{"W01: Mở socket HTTP ra Provider (không giữ DB lock); nếu treo hết lease chạy Reaper 8 nhánh"}}
+        W01 --> G03{"G03: Kết quả HTTP Pha 3 hoặc phân nhánh Reaper?"}
+        G03 -- "HTTP 2xx" --> D04["D04: Pha 3 CAS lease_token, INSERT Send_Attempts -> ACCEPTED & phát M19.OutboundDispatchResulted"]
+        G03 -- "PMS 409 CONFLICT" --> D05["D05: Chuyển CONFLICT kèm external_version -> Bàn giao M16 để PM xử lý xung đột"]
+        G03 -- "Chưa socket còn TTL (reclaim <= 3) hoặc lỗi tạm 429/5xx" --> D06["D06: allow_auto_retry=true -> RETRY_WAITING; chưa socket allow_auto_retry=false -> QUEUED"]
+        G03 -- "Lỗi 4xx cứng / vượt max_retries / pre_socket_reclaim_count > 3" --> D09[["D09: Chuyển FAILED_TERMINAL & đẩy Adapter_Dead_Letter_Queue (che PII thô; chỉ Ops + Break-Glass M23-F03 xem raw payload, không retry mù)"]]
+        G03 -- "Timeout / Crash sau http_attempted_at IS NOT NULL" --> D07["D07: Chuyển UNKNOWN_OUTCOME (allow_auto_retry=false, đặt reconcile_due_at, cấm retry mù)"]
+    end
+    subgraph SG_DISP_OPS["Vai trò: Integration Operator / Finance Lead (/ops/integrations)"]
+        D07 -. "Cảnh báo đối soát reconcile_due_at" .-> D08["D08: Tra cứu Provider hoặc đối soát chứng từ (evidence_ref + dual-control GAP-M19-06) / 2xx về muộn khớp last_attempted_lease_token"]
+        D08 --> D99(["Kết thúc: Đóng về ACCEPTED hoặc FAILED_TERMINAL & đồng bộ Domain nguồn"])
+    end
+    D04 --> D99
+    D05 -. "Bàn giao: M19.OutboundDispatchResulted (CONFLICT)" .-> D99
+    D06 -. "Chờ next_attempt_at (vòng lại claim lease_token mới)" .-> D01
+    D09 -. "Bàn giao: M19.OutboundDispatchResulted (FAILED_TERMINAL) & Cảnh báo DLQ" .-> D99
+```
+
+- **Bảo toàn công sức & Chủ thể gỡ kẹt (`UF-M19-02`):** Mọi nhánh `B01`, `B02`, `D05`, `D07`, `D09` giữ nguyên nội dung/chứng từ gốc tại module nguồn (`M03`, `M09`, `M16`, `M18`) — tuyệt đối không mất bản nháp và không tự gửi lại mù. Gỡ kẹt do: `Agent/Owner` tạo intent mới sau khi bổ sung quyền/consent (`B01`), `PM` đối chiếu `External_Task_Mappings` (`D05` `PMS 409 CONFLICT`), `Integration Operator` có `Break-Glass` (`M23-F03` `Maker != Checker`) kiểm tra `Adapter_Dead_Letter_Queue` sửa dữ liệu/schema (`D09` `FAILED_TERMINAL`), và `Integration Operator` + `Finance Lead` (đối soát `evidence_ref` + `Maker != Checker` theo `[OPEN-GAP: GAP-M19-06]` tại `D08`).
+
 ---
 
 ### 3.6. `M19-F06` — Đồng bộ Tăng dần, Gia hạn Watch & Phục hồi Lịch sử (`Sync_Checkpoints`, `Lane 3`, `Coverage Gap`)
@@ -430,6 +503,33 @@ stateDiagram-v2
   2. `[MASTER]` **Concurrency (`2.4 L248`, `2.6 L272`):** Thực hiện refresh/rotate token bắt buộc giữ mutex lock theo `connection_id` để ngăn 2 worker ghi đè refresh token một lần của nhau.
   3. `[MASTER]` **Unwanted/Error (`3.12.11 L1406–1409`, `SEC04`, `SEC-U04`, `OC14`):** `Remote Fetch` trên `Lane 3` phải chặn `WEB_FORM`, đọc động giới hạn & `total_timeout_ms` từ `M23.Policy_Versions` (`min(product_safe_default, verified_provider_method_limit)`, không tin `provider_reported_limit_bytes` chưa verify), kiểm host allowlist, **DNS-pinning** chống rebinding, chặn đủ `0.0.0.0/8`, `10/8`, `100.64.0.0/10`, `127/8`, `169.254/16`, `172.16/12`, `192.168/16`, `::1`, `::/128`, `::ffff:*`, `fc00::/7`, `fe80::/10`, áp `follow_redirects = false` (chỉ mở allowlist hop kiểm IP/strip auth khi policy bật), xác minh **magic bytes MIME** (cấm `SVG/HTML` active, Email tính `+33%`) & stream decompression bound, cấp `asset_version_id` (`PENDING`) ngay từ đầu khi vào Quarantine và chỉ mở qua `Download Gateway SEC03` khi `CLEAN`.
   4. `[MASTER]` + `[PROPOSED]` **Ubiquitous (`2.4 L250`, `2.7 L329`, `RV15`, `INV-13`, `ADR-002`):** Worker chạy dưới `worker_runtime_role` không `BYPASSRLS`, luôn bọc `M14.BindDbTransactionContext` (`SET LOCAL`) (sau `C14.ResolveConnectionScopeByWebhookEndpoint` ở webhook), và bắt mọi lỗi `unique/FK` thành Error Envelope chuẩn không rò `DETAIL` PostgreSQL.
+
+#### Luồng chi tiết Tầng 2 (`UF-M19-03`) — OAuth Reconnect (`state_nonce` + `requires_reauth`), `ReplayConnectionEvents` (`DRY_RUN` + Duyệt 2 Lớp) & `ExecuteSafeRemoteFetch` Zero-Trust
+
+```mermaid
+flowchart TD
+    subgraph SG_OAUTH["Nhánh A: Integration Owner - OAuth Reconnect (M19-F02)"]
+        R00(["Bắt đầu: Kết nối ở REAUTHORIZATION_REQUIRED (requires_reauth = true)"]) --> R01["R01: Owner khởi tạo OAuth (state_nonce 10p GAP-M19-07 + PKCE S256) & xác thực Provider"]
+        R01 --> G01{"G01: Callback khớp actor/session/nonce 1 lần & đúng external_account_id cũ?"}
+        G01 -- "Sai phiên / Replay / Nhầm tài khoản" --> B01[["B01: 403 OAUTH_BINDING_MISMATCH - giữ nguyên token Vault cũ & requires_reauth=true; Owner chọn đúng tài khoản thử lại"]]
+        G01 -- "Hợp lệ" --> R02["R02: Lưu secret_ref Vault, đặt requires_reauth=false -> ACTIVE & kích hoạt Backfill Lane 3 (M19-F06)"]
+    end
+    subgraph SG_REPLAY["Nhánh B: Integration Operator & Reviewer - ReplayConnectionEvents (Lane 3)"]
+        R03["R03: Operator nhập connection_id, range_from < range_to, reason & chạy DRY_RUN"] --> G02{"G02: Đã hoàn tất DRY_RUN_READY & có Reviewer duyệt nếu tác động diện rộng?"}
+        G02 -- "Thiếu DRY_RUN hoặc tự duyệt" --> B02[["B02: 422 DRY_RUN_REQUIRED / 403 Thiếu duyệt 2 lớp - giữ nguyên tham số form Replay để chạy thử hoặc trình Reviewer"]]
+        G02 -- "Hợp lệ" --> W01{{"W01: EXECUTE trên Lane 3 qua lại Dedup_Keys + M14 GUARDED_EXECUTION + M20 endpoint_hashes_by_version[]"}}
+    end
+    subgraph SG_FETCH["Nhánh C: M19 Worker - ExecuteSafeRemoteFetch Zero-Trust (Lane 3, ADR-006)"]
+        R04["R04: Nhận Media URL từ sự kiện ngoài (cấm tuyệt đối WEB_FORM)"] --> G03{"G03: Đạt HTTPS allowlist, DNS-pinning (chặn IPv4/IPv6/CGNAT/redirect), ngưỡng M23 & magic bytes (cấm SVG/HTML)?"}
+        G03 -- "Vi phạm SSRF / WEB_FORM / MIME-Size" --> B03[["B03: 422 EGRESS_SSRF_BLOCKED / WEB_FORM / MEDIA_SIZE_OR_MIME_EXCEEDED - ghi Remote_Fetch_Logs & alert M23-F08"]]
+        G03 -- "Hợp lệ" --> W02{{"W02: Cấp asset_version_id = PENDING vào Quarantine -> Quét AV & ghi supersedes_id"}}
+        W02 --> R99(["Kết thúc: AV CLEAN mở tải qua Download Gateway SEC03 (M14 -> M20 -> M23) hoặc INFECTED giữ Quarantine"])
+    end
+    R02 -. "Đồng bộ bù (source_mode=BACKFILL)" .-> R99
+    W01 -. "Ghi kết quả Replay_Jobs & Audit_Logs" .-> R99
+```
+
+- **Bảo toàn công sức & Chủ thể gỡ kẹt (`UF-M19-03`):** Nhánh `B01` giữ nguyên token Vault hiện hữu và `requires_reauth = true` (khóa `ResumeConnection` trả `422 REAUTHORIZATION_REQUIRED`), yêu cầu `Integration Owner` khởi tạo lại OAuth đúng tài khoản cũ. Nhánh `B02` giữ nguyên phạm vi/lý do đã nhập trên form `Replay` để `Integration Operator` chạy `DRY_RUN` hoặc gửi `Reviewer` độc lập phê duyệt. Nhánh `B03` chặn tệp độc/SSRF mà vẫn bảo toàn nội dung tin nhắn văn bản ở `M03` kèm cảnh báo về `Security Lead` (`M23-F08`).
 
 ---
 
@@ -538,6 +638,19 @@ erDiagram
 | `GET /v1/integrations/connections`, `GET /v1/integrations/connections/{id}` | `Integration Owner`, `Ops Lead`, `Org Admin` | `M14` (`CHANNEL_CONNECTION`, `READ`, `INTERACTIVE_READ`), lọc theo `BindDbTransactionContext` + `M14.CompileScopeFilter`; **tuyệt đối ẩn secret/token** (`2.6`) | `200 OK` (trả `capability_profile`, `11 capabilities`, `requires_reauth`, `last_sync_at`, `freshness`, không leak workspace khác) |
 | `GET /v1/integrations/connections/{id}/sync-runs`, `GET /v1/integrations/outbound-intents/unknown`, `GET /v1/integrations/dlq` | `Integration Operator`, `Ops Lead` | `M14` (`SYNC_RUN \| OUTBOUND_INTENT \| ADAPTER_DLQ \| QUARANTINED_EVENT`, `READ`, `INTERACTIVE_READ`) + `CompileScopeFilter`; `DLQ/Quarantine` **che mặc định raw payload PII**, chỉ mở khi kèm `Break-glass Grant TTL` (`VIEW_QUARANTINE_PAYLOAD` + `M23-F03` + `M14`); `GET .../unknown` phục vụ đối soát `reconcile_due_at` | `200 OK` (list redacted có `last_refreshed_at` & `correlation_id`); `403 BREAK_GLASS_REQUIRED` khi yêu cầu raw body |
 
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm (`Role × Action × Scope × Field Masking`)
+
+Khóa chặt phân tách vai trò vận hành tích hợp theo `M14-F04`, nguyên tắc Non-Disclosure (`SEC-U02`, `NFR07`, `RV15`) và bảo vệ bí mật/PII (`BOPLA`, `2.4 L250`, `2.6`, `INV-22`):
+
+| Vai trò Nghiệp vụ | Hành động / Command | Phạm vi Dữ liệu (`Scope`) | Trường Che (`Field Masking`) & Non-Disclosure | Điều kiện Duyệt kép / Ngoại lệ (`M23`) |
+|---|---|---|---|---|
+| `Integration Owner / Org Admin` (`/ops/integrations` — `AGENCY`) | `RegisterChannelConnection`, `OAuth Start/Callback`, `VerifyCapability`, `Activate/Pause/Resume/Disconnect`, `TransferConnectionOwnership`, `StartBackfillRun` | Chỉ các `Workspace` được `M14` cấp quyền (`CHANNEL_CONNECTION`); cấm truy cập `Workspace` khách khác (`OC03`) | Ẩn 100% plaintext `secret_ref`, OAuth token, `pkce_verifier_encrypted`, `cursor_encrypted`, raw PII payload trong `Quarantined_Events`/`Adapter_Dead_Letter_Queue`; trùng tài khoản ngoài trả `409 CONNECTION_OWNERSHIP_CONFLICT` Non-Disclosure (`SEC-U02`) và che `DETAIL` SQL (`RV15`) | Kích hoạt kết nối đòi `M20.Processing_Records = ACTIVE` (`422 PRIVACY_PURPOSE_UNAPPROVED`); `TransferConnectionOwnership` đòi `Org Owner` theo quy trình 4 bước tuần tự (`PAUSED -> quiesce -> checkpoint -> revoke`) |
+| `Integration Operator` (`/ops/integrations` — `AGENCY`) | Xem `Channel_Connections`/health/`Sync_Runs`/DLQ redacted; chạy `ReplayConnectionEvents` (`DRY_RUN -> EXECUTE`), `ReconcileUnknownOutcome` (`STANDARD_MESSAGE`) | Kết nối trong `Workspace` được phân công qua `M14.CompileScopeFilter`; cấm đọc nội dung chat `M03` hay chứng từ tài chính `M09` (`2.4 L250`) | Che mặc định 100% raw payload PII trong `Quarantined_Events` và `Adapter_Dead_Letter_Queue` (chỉ hiển thị `error_summary_redacted`, `endpoint_masked_redacted`, `correlation_id`); ẩn toàn bộ `secret_ref`, `pkce_verifier_encrypted`, `cursor_encrypted` | `Replay` diện rộng/nhạy cảm bắt buộc `DRY_RUN` + `approved_by != requested_by`; đối soát `UNKNOWN_OUTCOME` giao dịch tiền/lương/ZBS phí bắt buộc `evidence_ref` + `Maker != Checker` cùng `Finance Lead` (`GAP-M19-06`) |
+| `Security / Break-Glass Approver` (`/ops/security`, `/ops/integrations`) | Duyệt/thu hồi `Break_Glass_Requests` (`M23-F03`) cho quyền `VIEW_QUARANTINE_PAYLOAD`, rà soát `Remote_Fetch_Logs` SSRF (`M23-F08`) | `Tenant` / `Workspace` & danh sách `specific_resource_ids[]` ghi rõ trong `M14.Break_Glass_Grants` trong hạn `TTL <= 240` phút (`GM-08`) | Chỉ mở xem raw payload `Quarantined_Events` / `Adapter_Dead_Letter_Queue` khi có grant sống (thiếu trả `403 BREAK_GLASS_REQUIRED`) và vẫn ẩn khóa KMS/token Vault thô; mọi lượt đọc ghi `M23.Audit_Logs` | Bắt buộc `Maker != Checker` ở chế độ `TEAM` (`M23-F03`, `403 SELF_APPROVAL_FORBIDDEN_IN_TEAM_MODE`); cấm tự kéo dài TTL |
+| `Domain Service Principals` (`M03`, `M04`, `M05`, `M09`, `M10`, `M12`, `M16`, `M18`, `M21`, `M22`, `M14-F06`) | Gọi `EnqueueOutboundIntent`, `CancelStaleDomainOutboundIntents`, `ListOpenIntentsForPrincipal`, tiêu thụ `M19.*` events | Đúng `(tenant_id, workspace_id)` đã bind `6` GUC `BindDbTransactionContext` và `source_domain_ref` hợp lệ; `M21-F06` khóa cứng `READ_ONLY_PARTNER_SYNC` (`422` với mọi HTTP write `P-T17`) | Không bao giờ trả `secret_ref`, `webhook_endpoint_token`, `pkce_verifier_encrypted` hoặc `cursor_encrypted` sang domain caller; định danh đầu cuối chỉ truyền `endpoint_lookup_hash` + `endpoint_masked_redacted` | `N/A` cho duyệt tay; mỗi lượt `DispatchOutboundIntent` tự động qua `M14 GUARDED_EXECUTION` (`409` khi stale) và `M20` Compliance/Vendor Gate |
+| `External Webhook Provider` (`Lane 1` Webhook Ingress) | `POST /v1/webhooks/{provider}/{webhook_endpoint_token}` (`IngestWebhookEvent`) | Cô lập tuyệt đối vào đúng 1 `(connection_id, tenant_id, workspace_id)` sau Bootstrap `SECURITY DEFINER` (`C14.ResolveConnectionScopeByWebhookEndpoint`) + `6` GUC `SET LOCAL` | Response chỉ trả mã trạng thái tối giản (`200/202` sau commit, `401 INGEST_SIGNATURE_INVALID` hoặc `503`), không bao giờ tiết lộ dữ liệu nội bộ, số đếm hay tên Tenant/Workspace; `WEB_FORM` bị cấm gọi `ExecuteSafeRemoteFetch` (`422`) | `N/A` (cưỡng chế xác minh chữ ký/secret theo contract đã PoC; Zalo OA giữ `UNVERIFIED_UNTIL_POC` Fail-Closed `GAP-M19-03`) |
+| `PORTAL_CLIENT` & `Sales / Nhân viên nghiệp vụ` (`/portal/*`, `/app/*`) | Không có quyền thao tác quản trị trên `M19` (chỉ gián tiếp xem trạng thái biên nhận đã chiếu trên `M03` hoặc tải tệp `CLEAN` qua `Download Gateway SEC03`) | `NONE` đối với `/ops/integrations` và mọi API `/v1/integrations/*` | Chặn 100% truy cập route `/ops/integrations` & API `M19` bằng `403 AUTH_RBAC_FORBIDDEN` / `404 RESOURCE_NOT_FOUND_OR_DENIED` (Non-Disclosure); ẩn tuyệt đối `secret_ref`, `webhook_endpoint_token`, `resolved_ip_redacted`, `cursor_encrypted` và trạng thái kết nối của Workspace khác | `N/A` (khóa cứng tại `M14-F04`) |
+
 ---
 
 ## 5. UI/operations
@@ -592,6 +705,25 @@ erDiagram
     4. `CONDITIONAL_REPLAY`: Sau khi Gate đạt `PASSED`, mở replay có dedup `M23-F12.Internal_Outbox_Events` hợp lệ còn lại và đối soát `M19.Sync_Checkpoints` (Worker `M19` vẫn kiểm `M14`/`M20` trước khi phát ra ngoài).
     5. Kiểm toán counts/tiền tệ (`NFR06`), chạy smoke test, `M23-F12` ghi `Backup_Drill_Logs` $\rightarrow$ mới mở khóa từng bước API & Worker `M19`.
 
+### 5.3. Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`)
+
+`M19` phục vụ giao diện vận hành kỹ thuật `/ops/integrations` (không có form tạo hồ sơ kinh doanh hàng ngày của Sales/CSKH), áp dụng **Progressive Disclosure 3 bước** để `Integration Owner / Operator` không phải quản lý bảng Excel token, webhook hay nhật ký đối soát rời bên ngoài:
+
+- **Bước 1 — Khai báo tối thiểu khi khởi tạo (`RegisterChannelConnection`):** Chỉ bắt buộc `4` trường cốt lõi (`provider`, `provider_category`, `display_name`, `owner_user_id`); hệ thống tự động sinh `webhook_endpoint_token` (`64` ký tự), tự khóa `capability_profile = 'READ_ONLY_PARTNER_SYNC'` với `PARTNER_POS_READ` và đặt mặc định an toàn `UNKNOWN` cho toàn bộ 11 năng lực (`Fail-Closed`).
+- **Bước 2 — Mở dần cấu hình kỹ thuật sau OAuth & Pre-flight Gate:** Các trường chuyên sâu (`granted_scopes`, `api_version`, `verified_policy_manifest_version`, `dpa_data_mode`, kiểm `M20.Processing_Records = ACTIVE`) chỉ hiển thị ở bước xác minh năng lực/kích hoạt và tự điền tối đa từ phản hồi chuẩn của provider.
+- **Bước 3 — Tách ngăn thao tác rủi ro cao & Giữ `Draft` khi có lỗi:** Các biểu mẫu nhạy cảm (`ReplayConnectionEvents` bắt buộc `DRY_RUN`, `ReconcileUnknownOutcome`, `TransferConnectionOwnership`, mở raw payload DLQ qua `Break-Glass`) nằm ở ngăn hành động nâng cao có kiểm tiền điều kiện rõ ràng và bảo toàn dữ liệu nhập dở khi gặp `409`/`422`. Khi kênh ngoài gián đoạn kéo dài, màn hình điều hướng thẳng về luồng nhập liệu thủ công có provenance tại `M03` (`2.4 L233`) thay vì đẩy nhân sự ra Excel ngoài tầm kiểm soát.
+
+### 5.4. Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`)
+
+- **Phạm vi biểu mẫu thương mại khách hàng:** **`N/A` cho biểu mẫu/chứng từ khách hàng** — `M19` đóng vai trò thuần tầng vận chuyển biên (`Transport & Outbox`), không phát hành hay tự trộn mẫu SOW, báo giá, hợp đồng, email hay ZNS thương mại (các mẫu đó thuộc SSoT `M23.Shared_Templates` và được dựng/kiểm quyền tại `M03`, `M04`, `M07`, `M12`, `M15` trước khi gọi `EnqueueOutboundIntent`).
+- **Danh mục 3 Mẫu Cảnh báo Vận hành Nội bộ (`M19-F07` $\rightarrow$ `M23-F12` $\rightarrow$ `M24-F05`, cấm chứa secret/token/raw PII theo `NFR11`):**
+
+| Mã mẫu cảnh báo | Sự kiện kích hoạt & Người nhận | Biến trộn (`Merge Variables`) & Nguồn Snapshot | Hành vi Fallback / Chặn khi Biến `NULL` |
+|---|---|---|---|
+| `ALERT_M19_OAUTH_REAUTH` | `REAUTHORIZATION_REQUIRED` (`requires_reauth = true`) hoặc `M20.DataIncidentEscalated` $\rightarrow$ `owner_user_id` & `backup_owner_user_id` | `{{connection_display_name}}`, `{{provider}}`, `{{workspace_label}}`, `{{detected_at_utc}}`, `{{runbook_url}}`, `{{correlation_id}}` (snapshot từ `Channel_Connections`) | Nếu `backup_owner_user_id` là `NULL`, tự chuyển dự phòng sang `Integration Owner / Ops Lead`; tuyệt đối không chèn `secret_ref` hay chuỗi lỗi SQL vào nội dung cảnh báo |
+| `ALERT_M19_SYNC_COVERAGE_GAP` | `M19.SyncCoverageGapReported` hoặc backlog `ONFR05 > 5 phút` (gom chống bão theo `GAP-M19-11`) $\rightarrow$ `Connection Owner / Ops Lead` | `{{connection_display_name}}`, `{{stream_key}}`, `{{coverage_from_utc}}`, `{{coverage_to_utc}}`, `{{gap_reason}}`, `{{oldest_pending_age_seconds}}`, `{{queue_lane}}`, `{{correlation_id}}` | Khi provider không trả phạm vi thiếu cụ thể (`coverage_from/to` là `NULL`), hiển thị tường minh `UNKNOWN` (`OC21`), cấm hiển thị giả trạng thái `COMPLETE` |
+| `ALERT_M19_UNKNOWN_OUTCOME_CONFLICT` | `Outbound_Intents` chuyển `UNKNOWN_OUTCOME` (chạm `reconcile_due_at`) hoặc `PMS 409 CONFLICT` $\rightarrow$ `Integration Operator`, `Finance Lead` / `PM` | `{{outbound_intent_id}}`, `{{source_domain_ref}}`, `{{risk_class}}`, `{{reconcile_due_at_utc}}`, `{{endpoint_masked_redacted}}`, `{{external_task_id}}`, `{{correlation_id}}` | Bắt buộc dùng `endpoint_masked_redacted` đã che PII; nếu `external_task_id` là `NULL` (không phải luồng `PMS`), hiển thị `N/A` và không làm gián đoạn cảnh báo |
+
 ---
 
 ## 6. Migration và gate
@@ -615,6 +747,14 @@ erDiagram
 6. **Retention Purge & `SubjectErasureExecuted` Runbook (`GAP-M19-08`, `Master 6.4 L3178`):**
    - **Mục tiêu:** Tự động dọn raw webhook payloads (`Inbound_Events.payload_ref` blob), `Quarantined_Events`, `Remote_Fetch_Logs` temp files quá hạn lưu giữ (Master `6.4 L3178` đề xuất `30 ngày` cho dữ liệu tích hợp thô) mà **không làm mất khả năng chống replay webhook thanh toán/đơn hàng cũ**.
    - **Quy trình Runbook:** Chỉ kích hoạt Job Purge ở **`Lane 3`** sau khi chính sách tại `M20-F06` đạt trạng thái `ACTIVE` (phê duyệt bởi `Privacy Owner` + `Ops Lead`). Trước khi xóa batch theo `raw_payload_purge_at`, Worker kiểm tra `Legal_Holds` (`M20-F06` — nếu đang hold thì bỏ qua và giữ provenance), **giữ lại nguyên vẹn bảng `Inbound_Event_Dedup_Keys` (`event_key` & `occurred_at` vượt hạn `timestamp_skew` & `30 ngày`)**, xóa vật lý object blob từ Storage (set `payload_ref = NULL`) và ghi biên bản purge vào `Audit_Logs` (`M23-F06`). Khi nhận **`M20.SubjectErasureExecuted`** (`erased_subject_refs[]`), tra cứu và xóa sạch PII / raw `payload_ref` trên cả **`Inbound_Events`**, **`Quarantined_Events`**, **`Adapter_Dead_Letter_Queue`**, và `Outbound_Intents` ngoài `Legal_Hold`.
+
+#### Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`)
+
+Khi chuyển đổi các kênh đang vận hành sống từ công cụ bên ngoài (hộp thư/tool quản lý Fanpage, Zalo OA, POS hoặc bảng tính cũ) sang `M19`, bắt buộc tuân thủ quy trình 3 pha **`Freeze -> Delta Reconcile -> Cutover`** nhằm chặn tuyệt đối nuốt tin, gửi trùng hoặc phát bão SLA/tự động hóa lịch sử:
+
+1. **Pha 1 — `Freeze` (Chốt điểm cắt & Nạp nền tuân thủ trước khi mở kênh):** Hoàn tất `RegisterChannelConnection`, xác minh `M20.Processing_Records = ACTIVE`, kiểm chứng `Connection_Capabilities`, nạp trước 100% danh sách chặn `M20.Endpoint_Suppressions` từ hệ thống cũ (bảo đảm không xả tin lại cho khách đã hủy đăng ký) và khóa mốc thời gian cắt chuyển `T_cutover` vào `Sync_Checkpoints`.
+2. **Pha 2 — `Delta Reconcile` (Đồng bộ giao thoa gắn cờ `CUTOVER_INFLIGHT`):** Toàn bộ dữ liệu lịch sử hoặc sự kiện giao thoa nạp vào qua `Lane 3` bắt buộc gắn **`source_mode = 'BACKFILL'`** cùng cờ đánh dấu **`CUTOVER_INFLIGHT`** để đi qua bộ khử trùng `Inbound_Event_Dedup_Keys` (ngăn nuốt hoặc nhân đôi sự kiện ở ranh giới chuyển đổi), đồng thời **tắt toàn bộ cảnh báo SLA, auto-reopen hội thoại đã đóng và trigger chiến dịch/Journey lịch sử** trước `T_cutover` (`OC09`, `OM-G09`, `RV05`). Các lệnh gửi/chi dở dang chưa rõ trạng thái trên công cụ cũ không được tự đẩy sang `Outbound_Intents` mà lập danh mục đối soát thủ công có phê duyệt bởi `Integration Owner` & `Ops Lead`.
+3. **Pha 3 — `Cutover` (Chuyển webhook live & Công bố `Coverage Gap`):** Trỏ webhook/OAuth sang `/v1/webhooks/{provider}/{webhook_endpoint_token}`, xác minh `Lane 1` nhận ổn định trong ngân sách `ONFR02 <= 1s`, phát `M19.SyncCoverageGapReported` trung thực nếu API đối tác không trả đủ lịch sử trước `T_cutover` (`OC21`), sau đó ngắt kết nối nhận/gửi tự động trên công cụ cũ để tránh gửi song song hai lần cho khách hàng.
 
 ---
 

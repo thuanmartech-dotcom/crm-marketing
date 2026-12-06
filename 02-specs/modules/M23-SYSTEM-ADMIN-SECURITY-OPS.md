@@ -13,11 +13,12 @@
   - Chương `6`: `6.1` (`Solo vs Team`, phân tách thẩm quyền cấp quyền, `Tech Admin` không đọc dữ liệu kinh doanh/lương, `L3085–3113`), `6.2` (`MFA/Session`, mã hóa đường truyền/storage/backup & KMS secret manager, kiểm tra tệp/malware & `Download Gateway`, Export 2 lớp + watermark + `CSV` safe, DLP/cảnh báo, Audit Log redact PII & tách quyền xóa khỏi Admin ứng dụng, `L3114–3123`)
   - Chương `7`: `7.1` (`NFR05`, `NFR06`, `NFR07`, `NFR10`, `NFR11`, `NFR12`, `L3275–3282`), `7.2` (`Synthetic user-journey SLI probes`, tách riêng bảo trì có kế hoạch & phụ thuộc đối tác, circuit breaker/bulkhead, `L3284–3289`), `7.3` (`DRP` PITR + versioning + runbook khôi phục & `Deletion_Ledger`, `L3290–3295`), `7.4` (`PWA offline MVP` dùng `client_operation_id`, hết phiên xóa cache nhạy cảm, không offline export, `L3296–3301`), `7.5` (`Tách dev/staging/prod`, dữ liệu test ẩn danh, CI secret/dependency scan, **Non-Prod Send Guard**, `L3302–3305`)
   - Chương `9` & Phụ lục `A/E/F`: `CR05` *(phần `calendar`)*, `U03`, `U16`, `U17`, `U21`, `INT23`, `INT26`, `OC19`, `CEO-U26`, `SEC03`, `SEC06`, `SEC-U03`, `SEC-U06`, `O03`, `O08`, `W-O03`.
-- **Status:** `Reviewed; CR-20261117-M23-ERASURE-ALIGNMENT` *(Bản nâng chuẩn Wave 1.5 theo [CR-20261116-WAVE1-5-HARDENING](../changes/archive/CR-20261116-WAVE1-5-HARDENING.md) và đồng bộ ranh giới `privacy_erasure_system_role` theo [CR-20261117-M23-ERASURE-ALIGNMENT](../changes/archive/CR-20261117-M23-ERASURE-ALIGNMENT.md) — đủ 6 phần `MODULE-SPEC.md`, EARS, `20` bảng tách rời `1 bảng = 1 dòng` & hợp đồng `C23`, vượt Re-Audit Wave 1.5; `GAP-15` đã đóng tại `GM-08` (`DEC-20261118-WAVE1-2-GRILL-ME`), chỉ còn `GAP-16`, `GAP-17` giữ Fail-Closed trước khi sinh DDL/Code; mọi ca kiểm thử ở trạng thái `Not Run`)*
+- **Status:** `Reviewed; CR-20261117-M23-ERASURE-ALIGNMENT; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT` *(Bản nâng chuẩn Wave 1.5 theo [CR-20261116-WAVE1-5-HARDENING](../changes/archive/CR-20261116-WAVE1-5-HARDENING.md), đồng bộ ranh giới `privacy_erasure_system_role` theo [CR-20261117-M23-ERASURE-ALIGNMENT](../changes/archive/CR-20261117-M23-ERASURE-ALIGNMENT.md), và nâng chuẩn Bước 20b-2 User Flow 2 tầng & 5 chuẩn BA v2 theo `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT` — đủ 6 phần `MODULE-SPEC.md`, EARS, `20` bảng tách rời `1 bảng = 1 dòng` & hợp đồng `C23`; `GAP-15` đã đóng tại `GM-08` (`DEC-20261118-WAVE1-2-GRILL-ME`), chỉ còn `GAP-16`, `GAP-17` giữ Fail-Closed trước khi sinh DDL/Code; mọi ca kiểm thử ở trạng thái `Not Run`)*
 - **Approved_Scope:** `Wave 1.5 M23 System Admin, Approvals, Calendars, Assets & Internal Outbox (M23-F01..12, C23)`
 - **Approved_By:** `Chủ dự án`
-- **Decision_Ref:** `CR-20261116-WAVE1-5-HARDENING; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M23-ERASURE-ALIGNMENT; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; CR-20261118-M03-THREAD-REVISION-SEND-GUARD; DEC-20261118-WAVE1-2-GRILL-ME; CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; CR-20261122-M09-AR-FINANCE-ALIGNMENT; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M17-BUDGET-FUNDING-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; CR-20261205-WAVE5-CLOSING-ALIGNMENT; CR-20261205-WAVE5-REAUDIT-HOTFIX`
-- **Approved_At:** `2026-11-17` *(đồng bộ additive `M03.Message_Revisions`, `M13` & đóng `GAP-M16-07` bằng khóa dòng `Lane 3` `SELECT ... FOR UPDATE`: `2026-11-18`; đồng bộ additive `M12` VoC/CSAT/Recovery/CAPA `Rule 4b & INV-27`: `2026-11-22`; đồng bộ đóng Wave 4 `M15.Learning_Items` `INV-27`: `2026-11-23`)*
+- **Decision_Ref:** `CR-20261116-WAVE1-5-HARDENING; CR-20261116-SKILL-TEMPLATE-ALIGN; CR-20261117-M23-ERASURE-ALIGNMENT; CR-20261117-M01-SL02-ALIGNMENT; CR-20261117-M02-PIPELINE-ALIGNMENT; CR-20261118-M03-THREAD-REVISION-SEND-GUARD; DEC-20261118-WAVE1-2-GRILL-ME; CR-20261118-WAVE2-M13-AND-ERASURE-ALIGNMENT; CR-20261118-M07-COMMERCIAL-ALIGNMENT; CR-20261119-M08-CONTRACT-START-ALIGNMENT; CR-20261122-M09-AR-FINANCE-ALIGNMENT; CR-20261122-M10-COMMISSION-PAYOUT-ALIGNMENT; CR-20261122-M17-BUDGET-FUNDING-ALIGNMENT; DEC-20261122-WAVE3-GRILL-ME; CR-20261122-WAVE3-BACKSYNC-CLOSING; CR-20261122-M15-CAMPAIGN-ALIGNMENT; CR-20261122-M11-TICKET-SLA-ALIGNMENT; CR-20261122-M12-VOC-RECOVERY-ALIGNMENT; DEC-20261123-WAVE4-GRILL-ME; CR-20261123-WAVE4-CLOSING-ALIGNMENT; CR-20261123-M04-JOURNEY-ALIGNMENT; CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT; CR-20261204-M06-AI-COPILOT-ALIGNMENT; CR-20261204-M18-BI-REPORTING-ALIGNMENT; CR-20261205-WAVE5-CLOSING-ALIGNMENT; CR-20261205-WAVE5-REAUDIT-HOTFIX; CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`
+- **Approved_At:** `2026-11-17` *(đồng bộ additive `M03.Message_Revisions`, `M13` & đóng `GAP-M16-07` bằng khóa dòng `Lane 3` `SELECT ... FOR UPDATE`: `2026-11-18`; đồng bộ additive `M12` VoC/CSAT/Recovery/CAPA `Rule 4b & INV-27`: `2026-11-22`; đồng bộ đóng Wave 4 `M15.Learning_Items` `INV-27`: `2026-11-23`; nâng chuẩn User Flow 2 tầng `UF-M23-01..03` & 5 chuẩn BA v2 theo `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`: `2026-12-06`)*
+- **Implementation_Complexity:** `XL` *(Hạ tầng quản trị & bảo mật toàn nền tảng gồm `20` thực thể độc lập, `Approval Matrix`, `Break-Glass`, `Assets`/`Download Gateway SEC03`, `Internal Outbox/DLQ` và `5` bước `DR Startup Fence`. Phương án cắt gọn **MVP Thin-Slice** khớp `SL00/SL01/SL02` & `ADR-010`: `SL00` dựng `Policy_Definitions/Versions`, `Audit_Logs` (`Redact-Before-Insert`), `Auth_Session_Policies`, `User_Sessions`, `Feature_Flag_Configs`, `System_Calendars`, `Internal_Outbox_Events/DLQ`, `Backup_Drill_Logs` và khung `Break_Glass`/`SOLO_PILOT` cơ bản; `SL01` mở `Assets/Asset_Versions` + `Download Gateway SEC03` + `Approval_Requests/Decisions` cho `M16`; `SL02` mở `Shared_Dictionaries/Templates` và `Export_Requests`; hoãn DLP ngưỡng định lượng tự động `M23-F08` sang `SL07` theo `GAP-17`)*
 - **Domain Owner & Vai trò chịu trách nhiệm:**
   - **Accountable Business Role:** Owner / CEO (phê duyệt chế độ `SOLO_PILOT` $\leftrightarrow$ `TEAM`, Ma trận thẩm quyền), Privacy/Security Approver (phê duyệt Break-glass, Export PII, DLP).
   - **Technical Owner & Reviewer:** Platform / Security Lead & SRE Lead (quản trị hạ tầng cấu hình, `Assets` Registry, KMS/Encryption, `Internal_Outbox_Events`/DLQ, SLI probes & Diễn tập DR).
@@ -32,7 +33,7 @@
   - [M23-PLATFORM-GOVERNANCE-OUTBOX.md](../contracts/M23-PLATFORM-GOVERNANCE-OUTBOX.md) (`C23` — **6 cổng** / **7 cặp Input-Output trên 6 nhóm JSON Schema**: `PublishInternalOutboxEvent`, `EvaluateApprovalMatrix`, `RecordApprovalDecision`, `ComputeBusinessCalendarShift`, `RegisterAssetAndDownloadGateway`, `LookupPolicyVersion`, **6 Published Events bắt buộc** + Subscribed Events).
 - **Core vs Industry-Pack Boundary:** `M23-F01..07`, `M23-F09..12` thuộc **Platform Core (`P0`, triển khai từ `SL00` và mở rộng dần qua `SL01–SL05`)**; `M23-F08` (DLP/Anomaly tự động) là **`P1` (`SL07`)** nhưng vẫn giữ bảng log cảnh báo an ninh cơ bản từ `SL00`.
 - **Read first:** [INVARIANTS.md](../../01-architecture/INVARIANTS.md), [INDEX.md](../../01-architecture/INDEX.md), [M23-PLATFORM-GOVERNANCE-OUTBOX.md](../contracts/M23-PLATFORM-GOVERNANCE-OUTBOX.md), [M24-PERFORMANCE-AND-PRODUCTIVITY.md](M24-PERFORMANCE-AND-PRODUCTIVITY.md).
-- **Read on demand:** [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md) .. [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md), [M14-PRINCIPAL-ACCESS-DECISION.md](../contracts/M14-PRINCIPAL-ACCESS-DECISION.md), [M20-SUPPRESSION-PRIVACY-GATE.md](../contracts/M20-SUPPRESSION-PRIVACY-GATE.md), [M12-VOC-RECOVERY-CAPA-EVENTS.md](../contracts/M12-VOC-RECOVERY-CAPA-EVENTS.md), [M12-VOC-CSAT-CX-RECOVERY.md](M12-VOC-CSAT-CX-RECOVERY.md), [GAPS.md](../../03-planning/GAPS.md).
+- **Read on demand:** [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md) .. [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md), [M14-PRINCIPAL-ACCESS-DECISION.md](../contracts/M14-PRINCIPAL-ACCESS-DECISION.md), [M20-SUPPRESSION-PRIVACY-GATE.md](../contracts/M20-SUPPRESSION-PRIVACY-GATE.md), [M12-VOC-RECOVERY-CAPA-EVENTS.md](../contracts/M12-VOC-RECOVERY-CAPA-EVENTS.md), [M12-VOC-CSAT-CX-RECOVERY.md](M12-VOC-CSAT-CX-RECOVERY.md), [GAPS.md](../../03-planning/GAPS.md).
 - **Allowed write paths (Giai đoạn hiện tại):** Chỉ cập nhật tài liệu trong `02-specs/` (`Documentation-Only`); chưa mở `application_write_scope`.
 
 ---
@@ -77,7 +78,9 @@
 
 ## 3. Hành vi
 
-### 3.0A. Tổng quan Cơ chế Hoạt động của Module `M23` (`Executive & Business Walkthrough`)
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng của Module `M23`
+
+#### 3.0A.1. Kiến trúc Luồng Xử lý & Cổng Nền tảng
 
 Trong toàn bộ hệ sinh thái CRM (`M01–M24`), **`M23` đóng vai trò "Bộ khung Quản trị Vận hành, Bảo mật & Hạ tầng Nền tảng Dùng chung"**. Nếu `M14` quyết định *ai được làm gì trên dữ liệu nào*, và `M20` quyết định *dữ liệu nào hợp pháp về quyền riêng tư*, thì **`M23` cung cấp cơ chế để bộ máy đó vận hành an toàn, có kiểm soát và không thể bị lạm quyền**:
 
@@ -89,9 +92,9 @@ Trong toàn bộ hệ sinh thái CRM (`M01–M24`), **`M23` đóng vai trò "B�
 ```mermaid
 flowchart TD
     subgraph Gov["1. CHÍNH SÁCH, THẨM QUYỀN & LỊCH CHUẨN (M23-F04/05/09/10/11)"]
-        F09["M23-F09: Policy_Versions & Feature Flags<br/>(Dependency Closure)"]
-        F04["M23-F04/05: Approval Matrix & SOLO/TEAM<br/>(Approval_Requests + Decisions Nhóm C)"]
-        F10["M23-F10/11: System_Calendars (CR05/U03)<br/>& Shared Dictionaries/Templates"]
+        F09["M23-F09: Policy_Versions & Feature Flags (Dependency Closure)"]
+        F04["M23-F04/05: Approval Matrix & SOLO/TEAM (Approval_Requests + Decisions Nhóm C)"]
+        F10["M23-F10/11: System_Calendars (CR05/U03) & Shared Dictionaries/Templates"]
     end
 
     subgraph Sec["2. XÁC THỰC, PHIÊN, BREAK-GLASS & AUDIT (M23-F01/02/03/06/08)"]
@@ -102,18 +105,56 @@ flowchart TD
     end
 
     subgraph DataPipe["3. ASSET GATEWAY SEC03 & INTERNAL OUTBOX / DR (M23-F07/12)"]
-        F07["M23-F07: Export 2 lớp + Assets/Versions<br/>Download Gateway Bước 3 (M14 -> M20 -> M23)"]
-        F12["M23-F12: Internal_Outbox_Events / DLQ<br/>Synthetic Probes & 5 Bước DR Fence"]
+        F07["M23-F07: Export 2 lớp + Assets/Versions + Download Gateway Bước 3 (M14 -> M20 -> M23)"]
+        F12["M23-F12: Internal_Outbox_Events / DLQ, Synthetic Probes & 5 Bước DR Fence"]
     end
 
     F09 --> F04
     F04 --> F03
     F04 --> F07
-    F03 -->|"M14 C14 / Audit"| F06
+    F03 -- "M14 C14 / Audit" --> F06
     F02 --> F06
     F07 --> F06
-    F12 -->|"Lane 1/2/3"| F02
+    F12 -- "Lane 1/2/3" --> F02
 ```
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`Tầng 1 — UF-M23-01`) & Bảng Truy vết
+
+Hành trình tổng quan `UF-M23-01` thể hiện đầy đủ luồng quản trị trên `/ops/*` (`Owner/CEO`, `Technical Admin`, `Security Auditor / Privacy Owner`, `Ops/BA/Finance Admin`, `Assigned Approver`, `SRE Lead` — chặn 100% `PORTAL_CLIENT` khỏi `/ops/*` và áp ranh giới `SEC06` với `Technical Admin`), kết nối với luồng tải tệp qua `Download Gateway SEC03` và hai nhánh phức tạp Tầng 2 (`UF-M23-02` tại `§3.3` và `UF-M23-03` tại `§3.7`).
+
+```mermaid
+flowchart TD
+    subgraph SG_GOV["Vai trò: Owner/CEO, Ops/BA/Tech Admin & Approver (/ops/* - AGENCY; chặn PORTAL_CLIENT)"]
+        S00(["Bắt đầu: Vai trò quản trị hoặc Requester mở /ops/* / màn hình nguồn"]) --> S01["S01: Soạn Policy/Flag/Calendar/Dictionary hoặc trình Break-Glass/Approval/Export (M23-F01..05, F07, F09..11)"]
+        S05["S05: Approver/Security Owner duyệt kép, xử lý DLP/Audit hoặc SRE chạy DR Fence (M23-F03..08, F12)"]
+    end
+    subgraph SG_USER["Vai trò: Người dùng AGENCY / PORTAL_CLIENT (Tải tệp & Phiên PWA)"]
+        S02["S02: Tải Assets/Export qua Download Gateway SEC03 hoặc dùng phiên PWA (M23-F02, F07)"]
+    end
+    subgraph SG_SYS["Hệ thống: M23 & Cổng nền tảng (C14, C20, C24)"]
+        S01 --> G01{"G01: Đủ quyền C14, Policy ACTIVE, Dependency Closure & Maker != Checker khi TEAM?"}
+        G01 -- "403 Tự duyệt/RBAC hoặc 422 Thiếu Policy/Closure/Archive-Only" --> B01[["B01: Chặn Fail-Closed (giữ nguyên bản nháp cấu hình/phiếu để Maker sửa hoặc trình Checker độc lập)"]]
+        G01 -- "Hợp lệ" --> W01{{"W01: Khúc 1 - Lưu PENDING_APPROVAL/DRAFT hoặc đẩy M24-F08 Export Lane 3 / Internal_Outbox_Events"}}
+        W01 --> G02{"G02: Break-Glass TTL, Approval Matrix, Gateway SEC03 & DR Fence 5 bước (Xem UF-M23-02/03)"}
+        S02 --> G02
+        G02 -- "Hợp lệ" --> S04["S04: Khúc 2 - Ghi Audit_Logs/Approval_Decisions (Nhóm C, Redact), phát M23.* & cắt phiên/xóa PWA cache khi sự cố"]
+        G02 -- "401/403/410/422 hoặc DLP Tamper" --> B02[["B02: Chặn tải/phiên tức thì & ghi Security_Anomaly_Alerts (không lộ PII thô hay raw Storage URL)"]]
+    end
+    B02 -. "Cảnh báo có Runbook về Security Owner / SRE" .-> S05
+    S05 -. "Bàn giao quyết định duyệt / khoanh vùng / mở làn DR (C23)" .-> S04
+    S04 -. "Bàn giao: M23.ApprovalDecisionRecorded / BreakGlassApproved / FeatureFlagUpdated" .-> S99(["Kết thúc: Cấu hình/Duyệt có hiệu lực, tải tệp có Watermark no-store hoặc mở lại sau DR"])
+```
+
+- **Quy tắc Phục hồi & Non-Disclosure trên `UF-M23-01`:** Tại `B01`, mọi lỗi `403 SELF_APPROVAL_FORBIDDEN_IN_TEAM_MODE`, `422 POLICY_MISSING_FAIL_CLOSED`, `422 FEATURE_FLAG_DEPENDENCY_UNMET` hoặc `409 APPROVAL_VERSION_CONFLICT` giữ nguyên toàn bộ cấu hình/lý do nhập dở (`Draft`) để `Technical/Ops Admin` bổ sung điều kiện tiên quyết hoặc chuyển sang `Checker / Owner / Finance Lead` độc lập. Tại `B02`, hệ thống không bao giờ trả raw Object Storage presigned URL hay plaintext token; người gỡ kẹt là `Security Owner` (xử lý `Security_Anomaly_Alerts` / `M23-F02`), `Privacy Owner` (gỡ `Legal_Hold` / duyệt Export) hoặc `SRE Lead` (`DR Startup Fence`).
+
+| Flow / Bước | Vai trò & Bề mặt | M23-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-M23-01 / S00–S01, G01, B01` | `Owner/CEO`, `Technical Admin`, `PO/Ops` (`/ops/platform`, `/ops/security`) | `M23-F01`, `M23-F05`, `M23-F09`, `SEC06`, `C23.LookupPolicyVersion` | `[MASTER]` + `[PROPOSED]` (`ADR-003`, `GM-08`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`) | `S-T01`, `S-T07`, `S-T09`, `SEC-U06`, `RV20` *(giữ `Not Run`)* |
+| `UF-M23-01 / S01, W01` *(Cấu hình dùng chung — tác động tại `S01`, `S04`)* | `Ops Admin / BA Admin / Finance Lead` (`/ops/config`) & Domain Consumers | `M23-F10`, `M23-F11`, `CR05`, `C23.ComputeBusinessCalendarShift` | `[MASTER]` + `[PROPOSED]` (`INV-23`) + `[OPEN-GAP: GAP-16]` | `S-T04`, `S-T13`, `U03` *(giữ `Not Run`)* |
+| `UF-M23-01 / S02, S04, B02` *(`M23-F02/F06/F08` chạy nền theo event `M14`/`M20` — tác động tại `S02`, `S04`, `B02`)* | `Security Auditor / Privacy Owner`, `User AGENCY / PORTAL_CLIENT`, `Hệ thống M23` | `M23-F02`, `M23-F06`, `M23-F08`, `7.4` | `[MASTER]` + `[PROPOSED]` (`ADR-004`, `ADR-007`) + `[OPEN-GAP: GAP-17]` | `S-T02`, `S-T08`, `S-T12`, `U16`, `NFR11` *(giữ `Not Run`)* |
+| `UF-M23-01 / S05, G02, S99` | `Security Approver`, `Assigned Approver`, `SRE Lead` (`/ops/*`, `/app/*`) | `M23-F03`, `M23-F04`, `M23-F07`, `M23-F12`, `C23.EvaluateApprovalMatrix`, `C23.RecordApprovalDecision`, `C23.RegisterAssetAndDownloadGateway`, `C23.PublishInternalOutboxEvent` | `[MASTER]` + `[PROPOSED]` (`ADR-005`, `ADR-006`, `ADR-007`, `ADR-009`) | `S-T01`, `S-T03`, `S-T05`, `S-T06`, `S-T10`, `S-T11`, `S-T14` *(giữ `Not Run`)* |
+| `UF-M23-02 / A00–A99` *(Tầng 2 tại `§3.3`)* | `Support/Tech Admin`, `Security Approver / Owner`, `Assigned Approver`, `Custodian` | `M23-F03`, `M23-F04`, `C23.EvaluateApprovalMatrix`, `C23.RecordApprovalDecision`, `INV-22` | `[MASTER]` + `[PROPOSED]` (`GM-08`, `ADR-003`, `ADR-009`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`) | `S-T01`, `S-T08`, `S-T10`, `S-T11`, `SEC-U06` *(giữ `Not Run`)* |
+| `UF-M23-03 / E00–E99` *(Tầng 2 tại `§3.7`)* | `Requester`, `Approver`, `PORTAL_CLIENT / User`, `M24-F08`, `SRE Lead` | `M23-F07`, `M23-F12`, `M23-F02`, `C23.RegisterAssetAndDownloadGateway`, `C23.PublishInternalOutboxEvent`, `SEC03`, `ADR-006`, `ADR-007` | `[MASTER]` + `[PROPOSED]` (`ADR-006`, `ADR-007`, `CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT`) | `S-T02`, `S-T03`, `S-T05`, `S-T06`, `S-T11`, `S-T14`, `SEC-U03`, `U16`, `U17`, `U21`, `INT26` *(giữ `Not Run`)* |
 
 ---
 
@@ -227,6 +268,33 @@ stateDiagram-v2
 - **Xử lý Đồng thời, Idempotency & Side Effects:**
   - Dùng `Idempotency-Key` & `expected_version` CAS khi duyệt/thu hồi; không đè `Entity/Legal DENY` tại `M14` (`ADR-002`); ghi `Audit_Logs` (`M23-F06`).
 
+#### Luồng chi tiết Tầng 2 (`UF-M23-02`) — Xin, Duyệt & Thu hồi `Break-Glass` (`<= 240p`, `TEAM` vs `SOLO_PILOT`, Khóa Payroll) & Phê duyệt `Approval_Requests` (`M23-F04`)
+
+```mermaid
+flowchart TD
+    subgraph SG_BG["Nhánh A: Support/Tech Admin & Security Approver - Break-Glass (M23-F03)"]
+        A00(["Bắt đầu: Support/Tech tạo Break_Glass_Requests kèm incident_ticket_id"]) --> G01{"G01: TTL <= 240p (GM-08), đủ ticket & không chạm Payroll khi hr_payroll_explicitly_approved=false?"}
+        G01 -- "403/422 Vượt TTL / Thiếu ticket / Chạm Payroll" --> B01[["B01: Chặn tiền kiểm - giữ nguyên form để thu hẹp scope/TTL hoặc xin xác nhận CEO/Finance"]]
+        G01 -- "Hợp lệ (PENDING_APPROVAL)" --> G02{"G02: Chế độ TEAM (Maker != Checker) hay SOLO_PILOT?"}
+        G02 -- "TEAM: approver_id == requested_by" --> B02[["B02: 403 SELF_APPROVAL_FORBIDDEN_IN_TEAM_MODE - giữ phiếu chờ Checker độc lập"]]
+        G02 -- "TEAM hợp lệ / SOLO_PILOT (cờ + cảnh báo CEO)" --> A03["A03: Ghi Approval_Decisions (Nhóm C), phát M23.BreakGlassApproved -> M14.ApplyBreakGlassGrant"]
+        A03 --> W01{{"W01: Quyền hoạt động trong hạn TTL; hết TTL / Revoke / Offboard -> M23.BreakGlassRevoked + M23-F02 cắt phiên"}}
+    end
+    subgraph SG_APP["Nhánh B: Domain Caller, Assigned Approver & Custodian - Approval_Requests (M23-F04)"]
+        A04["A04: Domain gọi EvaluateApprovalMatrix -> khóa cứng locked_policy_version_id (INV-14)"] --> G03{"G03: Có rule ACTIVE, đúng expected_version & Maker != Checker khi TEAM?"}
+        G03 -- "Thiếu rule ACTIVE" --> B03[["B03: POLICY_MISSING_FAIL_CLOSED - chặn tự duyệt; Owner/Ops cấu hình rule ACTIVE"]]
+        G03 -- "409 Lệch version hoặc Approver Offboard" --> A05["A05: 409 giữ lý do đã nhập để tải lại; Offboard chuyển PENDING_APPROVAL sang default_custodian_id (0 auto-approve)"]
+        G03 -- "RETURNED_FOR_INFO" --> A06["A06: Trả lại hồ sơ giữ nguyên chứng từ để Maker bổ sung & Resubmit"]
+        A05 -. "Tải lại bản mới / Custodian hoặc Recipient duyệt tiếp" .-> G03
+        A06 -. "ResubmitApprovalRequest (Người yêu cầu bổ sung nộp lại)" .-> G03
+        G03 -- "APPROVED / REJECTED hợp lệ" --> A07["A07: Ghi Approval_Decisions (Nhóm C, Redact) & phát M23.ApprovalDecisionRecorded"]
+    end
+    W01 -. "Thu hồi runtime M14 & ghi Audit_Logs" .-> A99(["Kết thúc: Đóng vòng đời Break-Glass hoặc hoàn tất Phê duyệt nội bộ"])
+    A07 -. "Bàn giao kết quả về Domain nguồn (M07/M08/M09/M16...)" .-> A99
+```
+
+- **Bảo toàn công sức & Chủ thể gỡ kẹt (`UF-M23-02`):** Nhánh `B01`/`B02` giữ nguyên nội dung phiếu `Break_Glass_Requests` để `Maker` điều chỉnh TTL/scope hoặc chuyển `Security Approver / Owner` duyệt độc lập (riêng chạm Payroll bắt buộc `CEO/Finance` bật `hr_payroll_explicitly_approved = true`). Nhánh `A05`/`A06` giữ nguyên lý do đã nhập khi `409 APPROVAL_VERSION_CONFLICT` hoặc `RETURNED_FOR_INFO`; khi `Assigned Approver` bị `M14.UserOffboardingLocked`, hệ thống tự động bàn giao sang `default_custodian_id` rồi `to_recipient_id` (`M14-F06`) mà không tự duyệt.
+
 ---
 
 ### 3.4. `M23-F04` — Ma trận Thẩm quyền Tập trung & Sổ Duyệt Nội bộ Dùng chung (`Approval_Matrix_Rules`, `Approval_Requests`, `Approval_Decisions`)
@@ -264,7 +332,7 @@ stateDiagram-v2
 - **Quy tắc Hành vi (Chuẩn EARS):**
   1. `[PROPOSED]` **Ubiquitous (`ADR-003`, `CR-20261116-WAVE1-5-HARDENING`):** `M23-F05` không được tạo bảng `Tenant_Operating_Modes` song song; mọi hồ sơ yêu cầu & phê duyệt chuyển chế độ phải ghi vào `Approval_Requests` (`Nhóm A`) + `Audit_Logs` (`Nhóm C`), sau đó gọi `M14.SetTenantOperatingMode` cập nhật trực tiếp SSoT `M14.Tenants.operating_mode`.
   2. `[MASTER]` + `[PROPOSED]` **State-Driven (`6.1 L3089, 3112`, `INV-22`, `GAP-15`, `ADR-003`):** Trong chế độ `SOLO_PILOT`, hệ thống phải cho phép chủ dự án kiêm nhiệm có gắn cờ audit `self_approved_in_pilot_mode = true`, TTL ngắn và cảnh báo tức thì về Owner/CEO; ngay khi chuyển sang `TEAM`, hệ thống phải tự động khóa hoàn toàn thao tác tự duyệt (`Maker == Checker`) trên `M23-F03`, `M23-F04`, `M23-F07` và `M14-F02`; khi hạ cấp **`TEAM -> SOLO_PILOT`**, bắt buộc cưỡng chế **`Maker != Checker`** (`>= 2` người duyệt độc lập gồm `Owner / CEO`) và phát cảnh báo khẩn cấp tức thì.
-  3. `[PROPOSED]` **Unwanted/Error (`GAP-15`):** Nếu thực hiện nâng cấp sang `TEAM` khi số quản lý có thẩm quyền `ACTIVE` chưa đạt ngưỡng `team_mode_min_approvers` (đề xuất $\ge 3$), `M23-F05` phải từ chối kích hoạt hoặc yêu cầu chỉ định bổ sung người phê duyệt trước khi mở `TEAM`.
+  3. `[PROPOSED]` **Unwanted/Error (`GAP-15` đã đóng tại `GM-08`):** Nếu thực hiện nâng cấp sang `TEAM` khi số quản lý có thẩm quyền `ACTIVE` chưa đạt ngưỡng `team_mode_min_approvers` (`= 3` người duyệt độc lập đã chốt tại `GM-08`, đóng `GAP-15`), `M23-F05` phải từ chối kích hoạt hoặc yêu cầu chỉ định bổ sung người phê duyệt trước khi mở `TEAM`.
 - **Xử lý Đồng thời, Idempotency & Side Effects:**
   - Dùng `expected_tenant_version` CAS + `Idempotency-Key`; phát `M23.TenantOperatingModeChanged` qua `Internal_Outbox_Events`.
 
@@ -315,6 +383,33 @@ stateDiagram-v2
   4. `[MASTER]` **Optional/Capability (`NFR12`):** Khi thực hiện xuất dữ liệu di chuyển (`Portability Export`), `M23-F07` phải xuất kèm dữ liệu được phép, `Shared_Dictionaries`, `Assets` sạch (`CLEAN`) và `external_ids` ở định dạng mở chuẩn hóa.
 - **Xử lý Đồng thời, Idempotency & Side Effects:**
   - `Export_Requests` & `Assets` dùng CAS `expected_version`; `Asset_Versions` dùng `UNIQUE (tenant_id, workspace_id, asset_id, version_no)`; mọi lượt tải & thu hồi ghi `Audit_Logs` (`M23-F06`).
+
+#### Luồng chi tiết Tầng 2 (`UF-M23-03`) — Duyệt Export 2 Lớp (`M23-F07 -> M24-F08`), `Download Gateway SEC03` 3 Bước & `5` Bước `DR Startup Fence` (`M23-F12`)
+
+```mermaid
+flowchart TD
+    subgraph SG_EXPORT["Nhánh A: Requester, Approver & M24-F08 - Duyệt Export 2 Lớp (LANE_3)"]
+        E00(["Bắt đầu: Requester tạo Export_Requests (PENDING_APPROVAL)"]) --> G01{"G01: Approver duyệt (Maker != Checker khi TEAM; offboard chuyển Custodian)?"}
+        G01 -- "403 Tự duyệt / REJECTED" --> B01[["B01: Từ chối - giữ filter_snapshot_json để Requester sửa phạm vi hoặc trình Checker độc lập"]]
+        G01 -- "APPROVED" --> W01{{"W01: M24-F08 chạy nền LANE_3 (GUARDED_EXECUTION + CSV escape) -> Đăng ký Asset CLEAN -> READY"}}
+        W01 -- "409 Stale Permission / SubjectErasure" --> B02[["B02: FAILED hoặc REVOKED_BY_ERASURE (cắt tải tức thì dù link còn TTL)"]]
+    end
+    subgraph SG_GW["Nhánh B: User AGENCY / PORTAL_CLIENT - Download Gateway SEC03 3 Bước (GET / Range)"]
+        E03["E03: Yêu cầu tải qua /admin/v1/gateway/assets/{id}/download (cấm raw S3 URL)"] --> G02{"G02: B1 M14 (Session/Version) -> B2 M20 (CLEAN/Hold/Erasure) -> B3 M23 (TTL/SHA-256)?"}
+        G02 -- "B1 401/403 | B2 Quarantined/Hold/Erased | B3 410 Expired" --> B03[["B03: Chặn tải 100% - giữ Asset hợp lệ để tạo link mới, chờ quét AV CLEAN hoặc chờ Privacy Owner gỡ Hold"]]
+        G02 -- "Đạt đủ 3 bước" --> E04["E04: Trả stream có Watermark + Cache-Control no-store & ghi Audit_Logs (AssetDownloaded)"]
+    end
+    subgraph SG_DR["Nhánh C: SRE Lead & M23-F12 - 5 Bước DR Startup Fence (ADR-007)"]
+        E05(["E05: Bắt đầu DR - B1 Lock 3 làn + M19 + M16 -> B2 M14 PITR #6 + leapfrog + wipe sessions/cache + time-only expiry"]) --> G03{"G03: B3 M20.VerifyPostRestoreComplianceGate 6 bảng PITR (pending_reapply_count == 0)?"}
+        G03 -- "BLOCKED" --> B04[["B04: Giữ cứng MAINTENANCE_COMPLIANCE_LOCK - SRE & Privacy Owner xử lý reapply/HMAC trước khi chạy lại"]]
+        G03 -- "Đạt Gate (0 pending)" --> E06["E06: B4 Replay dedup M23-F12 -> B5 Đối soát + Smoke Test + ghi Backup_Drill_Logs (Nhóm C) -> Mở làn 1-2-3"]
+    end
+    W01 -. "Link SEC03 TTL ngắn (READY)" .-> E03
+    E04 --> E99(["Kết thúc: Hoàn tất tải tệp có kiểm toán hoặc mở lại hệ thống an toàn sau DR"])
+    E06 --> E99
+```
+
+- **Bảo toàn công sức & Chủ thể gỡ kẹt (`UF-M23-03`):** Nhánh `B01` giữ nguyên `filter_snapshot_json` để `Requester` điều chỉnh hoặc trình `Checker` khác. Nhánh `B03` chặn tải tức thì khi lệch `permission_version` (`401/403`), tệp chưa `CLEAN` / bị `Legal Hold` (`422`) hoặc quá TTL (`410 EXPORT_LINK_EXPIRED`), không làm hỏng bản ghi `Assets` gốc để người dùng tạo yêu cầu tải hợp lệ mới hoặc nhờ `Privacy Owner` rà soát. Nhánh `B04` giữ nguyên `MAINTENANCE_COMPLIANCE_LOCK` tuyệt đối không xả hàng đợi cho tới khi `SRE Lead` & `Privacy Owner` đưa `pending_reapply_count` về `0` và xác minh khóa `HMAC`.
 
 ---
 
@@ -405,7 +500,7 @@ stateDiagram-v2
   3. **Scrub PII Trên Outbox/DLQ Khi `M20.SubjectErasureExecuted` (`CR-20261116-WAVE1-5-HARDENING` Nhánh #4):** Khi nhận `M20.SubjectErasureExecuted` (`erased_subject_refs[]`), `M23-F12` quét các bản ghi `Internal_Outbox_Events` (đã/chưa phát hoặc đang retry) và `Internal_Dead_Letter_Queue` chứa tham chiếu đối tượng đã xóa để **scrub sạch PII thô** (thay bằng `[REDACTED-ERASED]`), bảo đảm DLQ không trở thành nơi lưu trữ lậu dữ liệu đã xóa.
   4. **Thực thi Trình tự 5 Bước `DR Startup Fence` Đã Đảo (`CR-20261116-WAVE1-5-HARDENING` Nhánh #3, `ADR-007`, `Master 7.3 L3294`):**
      - **Bước 1 — Khóa Toàn Diện (`MAINTENANCE_COMPLIANCE_LOCK`):** Khóa toàn bộ **3 làn Queue (`M24-F07`: `LANE_1`, `LANE_2`, `LANE_3`)**, toàn bộ **`M19` Workers**, và **`M16` Schedulers (`Recurrence_Rules`, Reminder Worker)**; chặn traffic User thường, chỉ mở kênh Ops/Recovery.
-     - **Bước 2 — Đối Soát Bảo Mật `M14` PITR #6, Reset Phiên/Cache, Re-Lock Sự cố & `Time-Only Expiry` (`M14` + `M23-F02` + `M24`):** Chạy `M14` Security Reconciliation từ **PITR #6 `M14.Security_Revocation_Ledger`** để khóa lại mọi User/Grant đã `OFFBOARDED`/`REVOKED`/`SUSPENDED`; nhảy cóc (`leapfrog`) `acl_epoch / permission_version` vượt mốc trước sự cố; **xóa trắng 100% session tại `M23-F02.User_Sessions`**; **xóa trắng 100% `M24-F06.Permission_Cache_Versions` + Redis cache**; **re-lock lại các `Channel_Connections` / `Vendor_Data_Flows` từng bị `Data_Incident` hoặc `REAUTHORIZATION_REQUIRED` trong `RPO`**; và thực thi **`time-only expiry`** cho các timer quá hạn thời gian (`offer_expires_at`, `hold_expires_at`, và đánh dấu `EXPIRED_DR_SKIPPED` cho `M24.Internal_Notifications` quá hạn trước `T_restore`).
+     - **Bước 2 — Đối Soát Bảo Mật `M14` PITR #6, Reset Phiên/Cache, Re-Lock Sự cố & `Time-Only Expiry` (`M14` + `M23-F02` + `M24`):** Chạy `M14` Security Reconciliation từ **PITR #6 `M14.Security_Revocation_Ledger`** để khóa lại mọi User/Grant đã `OFFBOARDED`/`REVOKED`/`SUSPENDED`; nhảy cóc (`leapfrog`) `acl_epoch / permission_version` vượt mốc trước sự cố; **xóa trắng 100% session tại `M23-F02.User_Sessions`**; **xóa trắng 100% `M24-F06.Permission_Cache_Versions` theo chuẩn `ADR-010` `Single-Cluster PG-First` (trên PG Shared Buffers / in-process cache; tùy chọn adapter Redis hậu kỳ chỉ khi vượt ngưỡng Re-evaluation Trigger `> 3x` theo `ADR-010#L185`)**; **re-lock lại các `Channel_Connections` / `Vendor_Data_Flows` từng bị `Data_Incident` hoặc `REAUTHORIZATION_REQUIRED` trong `RPO`**; và thực thi **`time-only expiry`** cho các timer quá hạn thời gian (`offer_expires_at`, `hold_expires_at`, và đánh dấu `EXPIRED_DR_SKIPPED` cho `M24.Internal_Notifications` quá hạn trước `T_restore`).
      - **Bước 3 — Chạy `M20.VerifyPostRestoreComplianceGate` Trên `6` Bảng PITR & Hủy Intent/Outbox/Notification Vi phạm Compliance (TRƯỚC Replay `M23-F12`):** Gọi `M20.VerifyPostRestoreComplianceGate` (dưới `maintenance_compliance_role` chạy fan-out theo `Tenants -> Workspaces`, xác nhận `security_reconciliation_completed == true`) kiểm đủ **6 bảng PITR/WAL độc lập (`Deletion_Ledger`, `Endpoint_Suppressions`, `Consent_Logs`, `Legal_Holds`, `M23.Audit_Logs` + `M14.Security_Revocation_Ledger` #6)** và `hmac_keys_verified == true`; áp lại 100% erasure/suppression/consent/legal-hold và **hủy toàn bộ intent/outbox/notification quá hạn hoặc vi phạm compliance (`Erasure / Suppression / Revoked Consent / Legal Hold`) trên cả `M19.Outbound_Intents` (`EXPIRED_CANCELLED`), `M23-F12.Internal_Outbox_Events` (`CANCELLED_BY_DR_GATE`), lẫn `M24.Internal_Notifications` (`EXPIRED_DR_SKIPPED`)**, đối soát `pending_reapply_count == 0` **TRƯỚC** khi sang Bước 4 replay `M23-F12` (đồng bộ `Sync_Checkpoints`; Worker phát ngoài `M19` vẫn DỪNG).
      - **Bước 4 — Replay Có Dedup `M23-F12.Internal_Outbox_Events`:** Chỉ sau khi `VerifyPostRestoreComplianceGate` đạt `PASSED`, mới replay `Internal_Outbox_Events` có dedup để khôi phục state/projection nội bộ (bỏ qua mọi thông báo/sự kiện thuộc đối tượng đã xóa hoặc hết hạn — *không xả bão thông báo quá khứ*).
      - **Bước 5 — Đối Soát Counts/Tiền tệ (`U21`), Smoke Test & Ghi `Backup_Drill_Logs` (`Nhóm C`):** Đối soát số lượng/tổng tiền (`M09`/`M14`/`M16`), chạy smoke test đăng nhập/lead/payment/RLS, ghi bản ghi bất biến vào **`Backup_Drill_Logs` (`Nhóm C`)**, sau đó người phụ trách mới cấp lệnh mở khóa từng làn (`Lane 1 -> Lane 2 -> Lane 3`) và mở traffic người dùng.
@@ -517,6 +612,20 @@ erDiagram
 | `POST /admin/v1/calendars`, `POST /admin/v1/calendars/compute-shift`, `POST /admin/v1/dictionaries`, `POST /admin/v1/templates` (`M23-F10/11`) | `Ops Lead`, `BA/Finance`, Internal Consumers | `M14` (`GUARDED_EXECUTION`), `expected_version`; từ điển `archive-only`, `CURRENCY_ALLOWLIST` kiểm Finance | `200/201`; `422 CALENDAR_NOT_CONFIGURED` |
 | `GET /admin/v1/ops/health`, `POST /admin/v1/dlq/{job_id}/replay`, `POST /admin/v1/dr/execute-fence-step` (`M23-F12`) | `SRE / Platform Ops Lead` | `M14` (`GUARDED_EXECUTION`), replay có `Idempotency-Key`; DR Fence cưỡng chế đúng thứ tự 5 bước | `200/202` + ghi `Backup_Drill_Logs` (`Nhóm C`) |
 
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm (`Role × Action × Scope × Field Masking`)
+
+Khóa chặt phân tách thẩm quyền quản trị (`SEC06`, `INV-22`), bảo vệ tính bất biến của sổ kiểm toán `Nhóm C` (`6.2 L3120`) và cách ly hoàn toàn tuyến `/ops/*` khỏi `PORTAL_CLIENT`:
+
+| Vai trò Nghiệp vụ | Hành động / Command | Phạm vi Dữ liệu (`Scope`) | Trường Che (`Field Masking`) & Non-Disclosure | Điều kiện Duyệt kép / Ngoại lệ (`M23`) |
+|---|---|---|---|---|
+| `Owner / CEO` (`/ops/*` — `TENANT` & `AGENCY`) | Phê duyệt `SOLO_PILOT <-> TEAM` (`M23-F05`), duyệt `Policy_Versions`, `Approval_Matrix_Rules`, `Break_Glass_Requests`, thu hồi phiên khẩn cấp (`M23-F02`) | Toàn `Tenant` & các `AGENCY Workspace` được gắn quyền qua `M14` | Ẩn 100% plaintext JWT/refresh token (`User_Sessions` chỉ hiện `session_token_hash`, `device_fingerprint_masked`, `client_ip_masked`), ẩn khóa KMS/HMAC thô; `Audit_Logs` đã `Redact-Before-Insert` (che CCCD, tài khoản, lương, token) | Nâng `SOLO_PILOT -> TEAM` bắt buộc `>= 3` người duyệt độc lập (`GM-08`); hạ `TEAM -> SOLO_PILOT` bắt buộc `Maker != Checker` (`>= 2` người duyệt gồm `Owner/CEO` + cảnh báo `CRITICAL`); trong `SOLO_PILOT` tự duyệt gắn cờ `self_approved_in_pilot_mode = true` + cảnh báo tức thì |
+| `Technical Admin` (`/ops/platform`, `/ops/security`) | Soạn `DRAFT` cho `Auth_Session_Policies`, `Policy_Versions`, `Feature_Flag_Configs`, gửi `Break_Glass_Requests`, giám sát sức khỏe & `Internal_Outbox_Events` redacted | Chỉ phạm vi cấu hình hạ tầng (`Nhóm B-Gov` được `M14` cấp); không mặc nhiên truy cập dữ liệu kinh doanh/lương | **Cưỡng chế nghiêm `SEC06` (`6.1 L3103`, `6.2 L3120`):** cấm đọc nội dung kinh doanh/chat/lương `M22`, cấm đọc raw PII trong `Audit_Logs` / `Internal_Dead_Letter_Queue`, tách quyền khỏi kho Backup/KMS, **tước vĩnh viễn quyền `UPDATE/DELETE` trên `Audit_Logs`, `Approval_Decisions`, `Backup_Drill_Logs` (`Nhóm C`)** và cấm tự duyệt | Bắt buộc `Maker != Checker` ở chế độ `TEAM` (`403 SELF_APPROVAL_FORBIDDEN_IN_TEAM_MODE`) cho `Break_Glass`, kích hoạt `Auth_Session_Policies`/`Policy_Versions` và bật `Feature Flags`; đọc dữ liệu sự cố chỉ mở qua `M14.Break_Glass_Grants` `TTL <= 240` phút |
+| `SRE / Platform Ops Lead` (`/ops/*`) | Giám sát sức khỏe 3 làn Queue & Synthetic SLI Probes (`GET /admin/v1/ops/health`), điều hành `Internal_Dead_Letter_Queue` replay (`POST /admin/v1/dlq/{job_id}/replay` theo `DRY_RUN` + `GUARDED_EXECUTION`) và thực thi đúng `5` bước `DR Startup Fence` (`POST /admin/v1/dr/execute-fence-step`, ghi `Backup_Drill_Logs` `Nhóm C`) | Hạ tầng vận hành nền tảng `/ops/*` (`Nhóm B-Gov` có quyền `PLATFORM_OPS_REPLAY` / DR Recovery qua `M14` trong cửa sổ `MAINTENANCE_COMPLIANCE_LOCK`) | **Bị che `100%` nội dung PII và nội dung nghiệp vụ (`SEC06`, `Redact-Before-Insert`):** chỉ đọc `payload_redacted_json`, `failure_detail_redacted` và metadata sức khỏe làn; không đọc khóa KMS/HMAC thô, không đọc dữ liệu kinh doanh/lương `M22`; **cấm `UPDATE/DELETE` trên `Audit_Logs`, `Approval_Decisions`, `Backup_Drill_Logs` (`Nhóm C`)** | **Cấm tự duyệt `Break-Glass`** hay sửa `Audit_Logs`; replay DLQ bắt buộc `DRY_RUN` + `Idempotency-Key` + `M14` `GUARDED_EXECUTION` + ghi `Audit_Logs`; mở khóa sau Bước 5 `DR Startup Fence` bắt buộc `M20.VerifyPostRestoreComplianceGate = PASSED` (`pending_reapply_count == 0`) & xác nhận `approved_reopen_by` |
+| `Security Auditor / Privacy Owner` (`/ops/audit`, `/ops/security`) | Tra cứu `Audit_Logs` (`GET /admin/v1/audit-logs`), xử lý `Security_Anomaly_Alerts` (`M23-F08`), duyệt/thu hồi `Break_Glass_Requests`, duyệt `Export_Requests` chứa PII, thu hồi phiên khi sự cố | Toàn `Tenant` hoặc `Workspace` theo `M14.CompileScopeFilter` (`VIEW_AUDIT`, `SECURITY_SESSION_MANAGE`) | Đọc `Audit_Logs` đã qua `Redact-Before-Insert` (`before_redacted`, `after_redacted`, `client_ip_masked`, không lộ CCCD/Bank/Token/Lương); xuất điều tra audit phải qua `Export 2 lớp` + Watermark + `Download Gateway SEC03` (`no-store`); cấm `UPDATE/DELETE` bảng `Nhóm C` | Bắt buộc `Maker != Checker` khi duyệt `Break_Glass_Requests` và `Export_Requests` ở chế độ `TEAM`; mọi lượt tải/truy vấn ghi vết `Audit_Logs` |
+| `Ops Admin / BA Admin` *(+ `Finance Lead` cho tiền tệ/thuế)* (`/ops/config`) | Quản trị `System_Calendars` (`M23-F10`), `Shared_Dictionaries` (`archive-only`), `Shared_Templates` (`M23-F11`), `Approval_Matrix_Rules` (theo miền phụ trách), kiểm `Feature_Flag_Configs` Dependency Closure | `Nhóm B-Catalog` & phạm vi `Branch / Legal Entity / Tenant` được `M14` phân quyền | Không đọc được `User_Sessions`, `Security_Anomaly_Alerts`, khóa KMS hay `Assets` thuộc miền HR/Privacy ngoài phạm vi `M14`; cấm xóa cứng mục từ điển đã tham chiếu (`422`, ép `archived_at`) | Kích hoạt mã tiền tệ ngoài `VND` trong `CURRENCY_ALLOWLIST` bắt buộc `Finance Lead` xác nhận `minor_unit_exponent/ERP mapping` (`5.1 L2548`); kích hoạt `Approval_Matrix_Rules` / `Policy_Versions` áp `Maker != Checker` ở `TEAM` |
+| `Assigned Approver` (`/app/*` Hộp thư Duyệt Nội bộ — `AGENCY`) | Xem hồ sơ trình duyệt (`Approval_Requests`, `Export_Requests`) và gọi `RecordApprovalDecision` (`APPROVED \| REJECTED \| RETURNED_FOR_INFO`) | Chỉ các phiếu thuộc `approver_chain[]` trong `Workspace / Branch / Legal Entity` hợp lệ qua `M14` | Chỉ thấy `context_snapshot_redacted` và tài sản liên kết đã qua `M14`/`M20`; phiếu ngoài chuỗi duyệt trả `404 RESOURCE_NOT_FOUND_OR_DENIED` (Non-Disclosure); `Approval_Decisions.reason` chạy `Redact-Before-Insert` | Bắt buộc `approver_id != requested_by` (`Maker != Checker`) ở chế độ `TEAM`; khi `Assigned Approver` bị `M14.UserOffboardingLocked`, tự chuyển `PENDING_APPROVAL` sang `default_custodian_id` (0 auto-approve) |
+| `PORTAL_CLIENT` (`/portal/*` — `CLIENT` Workspace) | Chỉ tải tệp gắn `is_client_published = true` & `scan_status = 'CLEAN'` qua `Download Gateway SEC03` (`GET` / `HTTP Range`) | Cô lập tuyệt đối vào đúng `CLIENT Workspace` / `account_id` được `M14` cấp cầu nối | **Chặn 100% toàn bộ route `/ops/*` và API `/admin/v1/*`** (`403/404` Non-Disclosure), chặn hoàn toàn `Nhóm B-Gov` (`workspace_id IS NULL`), cấm trả raw Object Storage presigned URL (`INV-24`), cưỡng chế `Cache-Control: no-store` + Watermark khi tải tệp nhạy cảm; chặn tức thì tệp `INFECTED`, `Legal Hold` nội bộ hoặc đã `SubjectErasure` | `N/A` (không tham gia luồng duyệt nội bộ `Approval_Requests`; nghiệm thu khách hàng đi qua `M16.Acceptances`) |
+
 ---
 
 ## 5. UI/operations
@@ -554,7 +663,7 @@ erDiagram
   - Pipeline CI/CD chạy secret scan, dependency vulnerability scan và kiểm tra `Non-Prod Send Guard` trước mỗi bản phát hành.
 - **Runbook 5 Bước `DR Startup Fence` (`Master 7.3 L3294`, `ADR-007`, `NFR06` `RPO<=15p/RTO<=4h`, `U21`):**
   1. **Bước 1 (`LOCK`):** Đặt hệ thống vào `MAINTENANCE_COMPLIANCE_LOCK` — khóa toàn bộ `3` làn Queue (`M24-F07`), khóa `M19` Workers và `M16` Schedulers (`Recurrence_Rules` & Reminders), chặn traffic User.
-  2. **Bước 2 (`M14 RECONCILE + SESSION/CACHE WIPE + RE-LOCK + TIME-ONLY EXPIRY`):** Chạy `M14` Security Reconciliation từ **PITR #6 `M14.Security_Revocation_Ledger`**, nhảy cóc `acl_epoch / permission_version`, xóa trắng **100% `M23-F02.User_Sessions`**, xóa trắng **100% `M24-F06.Permission_Cache_Versions` + Redis**, **re-lock lại `Channel_Connections` / `Vendor_Data_Flows` bị `Data_Incident` trong `RPO`**, và thực thi **`time-only expiry`** cho các timer quá hạn thời gian (`offer_expires_at`, `hold_expires_at`, đánh dấu hết hạn `M24.Internal_Notifications` quá hạn trước `T_restore`).
+  2. **Bước 2 (`M14 RECONCILE + SESSION/CACHE WIPE + RE-LOCK + TIME-ONLY EXPIRY`):** Chạy `M14` Security Reconciliation từ **PITR #6 `M14.Security_Revocation_Ledger`**, nhảy cóc `acl_epoch / permission_version`, xóa trắng **100% `M23-F02.User_Sessions`**, xóa trắng **100% `M24-F06.Permission_Cache_Versions` theo chuẩn `ADR-010` `Single-Cluster PG-First` (trên PG Shared Buffers / in-process cache; tùy chọn adapter Redis hậu kỳ chỉ khi vượt ngưỡng Re-evaluation Trigger `> 3x` theo `ADR-010#L185`)**, **re-lock lại `Channel_Connections` / `Vendor_Data_Flows` bị `Data_Incident` trong `RPO`**, và thực thi **`time-only expiry`** cho các timer quá hạn thời gian (`offer_expires_at`, `hold_expires_at`, đánh dấu hết hạn `M24.Internal_Notifications` quá hạn trước `T_restore`).
   3. **Bước 3 (`M20 GATE 6 BẢNG PITR + HỦY VI PHẠM COMPLIANCE` — Trước replay `M23-F12`):** Chạy `M20.VerifyPostRestoreComplianceGate` (dưới `maintenance_compliance_role` fan-out `Tenants -> Workspaces`, kiểm `security_reconciliation_completed == true`) từ **6 bảng PITR/WAL độc lập (`Deletion_Ledger`, `Endpoint_Suppressions`, `Consent_Logs`, `Legal_Holds`, `M23.Audit_Logs` + `M14.Security_Revocation_Ledger` #6)**, xác minh `hmac_keys_verified == true` & áp lại 100% erasure/suppression/consent/legal-hold, đồng thời **hủy mọi intent/outbox/notification quá hạn hoặc vi phạm compliance trên cả `M19.Outbound_Intents` (`EXPIRED_CANCELLED`), `M23-F12.Internal_Outbox_Events` (`CANCELLED_BY_DR_GATE`), lẫn `M24.Internal_Notifications` (`EXPIRED_DR_SKIPPED`)**, đối soát `pending_reapply_count == 0` & `Sync_Checkpoints` trước Bước 4 replay `M23-F12`.
   4. **Bước 4 (`REPLAY M23-F12`):** Replay có dedup `Internal_Outbox_Events` để khôi phục projection nội bộ (loại bỏ sự kiện/thông báo thuộc đối tượng đã xóa hoặc hết hạn).
   5. **Bước 5 (`VERIFY + BACKUP_DRILL_LOGS`):** Đối soát tổng tiền/counts (`U21`), chạy smoke test login/lead/payment/RLS, ghi `Backup_Drill_Logs` (`Nhóm C`), sau đó người phụ trách mở lại lần lượt `Lane 1 -> Lane 2 -> Lane 3` và traffic User.
@@ -562,6 +671,25 @@ erDiagram
   - Lỗi đồng bộ `Break-glass` hoặc `Operating Mode` sang `M14`: Retry idempotent trên `Internal_Outbox_Events` (`Lane 1/2`), `M14` giữ trạng thái an toàn hiện hành (`Fail-Closed`).
   - Lỗi `Antivirus Scanner` khi upload `Assets`: Giữ `Asset_Versions.scan_status = 'PENDING'` (hoặc `FAILED`), `Download Gateway SEC03` & `M16-F03` tự động chặn tải/publish (`W-T14`, `INT24`).
   - Lỗi xử lý consumer trên `Internal_Dead_Letter_Queue`: `M23-F12` cảnh báo tới Owner của domain consumer tương ứng (`M14/M16/M18/M20/M24`) để sửa và replay từ DLQ có kiểm quyền.
+
+### 5.3. Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`)
+
+Để quản lý và quản trị viên không bỏ qua cổng phê duyệt CRM quay về duyệt miệng qua Zalo hoặc quản lý danh mục bằng Excel rời, các màn hình `/ops/*` và Hộp thư Duyệt Nội bộ áp dụng nguyên tắc **Progressive Disclosure**:
+
+- **Hộp thư Duyệt 1 Màn hình (`M23-F04/F07`):** Chỉ nổi bật `4` thông tin quyết định trên đầu phiếu (`target_resource_type/id`, `context_snapshot_redacted`, `locked_policy_version_id`, ngưỡng tiền/dòng) kèm nút `Approve / Return / Reject` (ô `reason` chỉ bắt buộc hiển thị rõ khi chọn `Reject/Return` hoặc ngoại lệ); toàn bộ lịch sử `Approval_Decisions` cũ và payload chi tiết gấp gọn vào tab phụ.
+- **Form Xin Quyền Khẩn cấp Tinh gọn (`M23-F03`):** Chỉ bắt buộc `4` trường lõi (`incident_ticket_id`, `target_workspace_id`, `scope_resource_types[]`, `ttl_minutes` mặc định `120` phút, chặn cứng `> 240` phút `GM-08`), còn tùy chọn đặc biệt `hr_payroll_explicitly_approved` mặc định `false` và ẩn trong ngăn nâng cao đòi phê duyệt tường minh `CEO/Finance`.
+- **Thiết lập `Feature Flags`, Lịch & Danh mục (`M23-F09/10/11`):** Nạp sẵn mẫu mặc định an toàn (`VND`, múi giờ `Asia/Ho_Chi_Minh`, kiểm tra `Dependency Closure` liệt kê đích danh điều kiện còn thiếu kèm liên kết xử lý thay vì báo lỗi chung), và luôn bảo toàn dữ liệu nhập dở khi phát sinh `409`/`422`.
+
+### 5.4. Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`)
+
+1. **Kho `Shared_Templates` dùng chung toàn hệ thống (`M23-F11`):** `M23` là SSoT quản lý phiên bản cho toàn bộ mẫu (`SOW`, `EMAIL`, `ZNS`, `SURVEY`, `QUICK_REPLY`) lưu trên `Shared_Templates` (`body_template`, `variables_schema_json`, `version_no`). Mọi biến trộn phải khớp `variables_schema_json` và đi qua kiểm lọc `M14 field_policy`; biến bắt buộc bị `NULL` bị chặn kết xuất (`422`) để cấm phát hành chứng từ chứa placeholder trống, còn cập nhật mẫu luôn sinh `version_no + 1` giữ nguyên chứng từ cũ.
+2. **Mẫu Watermark & Metadata Tải Tệp `Download Gateway SEC03` (`M23-F07`):**
+
+| Mã mẫu / Loại xuất bản | Kênh & Phạm vi áp dụng | Biến trộn (`Merge Variables`) & Nguồn Snapshot | Hành vi Fallback / Chặn khi Biến `NULL` |
+|---|---|---|---|
+| `WATERMARK_SEC03_SENSITIVE` | Tải tệp/gói `Export_Requests` (`CSV/XLSX/PDF`) có `requires_watermark = true` qua `Download Gateway SEC03` (`M23-F07`) | `{{actor_display_redacted}}`, `{{request_id}}`, `{{exported_at_utc}}`, `{{watermark_hash_short}}`, `{{tenant_code}}` (chốt khi `M24-F08` đăng ký `Asset_Versions`) | Nếu thiếu `watermark_hash` hoặc lệch `content_sha256`, Gateway chặn tải ngay (`422 ASSET_NOT_CLEAN_OR_CHECKSUM_MISMATCH`); luôn đính `Cache-Control: no-store` |
+| `ALERT_M23_BREAK_GLASS_AND_MODE` | Cảnh báo tức thì qua `M24-F05` tới `Owner/CEO` khi duyệt `Break-Glass` ở `SOLO_PILOT` hoặc nâng/hạ `SOLO_PILOT <-> TEAM` (`M23-F03/05`) | `{{tenant_name}}`, `{{operating_mode}}`, `{{actor_id}}`, `{{incident_ticket_id}}`, `{{scope_resource_types}}`, `{{ttl_expires_at_utc}}`, `{{self_approved_in_pilot_mode}}`, `{{correlation_id}}` | Không đính kèm PII khách hàng hay secret thô (`NFR11`); nếu `incident_ticket_id` trống ở luồng đổi mode `M23-F05`, hiển thị `N/A (MODE_CHANGE)` |
+| `ALERT_M23_DLP_AND_AUDIT_TAMPER` | Cảnh báo an ninh `Security_Anomaly_Alerts` (`M23-F08`) gửi `Security Owner` & `SRE Lead` (cố `UPDATE/DELETE` `Nhóm C`, `DR_VERSION_ROLLBACK_SUSPECTED`, burst `403/404`) | `{{alert_code}}`, `{{severity}}`, `{{source_module}}`, `{{actor_id}}`, `{{source_ip_masked}}`, `{{occurrence_count}}`, `{{runbook_url}}`, `{{correlation_id}}` | Nếu `source_ip_masked` là `NULL` (tác vụ worker nền), hiển thị `INTERNAL_WORKER`; bắt buộc gắn `correlation_id` để truy vết `Audit_Logs` |
 
 ---
 
@@ -581,6 +709,12 @@ erDiagram
    - Nếu có dữ liệu pilot cũ chứa `Tenant_Operating_Modes` rời hoặc `Approvals` gộp chung, thực hiện *Expand* đối chiếu/di chuyển dữ liệu chế độ sang `M14.Tenants.operating_mode` và phân tách `Assets` vs `Asset_Versions` vs `Approval_Requests/Decisions`, *Migrate* kiểm 100% `content_sha256` và `active_legal_hold_ids`, sau đó *Contract* gỡ bảng trùng cũ.
 4. **Constraint Debt & Feature Flag Closure (`INV-14`, `RV20`):**
    - Tham số `GAP-15` đã được chốt đóng tại `GM-08` (`DEC-20261118-WAVE1-2-GRILL-ME`: nâng `SOLO_PILOT -> TEAM` bắt buộc `>= 3` người phê duyệt độc lập và trần TTL Break-glass `<= 240` phút); các tham số mở còn lại **`GAP-16`, `GAP-17`** được giữ ở trạng thái `DRAFT` / `Safe Default Fail-Closed` trong `Policy_Versions` cho tới khi Stakeholder ký duyệt `ACTIVE`. Tắt Feature Flag đóng cả UI lẫn API/Worker tương ứng.
+
+#### Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`)
+
+1. **Seed `Policy_Versions = DRAFT` (Fail-Closed):** Khi khởi tạo môi trường Production hoặc cắt chuyển từ quy trình quản trị thủ công, mọi chính sách mở (`GAP-16`, `GAP-17`, các bảng ngưỡng `Approval_Matrix_Rules` thương mại/tài chính) bắt buộc nạp ở trạng thái **`DRAFT`** (`INV-14`) để chặn phê duyệt tự động cho tới khi `Owner/CEO`, `Ops Lead`, `Finance Lead` và `Security Owner` ký duyệt `ACTIVE`. Riêng các tham số đã chốt tại `GM-08` (`GAP-15`: khởi đầu `SOLO_PILOT`, trần `Break-Glass <= 240` phút, nâng `TEAM >= 3` người duyệt độc lập) được kích hoạt sẵn từ `SL00`.
+2. **Nạp `System_Calendars`, `Shared_Dictionaries`, `Shared_Templates` & `Feature_Flag_Configs` theo Lát cắt (`SL00 -> SL07`):** Nạp trước lịch làm việc/ngày lễ chuẩn (`Asia/Ho_Chi_Minh`), từ điển cơ sở (`CURRENCY_ALLOWLIST = ['VND']` mặc định; các mã lý do lịch sử đã ngừng dùng được nạp kèm `archived_at = now()` để giữ báo cáo quá khứ không vỡ khóa), và khóa toàn bộ `Feature_Flag_Configs` ngoài phạm vi lát cắt đang chạy ở trạng thái `OFF` (`RV20`).
+3. **Cô lập Tờ trình Lịch sử & Không Replay Trước `T_cutover`:** Các tờ trình duyệt/xuất dữ liệu dở dang trên giấy, email hoặc Zalo trước mốc `T_cutover` được chốt đóng ngoài hệ thống hoặc nhập thành `Approval_Requests` mới đính kèm chứng từ đã quét AV `CLEAN` (`Assets`), **tuyệt đối không bơm bản ghi lịch sử trước `T_cutover` vào `Internal_Outbox_Events` để tránh chạy replay thông báo hoặc tác động phụ giả**; toàn bộ phiên đăng nhập pilot cũ bị thu hồi và ép xóa PWA offline cache (`M23-F02`) tại thời điểm chuyển lên Production (`Non-Prod Send Guard` `7.5`).
 
 ---
 

@@ -580,29 +580,39 @@ Tóm tắt ngắn.
         self.assertTrue(any('unbalanced_subgraph' in x for x in res_sub['user_flow_issues']), res_sub)
 
     def test_pre_upgrade_module_exempt_until_require_user_flow_flag(self) -> None:
-        owned_map = vms.load_owned_ids_by_module()
-        req_funcs = vms.load_required_functions_by_module()
-        m14_path = vms.SPECS / 'modules' / 'M14-ORG-ACCESS-DELEGATION.md'
-        res_default = vms.check_module_file(
-            m14_path,
-            self.baseline_sha,
-            owned_map,
-            known_surface=self.real_surface,
-            required_funcs_map=req_funcs,
-            registered_gaps=self.real_gaps,
+        from unittest.mock import patch
+
+        stripped_uf = (
+            _valid_module_text(self.baseline_sha).split('#### 3.0A.2.')[0]
+            + '### 3.1.'
+            + _valid_module_text(self.baseline_sha).split('### 3.1.')[1]
         )
-        self.assertTrue(res_default['passed'], res_default)
-        res_strict_uf = vms.check_module_file(
-            m14_path,
-            self.baseline_sha,
-            owned_map,
-            known_surface=self.real_surface,
-            required_funcs_map=req_funcs,
-            registered_gaps=self.real_gaps,
-            require_user_flow=True,
-        )
-        self.assertFalse(res_strict_uf['passed'])
-        self.assertTrue(res_strict_uf['user_flow_issues'])
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'M91-TEST.md'
+            p.write_text(stripped_uf, encoding='utf-8')
+            with patch.object(vms, 'PRE_USER_FLOW_MODULES', {'M91-TEST.md'}):
+                res_default = vms.check_module_file(
+                    p,
+                    self.baseline_sha,
+                    self.owned_map,
+                    known_surface=self.real_surface,
+                    required_funcs_map=self.req_funcs,
+                    registered_gaps=self.real_gaps,
+                    root=Path(td),
+                )
+                self.assertTrue(res_default['passed'], res_default)
+                res_strict_uf = vms.check_module_file(
+                    p,
+                    self.baseline_sha,
+                    self.owned_map,
+                    known_surface=self.real_surface,
+                    required_funcs_map=self.req_funcs,
+                    registered_gaps=self.real_gaps,
+                    root=Path(td),
+                    require_user_flow=True,
+                )
+                self.assertFalse(res_strict_uf['passed'])
+                self.assertTrue(res_strict_uf['user_flow_issues'])
 
     def test_new_module_missing_ba_v2_elements_fails(self) -> None:
         stripped = (
@@ -626,31 +636,43 @@ Tóm tắt ngắn.
         )
 
     def test_pre_ba_v2_module_exempt_until_require_ba_v2_flag(self) -> None:
-        owned_map = vms.load_owned_ids_by_module()
-        req_funcs = vms.load_required_functions_by_module()
-        m14_path = vms.SPECS / 'modules' / 'M14-ORG-ACCESS-DELEGATION.md'
-        res_default = vms.check_module_file(
-            m14_path,
-            self.baseline_sha,
-            owned_map,
-            known_surface=self.real_surface,
-            required_funcs_map=req_funcs,
-            registered_gaps=self.real_gaps,
-        )
-        self.assertTrue(res_default['passed'], res_default)
-        self.assertEqual(res_default['ba_v2_issues'], [])
+        from unittest.mock import patch
 
-        res_strict_ba = vms.check_module_file(
-            m14_path,
-            self.baseline_sha,
-            owned_map,
-            known_surface=self.real_surface,
-            required_funcs_map=req_funcs,
-            registered_gaps=self.real_gaps,
-            require_ba_v2=True,
+        stripped_ba = (
+            _valid_module_text(self.baseline_sha)
+            .replace('- **Implementation_Complexity:** `M` *(P0 Thin-Slice chuẩn)*\n', '')
+            .split('### 4.5.')[0]
+            + '## 5. UI/operations\n\nHỗ trợ 4 trạng thái cơ bản.\n\n## 6. Migration và gate\n\n### 6.2. Ma trận Kiểm thử & Cổng Nghiệm thu'
+            + _valid_module_text(self.baseline_sha).split('### 6.2. Ma trận Kiểm thử & Cổng Nghiệm thu')[1]
         )
-        self.assertFalse(res_strict_ba['passed'])
-        self.assertTrue(res_strict_ba['ba_v2_issues'])
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / 'M91-TEST.md'
+            p.write_text(stripped_ba, encoding='utf-8')
+            with patch.object(vms, 'PRE_BA_V2_MODULES', {'M91-TEST.md'}):
+                res_default = vms.check_module_file(
+                    p,
+                    self.baseline_sha,
+                    self.owned_map,
+                    known_surface=self.real_surface,
+                    required_funcs_map=self.req_funcs,
+                    registered_gaps=self.real_gaps,
+                    root=Path(td),
+                )
+                self.assertTrue(res_default['passed'], res_default)
+                self.assertEqual(res_default['ba_v2_issues'], [])
+
+                res_strict_ba = vms.check_module_file(
+                    p,
+                    self.baseline_sha,
+                    self.owned_map,
+                    known_surface=self.real_surface,
+                    required_funcs_map=self.req_funcs,
+                    registered_gaps=self.real_gaps,
+                    root=Path(td),
+                    require_ba_v2=True,
+                )
+                self.assertFalse(res_strict_ba['passed'])
+                self.assertTrue(res_strict_ba['ba_v2_issues'])
 
     def test_wave2_draft_modules_pass_unexempted_user_flow_and_ba_v2(self) -> None:
         owned_map = vms.load_owned_ids_by_module()
@@ -896,6 +918,44 @@ Tóm tắt ngắn.
             any('M04' in x and 'M01.' in x for x in auto_strict_issues),
             auto_strict_issues,
         )
+
+    def test_wave1_modules_pass_unexempted_user_flow_and_ba_v2_and_step20b_closed(self) -> None:
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        wave1_files = (
+            'M14-ORG-ACCESS-DELEGATION.md',
+            'M16-WORK-PROJECTS-TASK-CORE.md',
+            'M19-INTEGRATION-ADAPTERS-OUTBOX.md',
+            'M20-PRIVACY-CONSENT-RETENTION.md',
+            'M23-SYSTEM-ADMIN-SECURITY-OPS.md',
+            'M24-PERFORMANCE-AND-PRODUCTIVITY.md',
+        )
+        for fname in wave1_files:
+            self.assertNotIn(fname, vms.PRE_USER_FLOW_MODULES)
+            self.assertNotIn(fname, vms.PRE_BA_V2_MODULES)
+            res = vms.check_module_file(
+                vms.SPECS / 'modules' / fname,
+                self.baseline_sha,
+                owned_map,
+                known_surface=self.real_surface,
+                required_funcs_map=req_funcs,
+                registered_gaps=self.real_gaps,
+            )
+            self.assertTrue(res['passed'], f'{fname}: {res}')
+            self.assertTrue(res['has_user_flow'], fname)
+            self.assertTrue(res['has_ba_v2'], fname)
+            self.assertEqual(res['user_flow_issues'], [])
+            self.assertEqual(res['ba_v2_issues'], [])
+
+        # Confirm zero remaining Pending Step 20b Back-Sync tags in contracts/modules
+        for sub in ('contracts', 'modules', 'slices'):
+            for md in (vms.SPECS / sub).glob('*.md'):
+                txt = md.read_text(encoding='utf-8')
+                self.assertNotRegex(
+                    txt,
+                    r'Pending\s+Step\s+20b\s+Back-Sync',
+                    f'Found stale Pending Step 20b Back-Sync in {md.name}',
+                )
 
 
 if __name__ == '__main__':
