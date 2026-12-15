@@ -1121,7 +1121,7 @@ Tóm tắt ngắn.
         )
 
         # AUD-22B-H04 probes:
-        # (a) Mutate SL01 status (Reviewed -> Draft) & SL06 status (Draft_Complete -> Draft) in 02-specs/README.md.
+        # (a) Mutate SL01 status (Reviewed -> Draft) & SL06 status (Reviewed (Conditional) -> Draft) in 02-specs/README.md.
         def mutated_readme_slice_statuses(p: Path, *args, **kwargs) -> str:
             txt = original_read_text(p, *args, **kwargs)
             if p.name == 'README.md' and p.parent.name == '02-specs':
@@ -1130,8 +1130,8 @@ Tóm tắt ngắn.
                     '| **`Draft`** *(Nâng cấp `GM-06`',
                 )
                 txt = txt.replace(
-                    '| **`Draft_Complete`** *(Wave 6 Bước `22B` — `UF-SL06-01`',
-                    '| **`Draft`** *(Wave 6 Bước `22B` — `UF-SL06-01`',
+                    '| **`Reviewed (Conditional)`** *(Chủ dự án ký duyệt `2026-12-16` theo `DEC-20261216-WAVE6-STEP22-GRILL-ME` — `UF-SL06-01`',
+                    '| **`Draft`** *(Chủ dự án ký duyệt `2026-12-16` theo `DEC-20261216-WAVE6-STEP22-GRILL-ME` — `UF-SL06-01`',
                 )
             return txt
 
@@ -1143,7 +1143,7 @@ Tóm tắt ngắn.
             res_st['issues'],
         )
         self.assertTrue(
-            any('02-specs/README.md row for SL06 does not report Draft_Complete' in x for x in res_st['issues']),
+            any('02-specs/README.md row for SL06 does not report Reviewed' in x for x in res_st['issues']),
             res_st['issues'],
         )
 

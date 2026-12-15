@@ -10,7 +10,11 @@
 |---|---|
 | **Slice ID & Tên** | `SL03` — Quản lý Lead, Cơ hội Bán hàng, Lịch hẹn & Nền BI Cốt lõi (`Lead, Deal, Appointment & Core BI`) |
 | **Baseline** | [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`v2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`) |
-| **Status** | `Draft_Complete` |
+| **Status** | `Reviewed (Conditional)` |
+| **Approved_Scope** | `Wave 6 Step 22 SL03 Lead/Deal/Appointment & Core BI (M02 + M13 + M18 6/11 + M24 Bulk; Safe Default Pilot 60m/2-cycle, hold_ttl=30m, FAST_TRACK_APPROVED 2-tier; Policy/P1/P2 Fail-Closed pending Luong C v5)` |
+| **Approved_By** | `Chủ dự án (Project Owner)` |
+| **Decision_Ref** | `DEC-20261216-WAVE6-STEP22-GRILL-ME (GM6-22-01..05); OWNER-SIGNOFF-WAVE6-STEP22-SLICES-20261216; DEC-20261118-WAVE1-2-GRILL-ME (GM-03..09B)` |
+| **Approved_At** | `2026-12-16` |
 | **Decision_Basis** | `DEC-20261118-WAVE1-2-GRILL-ME (GM-03, GM-04, GM-05, GM-07, GM-09A, GM-09B)`; `DEC-20261204-M18-GRILL-ME`; `DEC-20261205-WAVE5-GRILL-ME (GM5-04, GM5-05, GM5-08, GM5-09)`; `DEC-20261205-STEP20B1-GRILL-ME (ADR-010, UX-IA)`; `DEC-20261206-WAVE6-STEP21-GRILL-ME (GM6-21-06, GM6-21-07)` |
 | **Phụ thuộc Lát cắt Trước** | `SL00` (`SL00-SHARED-KERNEL-FOUNDATION.md` — Shared Kernel `6-GUC FORCE RLS`, Dual Outbox, `3` pool `SKIP LOCKED`, `hmac_key_version='v1'`), [SL01-INTERNAL-WORK.md](SL01-INTERNAL-WORK.md) (`M16` Task Core & `My Work`) và [SL02-OMNICHANNEL-INTAKE-INBOX.md](SL02-OMNICHANNEL-INTAKE-INBOX.md) (`M01` CDP, `M03` Inbox, `M19` Mock/Live Adapter, `M20` Privacy) |
 | **Module Chủ quản & Phối hợp** | **Chủ quản (`SSoT`):** [M02-LEAD-DEAL-PIPELINE.md](../modules/M02-LEAD-DEAL-PIPELINE.md), [M13-APPOINTMENTS-RESOURCES.md](../modules/M13-APPOINTMENTS-RESOURCES.md), [M18-BI-REPORTING-EXPANSION.md](../modules/M18-BI-REPORTING-EXPANSION.md) (`M18-F01..04, F11` lõi). **Phối hợp:** [M01-CDP-IDENTITY-MERGE.md](../modules/M01-CDP-IDENTITY-MERGE.md) (`C01-P01/P03`), [M03-OMNICHANNEL-INBOX.md](../modules/M03-OMNICHANNEL-INBOX.md) (`C03-P02/P03`), [M16-WORK-PROJECTS-TASK-CORE.md](../modules/M16-WORK-PROJECTS-TASK-CORE.md) (`My Work`, `C16-P01`), [M14-ORG-ACCESS-DELEGATION.md](../modules/M14-ORG-ACCESS-DELEGATION.md), [M20-PRIVACY-CONSENT-RETENTION.md](../modules/M20-PRIVACY-CONSENT-RETENTION.md), [M23-SYSTEM-ADMIN-SECURITY-OPS.md](../modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md) (`F04/F07/F09/F10/F11/F12`), [M24-PERFORMANCE-AND-PRODUCTIVITY.md](../modules/M24-PERFORMANCE-AND-PRODUCTIVITY.md) (`F03` Bulk có kiểm soát, `F05/F06/F07`) |

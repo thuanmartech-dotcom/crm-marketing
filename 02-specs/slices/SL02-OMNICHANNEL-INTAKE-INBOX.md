@@ -10,7 +10,11 @@
 |---|---|
 | **Slice ID & Tên** | `SL02` — Tiếp nhận Đa kênh, Định danh Khách hàng & Hộp thư Hợp nhất (`Omnichannel Intake & Unified Inbox`) |
 | **Baseline** | [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`v2.0`, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`) |
-| **Status** | `Draft_Complete` |
+| **Status** | `Reviewed (Conditional)` |
+| **Approved_Scope** | `Wave 6 Step 22 SL02 Omnichannel Intake & Unified Inbox (5 P0 Channels Mock-first before Live PoC GAP-08/GAP-M19-03/04, 24 Business + 21 Platform Deferred Tables; Fail-Closed Policy/PoC Gates)` |
+| **Approved_By** | `Chủ dự án (Project Owner)` |
+| **Decision_Ref** | `DEC-20261216-WAVE6-STEP22-GRILL-ME (GM6-22-01..05); OWNER-SIGNOFF-WAVE6-STEP22-SLICES-20261216; DEC-20261118-WAVE1-2-GRILL-ME (GM-02/04/05/07/08/09A)` |
+| **Approved_At** | `2026-12-16` |
 | **Decision_Basis** | `DEC-20261118-WAVE1-2-GRILL-ME (GM-02, GM-04, GM-05, GM-07, GM-08, GM-09A)`; `DEC-20261205-WAVE5-GRILL-ME (GM5-02, GM5-03, GM5-04)`; `DEC-20261205-STEP20B1-GRILL-ME (ADR-010, UX-IA)`; `DEC-20261206-WAVE6-STEP21-GRILL-ME (GM6-21-06, GM6-21-07)` |
 | **Phụ thuộc Lát cắt Trước** | `SL00` (`SL00-SHARED-KERNEL-FOUNDATION.md` — Shared Kernel `6-GUC FORCE RLS`, Dual Outbox, `3` pool `SKIP LOCKED`, `hmac_key_version='v1'`, SQL DR runbook) và [SL01-INTERNAL-WORK.md](SL01-INTERNAL-WORK.md) (`M16` Task Core & `M24-F05` Internal Notifications) |
 | **Module Chủ quản & Phối hợp** | **Chủ quản (`SSoT`):** [M01-CDP-IDENTITY-MERGE.md](../modules/M01-CDP-IDENTITY-MERGE.md), [M03-OMNICHANNEL-INBOX.md](../modules/M03-OMNICHANNEL-INBOX.md). **Phối hợp Runtime tại `SL02`:** [M19-INTEGRATION-ADAPTERS-OUTBOX.md](../modules/M19-INTEGRATION-ADAPTERS-OUTBOX.md) (`M19-F03..F08` Mock trước $\rightarrow$ Live PoC), [M20-PRIVACY-CONSENT-RETENTION.md](../modules/M20-PRIVACY-CONSENT-RETENTION.md) (`M20-F03` Outbound Compliance & `INV-27`), [M14-ORG-ACCESS-DELEGATION.md](../modules/M14-ORG-ACCESS-DELEGATION.md), [M23-SYSTEM-ADMIN-SECURITY-OPS.md](../modules/M23-SYSTEM-ADMIN-SECURITY-OPS.md) (`F04/F07/F10/F11/F12`), [M24-PERFORMANCE-AND-PRODUCTIVITY.md](../modules/M24-PERFORMANCE-AND-PRODUCTIVITY.md) (`F02/F04/F05/F06/F07`), [M16-WORK-PROJECTS-TASK-CORE.md](../modules/M16-WORK-PROJECTS-TASK-CORE.md) (Callback Task khi VoIP tắt) |

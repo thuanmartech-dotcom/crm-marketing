@@ -1,7 +1,7 @@
 # Dự án Đặc tả Hệ thống CRM — Agency Marketing & Quản trị Nội bộ
 
-Trạng thái hiện tại: **Giai đoạn Tài liệu & Kiến trúc Nghiệp vụ (`Documentation-Only / Pre-Code`) — Đã hoàn tất & Ký duyệt `24/24` Module (`347` bảng) & `24/24` Public Contracts và Đóng gói trọn bộ `11/11` Lát cắt (`SL00..SL11`, `0` miễn trừ toàn kho, Re-Audit `GO`) — Sẵn sàng Owner Review `/grill-me` & `Stage-Gate SL00/SL01`**.  
-Dự án **chưa khởi tạo mã nguồn ứng dụng**, chưa chạy migration DB và mọi ca kiểm thử phần mềm giữ trạng thái **`Not Run`** (`application_write_scope: null`); sau khi hoàn thành Cầu nối UX/Vật lý (`UX-IA-DESIGN-SYSTEM` + `ADR-010`), hợp nhất `Master v2.0`, ký duyệt `M21/C21` + `M22/C22` và đóng gói đủ `11/11` tệp lát cắt (`SL00..SL11`), chặng kế tiếp là Owner Review `/grill-me` và cổng thẩm định `crm-pm-governance` (`cutover-and-uat` & `stage-gate SL00/SL01`) trước khi chuyển sang giai đoạn lập trình.
+Trạng thái hiện tại: **Giai đoạn Tài liệu & Kiến trúc Nghiệp vụ (`Documentation-Only / Pre-Code`) — Đã hoàn tất & Chủ dự án ký duyệt `100%`: `24/24` Module (`347` bảng), `24/24` Public Contracts & `11/11` Lát cắt (`SL00, SL01: Reviewed`; `SL02..SL09–11: Reviewed Conditional`, `0` miễn trừ toàn kho) — Sẵn sàng `crm-pm-governance` (`cutover-and-uat` & `stage-gate SL00/SL01`)**.  
+Dự án **chưa khởi tạo mã nguồn ứng dụng**, chưa chạy migration DB và mọi ca kiểm thử phần mềm giữ trạng thái **`Not Run`** (`application_write_scope: null`); sau khi hoàn thành Cầu nối UX/Vật lý (`UX-IA-DESIGN-SYSTEM` + `ADR-010`), hợp nhất `Master v2.0`, ký duyệt `24/24` module/contracts và khóa ký duyệt trọn bộ `11/11` tệp lát cắt (`DEC-20261216-WAVE6-STEP22-GRILL-ME`), chặng kế tiếp là mở phiên mới sạch chạy `crm-pm-governance` (`cutover-and-uat` & `stage-gate SL00/SL01`) trước khi chuyển sang lập trình cuốn chiếu.
 
 ---
 

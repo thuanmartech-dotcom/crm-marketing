@@ -1,8 +1,8 @@
 {
-  "task_id": "CRM-SPECS-WAVE6-STEP22B-REMAINING-SLICES-20261206",
-  "status": "Wave 6 Step 22 Batch 22B Completed (Draft_Complete & Independent Fresh-Context Re-Audit Round 2 GO — 2026-12-06): (1) [DONE] Authored 3 new slices (SL06-WORK-EXTENSION-AUTOMATION-CORE.md, SL07A-GROWTH-AI-PILOT.md, SL07B-RAG-ADS-EXPORT-ADHOC.md) & upgraded 2 legacy slices (SL08-PARTNER-RESULTS.md, SL09-11-HRM.md) to Draft_Complete on Master v2.0 (347/347 tables reconciled across 11/11 slices; SHA-256 unchanged, 0 bytes on SL01, SL00/02..05 & 24/24 locked modules/contracts); (2) [DONE] Tightened 05-tools/ (LEGACY_EXEMPT_SLICES = set() [0 exemptions repo-wide across all 4 sets], slices reverse-scan & SL01/SL00..SL09-11 README checks in verify_module_spec.py & context_integrity.py, SL09-11 full trace + markdown-aware fake-pass check in verify_hrm_integration.py [17/17 true], 46/46 unit tests OK); (3) [DONE] Independent Fresh-Context Re-Audit Round 1 (0C | 4H | 4M | 2L) -> patched 100% -> Independent Fresh-Context Re-Audit Round 2 (Model: inherit) achieved FINAL VERDICT: GO (0C | 0H | 0M + 2 non-blocking LOWs R2-L01 & L02 now closed -> 0C/0H/0M/0L); (4) [NEXT] Owner Review /grill-me on 10 Draft_Complete slices (SL00, SL02..SL09-11) -> crm-pm-governance (cutover-and-uat & stage-gate SL00/SL01); Documentation-Only, application tests Not Run",
-  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL01, M01/C01, M03/C03, M02/C02, M13/C13 — synced through CR-20261206-STEP21-M21-M22-ALIGNMENT) | Reviewed (Conditional) (Wave 3: M07/C07..M17/C17; Wave 4: M15/C15..M12/C12; Wave 5: M04/C04..M18/C18; Wave 6 Step 21: M21/C21 & M22/C22 — 24/24 modules & 24/24 contracts locked) | Draft_Complete (Wave 6 Step 22A: SL00, SL02..SL05 [Re-Audit R3 GO: 0C/0H/0M/0L]; Wave 6 Step 22B: SL06, SL07A, SL07B, SL08, SL09-11 [Re-Audit R2 GO: 0C/0H/0M/0L; 0 exemptions repo-wide; 46/46 unit tests OK])",
-  "implementation_readiness": "Blocked_By_Open_Policy_Gaps (GAP-01 Stage-Gate, O01..07, O08b, O08c [O08a closed per GM-08; GAP-02 & GAP-18 closed per ADR-010], W-O01..07, P-O01..08, H-O01..10, GAP-M15-01..03, GAP-M11-01..03, GAP-M12-01..03, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03 [pgvector HNSW index locked in ADR-010], GAP-M18-01..03 & GAP-M20-06..07 Fail-Closed on Luong C v5 & wave6-partner-hrm-questionnaire-20261206.md; Master v2.0 + 24/24 locked modules [347 tables] + 24/24 locked contracts + 11/11 slices standardized [SL01 Reviewed; 10/10 slices Draft_Complete & Re-Audit GO; 0 exemptions repo-wide; 46/46 unit tests OK]; Ready for Owner Review /grill-me -> Stage-Gate SL00/SL01; application tests Not Run)",
+  "task_id": "CRM-SPECS-WAVE6-STEP22-SLICES-SIGNED-OFF-20261216",
+  "status": "Wave 6 Step 22 Signed Off — 100% Specs Locked (2026-12-16 per DEC-20261216-WAVE6-STEP22-GRILL-ME & OWNER-SIGNOFF-WAVE6-STEP22-SLICES-20261216): (1) [DONE] All 24/24 modules (347 tables) & 24/24 Public Contracts locked on Master v2.0 (SHA-256 unchanged); (2) [DONE] All 11/11 slices signed off & locked (SL00 & SL01 = Reviewed; SL02, SL03, SL04, SL05, SL06, SL07A, SL07B, SL08, SL09-11 = Reviewed (Conditional); 0 exemptions repo-wide across all 4 sets; 5/5 repo checks all_passed: true; 17/17 HRM checks true; 46/46 unit tests OK); (3) [NEXT IN NEW CLEAN SESSION] Launch crm-pm-governance (modes: cutover-and-uat & stage-gate) for SL00 Core Kernel & SL01 Internal Work Pilot (GAP-01); Documentation-Only, application tests Not Run",
+  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL00, SL01, M01/C01, M03/C03, M02/C02, M13/C13) | Reviewed (Conditional) (Wave 3: M07/C07..M17/C17; Wave 4: M15/C15..M12/C12; Wave 5: M04/C04..M18/C18; Wave 6 Step 21: M21/C21 & M22/C22; Wave 6 Step 22: SL02, SL03, SL04, SL05, SL06, SL07A, SL07B, SL08, SL09-11 — 24/24 modules, 24/24 contracts & 11/11 slices 100% locked; 0 exemptions repo-wide; 46/46 unit tests OK)",
+  "implementation_readiness": "Ready_For_StageGate_SL00_SL01_Only (GAP-01 Stage-Gate pending Owner sign-off via crm-pm-governance cutover-and-uat & stage-gate for SL00+SL01 [both Reviewed, unblocked by Luong C v5]; SL02..SL11 remain Blocked_By_Open_Policy_Gaps [O01..07, O08b, O08c, W-O01..07, P-O01..08, H-O01..10, GAP-08, GAP-M19-03/04, GAP-M15-01..03, GAP-M11-01..03, GAP-M12-01..03, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03, GAP-M18-01..03 & GAP-M20-06..07 Fail-Closed on Luong C v5 & wave6-partner-hrm-questionnaire-20261206.md]; application_write_scope: null; application tests Not Run)",
   "wave1_specs": {
     "M14": "Reviewed",
     "C14": "Reviewed",
@@ -63,16 +63,16 @@
     "C21": "Reviewed (Conditional)",
     "M22": "Reviewed (Conditional)",
     "C22": "Reviewed (Conditional)",
-    "SL00": "Draft_Complete",
-    "SL02": "Draft_Complete",
-    "SL03": "Draft_Complete",
-    "SL04": "Draft_Complete",
-    "SL05": "Draft_Complete",
-    "SL06": "Draft_Complete",
-    "SL07A": "Draft_Complete",
-    "SL07B": "Draft_Complete",
-    "SL08": "Draft_Complete",
-    "SL09-11": "Draft_Complete"
+    "SL00": "Reviewed",
+    "SL02": "Reviewed (Conditional)",
+    "SL03": "Reviewed (Conditional)",
+    "SL04": "Reviewed (Conditional)",
+    "SL05": "Reviewed (Conditional)",
+    "SL06": "Reviewed (Conditional)",
+    "SL07A": "Reviewed (Conditional)",
+    "SL07B": "Reviewed (Conditional)",
+    "SL08": "Reviewed (Conditional)",
+    "SL09-11": "Reviewed (Conditional)"
   },
   "wave4_stage1_status": {
     "M15_completion_plan": "../modules/M15-COMPLETION-PLAN.md",
@@ -106,12 +106,12 @@
     "step_20b_2_cr_m16_sl01_and_w1_backfill": "Completed — Applied & Archived CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT (2026-12-06; Fresh-Context Re-Audit Round 2 GO: 0 CRITICAL | 0 HIGH | 0 MEDIUM | 0 LOW; [PENDING-BACKSYNC] = 0; 6 Wave 1/1.5 modules M14/M16/M19/M20/M23/M24 removed from PRE_USER_FLOW_MODULES & PRE_BA_V2_MODULES)",
     "step_20b_3_master_sync_v2": "Completed — Merged MDQ-01..24 into Master v2.0 (4,994 lines, Zero-Line-Shift on L0001..L4861 + Appendix J, SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448) via CR-20261206-MASTER-V2-SYNC (2026-12-06; v1.9 snapshot archived at 99-archive/master-versions/CRM_MASTER_v1.9_BEFORE_V2_SYNC_2026-12-06.md; queued_master_deltas = 0)",
     "step_21_m21_m22_alignment": "Reviewed (Conditional) — Signed off 2026-12-06 per DEC-20261206-WAVE6-STEP21-GRILL-ME & OWNER-SIGNOFF-WAVE6-STEP21-REVIEWED-20261206 (7/7 GM6-21-01..07 Option A; 4 pre-lock hygiene fixes applied; M21/C21 & M22/C22 locked Reviewed Conditional; dedicated wave6-partner-hrm-questionnaire-20261206.md issued; RAID 347 tables & ISS-02 Closed; 0/24 module exemptions; [PENDING-BACKSYNC] = 0)",
-    "step_22_slice_packaging_and_stage_gate": "Batch_22A_Completed_GO + Batch_22B_Completed_GO (2026-12-06 — 11/11 slices standardized [SL01 Reviewed + 10/10 Draft_Complete & Re-Audit GO: 0C/0H/0M/0L]; 347/347 tables reconciled; LEGACY_EXEMPT_SLICES = set() [0 exemptions repo-wide], slices reverse-scan + SL01 README check + verify_hrm_integration SL09-11 check [17/17 true] + 46/46 unit tests OK; 0 bytes on Master v2.0, SL01, SL00/02..05 & 24/24 locked modules/contracts) | NEXT: Owner Review /grill-me on 10 Draft_Complete slices -> crm-pm-governance (cutover-and-uat & stage-gate SL00/SL01)"
+    "step_22_slice_packaging_and_stage_gate": "Slices_Signed_Off_11_of_11 (2026-12-16 per DEC-20261216-WAVE6-STEP22-GRILL-ME & OWNER-SIGNOFF-WAVE6-STEP22-SLICES-20261216: SL00 & SL01 Reviewed; SL02..SL09-11 Reviewed Conditional; 347/347 tables reconciled; 0 exemptions repo-wide; 17/17 HRM checks true; 46/46 unit tests OK) | NEXT IN CLEAN SESSION: crm-pm-governance (cutover-and-uat & stage-gate SL00/SL01)"
   },
   "baseline_version": "2.0",
   "baseline_sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "baseline_path": "../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md",
-  "proposed_next_slice": "Wave 6 Final Transition — Owner Review /grill-me (10 Draft_Complete slices: SL00, SL02..SL09-11) -> crm-pm-governance (cutover-and-uat & stage-gate SL00/SL01): (1) [DONE] Steps 20b-1..21 (24/24 modules = 347 tables & 24/24 contracts locked on Master v2.0); (2) [DONE] Step 22A (SL00, SL02..SL05 Re-Audit R3 GO) & Step 22B (SL06, SL07A, SL07B, SL08, SL09-11 Re-Audit R2 GO: 0C/0H/0M/0L, 0 exemptions repo-wide, 46/46 unit tests OK); (3) [NEXT] Recommend committing clean Git checkpoint for Steps 21 + 22A + 22B, running Owner Review /grill-me to sign off 10 slices, then executing crm-pm-governance (cutover-and-uat & stage-gate SL00/SL01) in a clean session",
+  "proposed_next_slice": "Wave 6 Final Gate (New Clean Session — crm-pm-governance): Run modes cutover-and-uat & stage-gate for SL00 (Core Kernel — Reviewed) and SL01 (Internal Work Pilot — Reviewed) to issue 03-planning/rollout/ Day-in-the-Life UAT / Cutover / Business Rollback runbooks and 03-planning/gates/ Stage-Gate SL00/SL01 authorization checklist (GAP-01) for Owner sign-off before opening scoped application_write_scope",
   "read_first": [
     "../../AGENTS.md",
     "../../01-architecture/INVARIANTS.md",
@@ -129,7 +129,7 @@
     "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md before reading Master v2.0 or requirements.json",
     "Targeted Master source sections from build_module_context packet",
     "Only must-read 2-Way Graph Filtered contracts in 02-specs/contracts/*.md and related ADRs listed in Layer 2 of context-<Mxx>.md (other contracts/ADRs use CONTRACTS-REGISTRY.md summary unless Read-on-Demand is triggered)",
-    "03-planning/audits/wave1-2-grill-me-decisions-20261118.md (GM-01..10), wave3-grill-me-decisions-20261122.md (GM3-01..10), wave4-grill-me-decisions-20261123.md (GM4-01..08), wave5-grill-me-decisions-20261205.md (GM5-01..09), wave6-step20b1-grill-me-decisions-20261205.md (GM6-01..07) & wave6-step21-grill-me-decisions-20261206.md (GM6-21-01..07) for settled cross-wave rules",
+    "03-planning/audits/wave1-2-grill-me-decisions-20261118.md (GM-01..10), wave3-grill-me-decisions-20261122.md (GM3-01..10), wave4-grill-me-decisions-20261123.md (GM4-01..08), wave5-grill-me-decisions-20261205.md (GM5-01..09), wave6-step20b1-grill-me-decisions-20261205.md (GM6-01..07), wave6-step21-grill-me-decisions-20261206.md (GM6-21-01..07) & wave6-step22-grill-me-decisions-20261216.md (GM6-22-01..05) for settled cross-wave rules",
     "Completed module specs & slices only by targeted line range when CONTRACTS-REGISTRY.md is insufficient",
     "Archived CRs (02-specs/changes/archive/*), 02-specs/README.md, 02-specs/FUNCTION-CATALOG.md, tests & 04-research reports"
   ],
@@ -175,10 +175,10 @@
     "context_loader": "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md --check-tokens at Pha 0; Wave 1 guards auto-injected"
   },
   "next_actions": [
-    "[STEP 22 COMPLETE 2026-12-06 — 11/11 SLICES STANDARDIZED & 0 EXEMPTIONS REPO-WIDE] Recommend committing clean Git checkpoint (Steps 21 + 22A + 22B), then running Owner Review /grill-me to review & sign off 10 Draft_Complete slices (SL00, SL02..SL09-11; SL01 already Reviewed)",
-    "Launch crm-pm-governance (modes: cutover-and-uat & stage-gate) in a clean session to issue formal Cutover/UAT/Parallel-Run/Business-Rollback runbooks and Stage-Gate SL00/SL01 authorization checklist (GAP-01)",
-    "Collect stakeholder responses in parallel on Luong C v5 (03-planning/gates/wave3-finance-legal-questionnaire-20261118.md for SL04-SL07B) and Wave 6 Partner & HRM Questionnaire (03-planning/gates/wave6-partner-hrm-questionnaire-20261206.md for P-O01..08 SL08 & H-O01..10 SL09-11); any schema/contract change on Reviewed / Reviewed (Conditional) specs MUST go through an OpenSpec CR-*",
-    "Keep all 24/24 Reviewed / Reviewed (Conditional) module & contract locks intact (including SL01), preserve Master v2.0 SHA-256, and maintain Documentation-Only phase strictly (application_write_scope: null, application_tests: Not Run) until Stage-Gate sign-off"
+    "[STEP 22 SIGNED OFF 2026-12-16 — 100% SPECS LOCKED: 24/24 MODULES, 24/24 CONTRACTS, 11/11 SLICES, 0 EXEMPTIONS] Launch a new clean session activating crm-pm-governance (modes: cutover-and-uat & stage-gate) for SL00 Core Kernel (Reviewed) & SL01 Internal Work Pilot (Reviewed) to produce 03-planning/rollout/ UAT/Cutover/Business-Rollback runbooks and 03-planning/gates/ Stage-Gate SL00/SL01 decision record (GAP-01)",
+    "Collect stakeholder responses in parallel on Luong C v5 (03-planning/gates/wave3-finance-legal-questionnaire-20261118.md for SL04-SL07B) and Wave 6 Partner & HRM Questionnaire (03-planning/gates/wave6-partner-hrm-questionnaire-20261206.md for P-O01..08 SL08 & H-O01..10 SL09-11), plus run external channel PoC (Zalo OA / Meta) for SL02",
+    "Enforce OpenSpec CR-* strictly for ANY modification to locked modules, contracts or slices (24/24 + 24/24 + 11/11) and preserve Master v2.0 SHA-256",
+    "Maintain Documentation-Only phase strictly (application_write_scope: null, application_tests: Not Run) until Project Owner signs off Stage-Gate SL00/SL01"
   ],
   "note": "Manifest guides context and planned scope; it is not filesystem enforcement. Relative links resolve from 03-planning/agent/.",
   "context_protocol": {
