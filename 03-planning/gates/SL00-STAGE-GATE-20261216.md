@@ -1,7 +1,7 @@
 # Biên bản Thẩm định `Stage-Gate` — Lát cắt `SL00` (`Shared Kernel & Foundation`)
 
 > **Chế độ Thực thi:** [crm-pm-governance](../../.agents/skills/crm-pm-governance/SKILL.md) — `stage-gate` (theo [stage-gate.md](../../.agents/skills/crm-pm-governance/references/stage-gate.md)).  
-> **Ranh giới Tuyệt đối (`Documentation-Only`):** Biên bản này **KHÔNG tự động mở khóa viết mã ứng dụng**. Tại thời điểm ban hành (`2026-12-16`), `application_write_scope` trong [active-task.json](../agent/active-task.json) vẫn giữ nguyên **`null`** và `application_tests` giữ **`Not Run`**. Duy nhất **Chủ dự án (Project Owner)** có thẩm quyền ký duyệt lệnh chuyển pha cuốn chiếu.  
+> **Trạng thái Phê duyệt (`Rolling-Wave Stage-Gate SL00`):** Tại thời điểm ban hành ban đầu (`2026-12-16`, mốc Git `v2.0-sl00-sl01-stage-gate-ready`), `application_write_scope` giữ `null`. **Ngày `2026-12-16`, Chủ dự án (`Project Owner`) đã chính thức ký duyệt `DEC-20261216-STAGE-GATE-SL00` (`GO_FOR_SCOPED_IMPLEMENTATION` cho duy nhất `SL00 Core Kernel` kèm đủ `3` điều kiện tại `§4.1` và xác nhận `GAP-16 DRAFT Fail-Closed`)**, mở khóa `application_write_scope` giới hạn đúng whitelist `§4.3` trong [active-task.json](../agent/active-task.json) (giữ khóa `100%` `SL01–SL11` ở `Documentation-Only` và `0` bytes sửa lên `00-master/` & `02-specs/`).  
 > **Căn cứ Đối chiếu Khóa:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) **`v2.0`** (`4.994` dòng, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`), mốc Git **`v2.0-step22-slices-signed-off`** (commit `e787fbe`), [SL00-SHARED-KERNEL-FOUNDATION.md](../../02-specs/slices/SL00-SHARED-KERNEL-FOUNDATION.md) (`Reviewed`), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md), [UX-IA-DESIGN-SYSTEM.md](../../01-architecture/UX-IA-DESIGN-SYSTEM.md), [SL00-ROLLOUT-UAT.md](../rollout/SL00-ROLLOUT-UAT.md), [GAPS.md](../GAPS.md), [RAID.md](../RAID.md), [02-specs/README.md](../../02-specs/README.md) và [CONTRACTS-REGISTRY.md](../../02-specs/CONTRACTS-REGISTRY.md).
 
 ---
@@ -75,11 +75,11 @@
 
 | Hạng mục Phê duyệt | Lựa chọn / Xác nhận của Chủ dự án |
 |---|---|
-| **Quyết định Stage-Gate `SL00`** | `[ ]` **PHÊ DUYỆT `GO_FOR_SCOPED_IMPLEMENTATION` (`SL00 Core Kernel`)** kèm đủ `3` điều kiện tại `§4.1` *(Khuyến nghị PM)*<br>`[ ]` **GIỮ `HOLD_IN_DOCS_ONLY`** *(Ghi rõ điều kiện bổ sung bên dưới)* |
-| **Xác nhận `GAP-16` cho `SL00`** | `[ ]` Đồng ý chạy `M23.System_Calendars` ở chế độ `DRAFT Fail-Closed` (UTC / `Asia/Ho_Chi_Minh`) tại `SL00`<br>`[ ]` Yêu cầu chốt trước bộ lịch hành chính & ngày lễ VN `ACTIVE` trước khi mở code `SL00` *(lưu ý: nếu chọn ô này, lệnh mở `application_write_scope` của `SL00` tự động giữ chờ tới khi nạp xong lịch `ACTIVE`)* |
-| **Mã Quyết định (`decision_ref`)** | `DEC-YYYYMMDD-STAGE-GATE-SL00` *(điền ngày ký chính thức)* |
-| **Người Phê duyệt & Ngày ký** | Chủ dự án (`Project Owner`): ________________________ • Ngày: `____-__-__` |
-| **Ghi chú / Điều kiện Bổ sung** | *(Để trống nếu không có)* |
+| **Quyết định Stage-Gate `SL00`** | `[x]` **PHÊ DUYỆT `GO_FOR_SCOPED_IMPLEMENTATION` (`SL00 Core Kernel`)** kèm đủ `3` điều kiện tại `§4.1` *(Khuyến nghị PM)*<br>`[ ]` **GIỮ `HOLD_IN_DOCS_ONLY`** *(Ghi rõ điều kiện bổ sung bên dưới)* |
+| **Xác nhận `GAP-16` cho `SL00`** | `[x]` Đồng ý chạy `M23.System_Calendars` ở chế độ `DRAFT Fail-Closed` (UTC / `Asia/Ho_Chi_Minh`) tại `SL00`<br>`[ ]` Yêu cầu chốt trước bộ lịch hành chính & ngày lễ VN `ACTIVE` trước khi mở code `SL00` *(lưu ý: nếu chọn ô này, lệnh mở `application_write_scope` của `SL00` tự động giữ chờ tới khi nạp xong lịch `ACTIVE`)* |
+| **Mã Quyết định (`decision_ref`)** | `DEC-20261216-STAGE-GATE-SL00` |
+| **Người Phê duyệt & Ngày ký** | Chủ dự án (`Project Owner`): **Chủ dự án (Project Owner)** • Ngày: `2026-12-16` |
+| **Ghi chú / Điều kiện Bổ sung** | Mở khóa cuốn chiếu Rolling-Wave duy nhất cho **`SL00 Core Kernel`** theo đúng whitelist `§4.3` (Chặng 1 hoàn tất `Sub-Gate PR #1`: `GAP-04` Physical DDL `60` bảng `0001..0006` + SQL Policy Linter + `packages/contracts` `C14/19/20/23/24` + `ScopedDbTransactionRunner` `6-GUC`, kiểm chứng trung thực `INV-16`). Khóa cứng `SL01–SL11` ở `Documentation-Only` tới `Exit Gate Done SL00`; bảo toàn `0` bytes sửa trên `Master v2.0` & `02-specs/`. |
 
 ### 4.3. Hướng dẫn Chính xác Mở `application_write_scope` Giới hạn Cho `SL00` (**CHỈ THỰC HIỆN SAU KHI CHỦ DỰ ÁN KÝ**)
 

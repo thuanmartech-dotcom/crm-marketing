@@ -712,6 +712,89 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
     return issues
 
 
+STAGE_GATE_DECISION_REF_RE = re.compile(r'^DEC-\d{8}-STAGE-GATE-SL[0-9A-Z-]+$')
+
+
+def _validate_application_write_scope(manifest: dict, gates_dir: Path | None = None) -> list[str]:
+    """Validate Rolling-Wave Stage-Gate authorization whenever application_write_scope is non-null."""
+    scope = manifest.get('application_write_scope')
+    if scope is None:
+        return []
+
+    issues: list[str] = []
+    if not isinstance(scope, list) or not scope:
+        issues.append(
+            'active-task.json application_write_scope must be null in Documentation-Only phase '
+            'or a non-empty whitelist array backed by a signed stage_gate_decision_ref'
+        )
+        return issues
+
+    for idx, entry in enumerate(scope):
+        if not isinstance(entry, str) or not entry.strip():
+            issues.append(f'active-task.json application_write_scope[{idx}] must be a non-empty string path pattern')
+            continue
+        cleaned = entry.strip()
+        if not cleaned.startswith('crm-monorepo/'):
+            issues.append(
+                f'active-task.json application_write_scope[{idx}] ({cleaned}) must be scoped under crm-monorepo/'
+            )
+        if cleaned in ('crm-monorepo/**', 'crm-monorepo/*', 'crm-monorepo/'):
+            issues.append(
+                f'active-task.json application_write_scope[{idx}] ({cleaned}) must not grant unrestricted wildcard write scope'
+            )
+
+    raw_ref = manifest.get('stage_gate_decision_ref')
+    if not isinstance(raw_ref, str) or not raw_ref.strip():
+        issues.append(
+            'active-task.json application_write_scope is non-null but stage_gate_decision_ref is missing or empty'
+        )
+        return issues
+
+    refs = [tok.strip() for tok in re.split(r'[;,]', raw_ref) if tok.strip()]
+    if not refs:
+        issues.append('active-task.json stage_gate_decision_ref contains no valid decision reference')
+        return issues
+
+    gdir = gates_dir if gates_dir is not None else (PLANNING / 'gates')
+    gate_files = sorted(gdir.glob('*STAGE-GATE*.md')) if gdir.exists() else []
+    gate_texts = [(gf, gf.read_text(encoding='utf-8')) for gf in gate_files]
+
+    for ref in refs:
+        if not STAGE_GATE_DECISION_REF_RE.match(ref):
+            issues.append(
+                f'active-task.json stage_gate_decision_ref ({ref}) does not match DEC-YYYYMMDD-STAGE-GATE-SLxx format'
+            )
+            continue
+        matched_file = None
+        matched_text = ''
+        for gf, txt in gate_texts:
+            if ref in txt:
+                matched_file = gf
+                matched_text = txt
+                break
+        if matched_file is None:
+            issues.append(
+                f'active-task.json stage_gate_decision_ref ({ref}) not found in any signed gate dossier under 03-planning/gates/'
+            )
+            continue
+        has_checked_go = bool(
+            re.search(
+                r'`?\[[xX]\]`?\s*\*\*PHÊ\s+DUYỆT\s+`(?:GO_FOR_SCOPED_IMPLEMENTATION|PRE-AUTHORIZED CONDITIONAL GO)`',
+                matched_text,
+            )
+        )
+        if not has_checked_go:
+            issues.append(
+                f'Gate dossier {matched_file.name} for {ref} does not have a checked [x] GO_FOR_SCOPED_IMPLEMENTATION approval'
+            )
+        signer_row = re.search(r'^\|\s*\*\*Người Phê duyệt & Ngày ký\*\*[^\n]*$', matched_text, re.M)
+        if not signer_row or '____-__-__' in signer_row.group(0) or '________' in signer_row.group(0):
+            issues.append(
+                f'Gate dossier {matched_file.name} for {ref} still has an unsigned Project Owner / date placeholder'
+            )
+    return issues
+
+
 def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, strict_wave5: bool = False) -> dict:
     """Check manifest status sync and cross-document semantic invariants (W1-01..W1-05, GM3-09, Wave 4 & Wave 5)."""
     issues: list[str] = (
@@ -732,8 +815,7 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
         next_actions_joined = ' '.join(manifest.get('next_actions', []))
         if 'M01-M20' in next_actions_joined and 'Wave 2' not in next_actions_joined:
             issues.append('active-task.json next_actions contains stale M01-M20 text after Wave 1')
-        if manifest.get('application_write_scope') is not None:
-            issues.append('active-task.json application_write_scope must remain null in Documentation-Only phase')
+        issues.extend(_validate_application_write_scope(manifest))
 
         wave1_specs = manifest.get('wave1_specs', {})
         plan_txt = plan_path.read_text(encoding='utf-8') if plan_path.exists() else ''

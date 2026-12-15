@@ -1,8 +1,8 @@
 {
-  "task_id": "CRM-GOVERNANCE-SL00-SL01-ROLLOUT-STAGE-GATE-20261216",
-  "status": "Wave 6 Governance Package Complete — SL00/SL01 Cutover-UAT & Stage-Gate Dossiers Issued (2026-12-16): (1) [DONE] All 24/24 modules (347 tables), 24/24 Public Contracts & 11/11 slices locked on Master v2.0 (SHA-256 unchanged; git tag v2.0-step22-slices-signed-off commit e787fbe; 0 exemptions repo-wide); (2) [DONE] Executed crm-pm-governance (cutover-and-uat & stage-gate) for SL00 & SL01 issuing 03-planning/rollout/SL00-ROLLOUT-UAT.md, 03-planning/rollout/SL01-ROLLOUT-UAT.md, 03-planning/gates/SL00-STAGE-GATE-20261216.md (PM: GO_FOR_SCOPED_IMPLEMENTATION with 3 controls) & 03-planning/gates/SL01-STAGE-GATE-20261216.md (PM: HOLD_IN_DOCS_ONLY sequential after Exit Gate Done SL00 + Sub-Gate PR #1 GAP-04/13), passing Independent Fresh-Context Re-Audit Round 2 GO (0C/0H/0M/0L); (3) [AWAITING PROJECT OWNER SIGN-OFF] Present 4-Pillar Stage-Gate summary for Owner decision on GAP-01; Documentation-Only strictly preserved (application_write_scope: null, application_tests: Not Run)",
-  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL00, SL01, M01/C01, M03/C03, M02/C02, M13/C13) | Reviewed (Conditional) (Wave 3: M07/C07..M17/C17; Wave 4: M15/C15..M12/C12; Wave 5: M04/C04..M18/C18; Wave 6 Step 21: M21/C21 & M22/C22; Wave 6 Step 22: SL02, SL03, SL04, SL05, SL06, SL07A, SL07B, SL08, SL09-11 — 24/24 modules, 24/24 contracts & 11/11 slices 100% locked; 0 exemptions repo-wide; 46/46 unit tests OK)",
-  "implementation_readiness": "Awaiting_Owner_StageGate_Signature_SL00_SL01 (SL00-STAGE-GATE-20261216.md recommends GO_FOR_SCOPED_IMPLEMENTATION with 3 controls [PR #1 GAP-04, GAP-16 DRAFT Fail-Closed, Exit Gate Done SL00 boundary]; SL01-STAGE-GATE-20261216.md recommends HOLD_IN_DOCS_ONLY sequential after Exit Gate Done SL00 + Sub-Gate PR #1 GAP-04/13; SL02..SL11 remain Blocked_By_Open_Policy_Gaps [O01..07, O08b, O08c, W-O01..07, P-O01..08, H-O01..10, GAP-08, GAP-M19-03/04, GAP-M15-01..03, GAP-M11-01..03, GAP-M12-01..03, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03, GAP-M18-01..03 & GAP-M20-06..07 Fail-Closed on Luong C v5 & wave6-partner-hrm-questionnaire-20261206.md]; application_write_scope: null; application tests Not Run)",
+  "task_id": "CRM-SL00-STAGE1-PR1-DDL-CONTRACTS-20261216",
+  "status": "Rolling-Wave Implementation Authorized (SL00 Core Kernel Only — DEC-20261216-STAGE-GATE-SL00, 2026-12-16): (1) [DONE] Locked Git milestone v2.0-sl00-sl01-stage-gate-ready (commit 5d2baa0); (2) [DONE] Recorded Project Owner sign-off DEC-20261216-STAGE-GATE-SL00 (GO_FOR_SCOPED_IMPLEMENTATION SL00 Core Kernel with 3 controls & GAP-16 DRAFT Fail-Closed) and SL01 HOLD_IN_DOCS_ONLY (DEC-20261216-STAGE-GATE-SL01-HOLD), opened scoped application_write_scope whitelist per SL00-STAGE-GATE-20261216.md §4.3, updated AGENTS.md §1.1, GAPS.md GAP-01 & verify_module_spec.py; (3) [DONE — AWAITING PR #1 SIGN-OFF] Stage 1 SL00 Sub-Gate PR #1 completed (96/96 files strictly inside whitelist, 60/60 DDL tables 0001..0006 verified on real PostgreSQL 16.16 local binary [9/9 test:db + kysely-codegen 60 tables + SL00-T02 40-tx 6-GUC fuzzing 4/4 PASS], lint:sql/build/typecheck/lint:boundaries/lint:deps/unit tests 100% PASS; Docker/Testcontainers container run Not Run locally due to missing Docker Desktop/WSL2 per INV-16); SL01..SL11 strictly locked in Documentation-Only, Master v2.0 & 02-specs/ 0 bytes modified",
+  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL00, SL01, M01/C01, M03/C03, M02/C02, M13/C13) | Reviewed (Conditional) (Wave 3: M07/C07..M17/C17; Wave 4: M15/C15..M12/C12; Wave 5: M04/C04..M18/C18; Wave 6 Step 21: M21/C21 & M22/C22; Wave 6 Step 22: SL02, SL03, SL04, SL05, SL06, SL07A, SL07B, SL08, SL09-11 — 24/24 modules, 24/24 contracts & 11/11 slices 100% locked; 0 exemptions repo-wide)",
+  "implementation_readiness": "Scoped_Implementation_SL00_PR1_Ready_For_Review (DEC-20261216-STAGE-GATE-SL00 signed 2026-12-16 for SL00 Core Kernel whitelist only — Sub-Gate PR #1 GAP-04 DDL 60 tables + Linter + C14/19/20/23/24 Contracts + ScopedDbTransactionRunner 6-GUC ready for DB/Tech Lead & Project Owner sign-off; GAP-16 confirmed DRAFT Fail-Closed; SL01 signed HOLD_IN_DOCS_ONLY sequential after Exit Gate Done SL00; SL02..SL11 remain Blocked_By_Open_Policy_Gaps & locked in Documentation-Only)",
   "wave1_specs": {
     "M14": "Reviewed",
     "C14": "Reviewed",
@@ -106,12 +106,12 @@
     "step_20b_2_cr_m16_sl01_and_w1_backfill": "Completed — Applied & Archived CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT (2026-12-06; Fresh-Context Re-Audit Round 2 GO: 0 CRITICAL | 0 HIGH | 0 MEDIUM | 0 LOW; [PENDING-BACKSYNC] = 0; 6 Wave 1/1.5 modules M14/M16/M19/M20/M23/M24 removed from PRE_USER_FLOW_MODULES & PRE_BA_V2_MODULES)",
     "step_20b_3_master_sync_v2": "Completed — Merged MDQ-01..24 into Master v2.0 (4,994 lines, Zero-Line-Shift on L0001..L4861 + Appendix J, SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448) via CR-20261206-MASTER-V2-SYNC (2026-12-06; v1.9 snapshot archived at 99-archive/master-versions/CRM_MASTER_v1.9_BEFORE_V2_SYNC_2026-12-06.md; queued_master_deltas = 0)",
     "step_21_m21_m22_alignment": "Reviewed (Conditional) — Signed off 2026-12-06 per DEC-20261206-WAVE6-STEP21-GRILL-ME & OWNER-SIGNOFF-WAVE6-STEP21-REVIEWED-20261206 (7/7 GM6-21-01..07 Option A; 4 pre-lock hygiene fixes applied; M21/C21 & M22/C22 locked Reviewed Conditional; dedicated wave6-partner-hrm-questionnaire-20261206.md issued; RAID 347 tables & ISS-02 Closed; 0/24 module exemptions; [PENDING-BACKSYNC] = 0)",
-    "step_22_slice_packaging_and_stage_gate": "Completed_Awaiting_Owner_SignOff (2026-12-16: 11/11 slices signed off at v2.0-step22-slices-signed-off [e787fbe]; issued 03-planning/rollout/SL00-ROLLOUT-UAT.md, SL01-ROLLOUT-UAT.md & 03-planning/gates/SL00-STAGE-GATE-20261216.md [GO_FOR_SCOPED_IMPLEMENTATION with 3 controls], SL01-STAGE-GATE-20261216.md [HOLD_IN_DOCS_ONLY sequential after Done SL00]; Fresh-Context Re-Audit Round 2 GO 0C/0H/0M/0L; application_write_scope: null)"
+    "step_22_slice_packaging_and_stage_gate": "Signed_SL00_Scoped_Go_SL01_Hold (2026-12-16: Git tag v2.0-sl00-sl01-stage-gate-ready [5d2baa0]; Owner signed DEC-20261216-STAGE-GATE-SL00 opening scoped application_write_scope for SL00 Core Kernel only with 3 controls & GAP-16 DRAFT Fail-Closed, and signed DEC-20261216-STAGE-GATE-SL01-HOLD keeping SL01 sequential after Exit Gate Done SL00)"
   },
   "baseline_version": "2.0",
   "baseline_sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "baseline_path": "../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md",
-  "proposed_next_slice": "Awaiting Project Owner Stage-Gate Decision (GAP-01): Review & sign 03-planning/gates/SL00-STAGE-GATE-20261216.md (PM recommends GO_FOR_SCOPED_IMPLEMENTATION for SL00 Core Kernel with 3 controls) and 03-planning/gates/SL01-STAGE-GATE-20261216.md (PM recommends HOLD_IN_DOCS_ONLY sequential after Exit Gate Done SL00) before updating scoped application_write_scope",
+  "proposed_next_slice": "SL00 Stage 1 — Sub-Gate PR #1 (GAP-04 Physical DDL 60 tables 0001..0006 + Custom SQL Policy Linter + packages/contracts C14/19/20/23/24 + ScopedDbTransactionRunner 6-GUC), awaiting DB/Tech Lead & Project Owner PR #1 sign-off before Stage 2 (apps/api, apps/worker, /ops/*, 5/5 CI Gates SL00-T01..12); SL01 remains HOLD_IN_DOCS_ONLY until Exit Gate Done SL00",
   "read_first": [
     "../../AGENTS.md",
     "../../01-architecture/INVARIANTS.md",
@@ -139,8 +139,34 @@
     "03-planning/**",
     "05-tools/**"
   ],
-  "application_write_scope": null,
-  "migration_scope": "Documentation-only project phase; no application code or DB migrations authorized",
+  "stage_gate_decision_ref": "DEC-20261216-STAGE-GATE-SL00",
+  "application_write_scope": [
+    "crm-monorepo/package.json",
+    "crm-monorepo/pnpm-workspace.yaml",
+    "crm-monorepo/pnpm-lock.yaml",
+    "crm-monorepo/turbo.json",
+    "crm-monorepo/tsconfig*.json",
+    "crm-monorepo/eslint.config.*",
+    "crm-monorepo/.dependency-cruiser.*",
+    "crm-monorepo/vitest.config.*",
+    "crm-monorepo/docker-compose*.yml",
+    "crm-monorepo/packages/shared-kernel/**",
+    "crm-monorepo/packages/contracts/{package.json,tsconfig*.json,vitest.config.*,src/index.ts,test/**}",
+    "crm-monorepo/packages/contracts/src/{common,c14,c19,c20,c23,c24}/**",
+    "crm-monorepo/packages/policy/{package.json,tsconfig*.json,vitest.config.*,src/index.ts,test/**}",
+    "crm-monorepo/packages/policy/src/m23/**",
+    "crm-monorepo/packages/ui/**",
+    "crm-monorepo/packages/db-migrations/{package.json,tsconfig*.json,vitest.config.*,scripts/**,src/**,test/**}",
+    "crm-monorepo/packages/db-migrations/migrations/000[1-6]_sl00_*.sql",
+    "crm-monorepo/apps/api/{package.json,tsconfig*.json,nest-cli.json,vitest.config.*,test/**}",
+    "crm-monorepo/apps/api/src/{app.module.ts,main.ts,common/**}",
+    "crm-monorepo/apps/api/src/modules/{m14,m19,m20,m23,m24}/**",
+    "crm-monorepo/apps/worker/**",
+    "crm-monorepo/apps/web/{package.json,tsconfig*.json,vite.config.*,index.html,playwright.config.*,tests/**}",
+    "crm-monorepo/apps/web/src/{app,lib,shells/ops,shells/guards}/**",
+    "crm-monorepo/apps/web/src/shells/{app,portal,ext}/**"
+  ],
+  "migration_scope": "Scoped SL00 Core Kernel only (60 DDL tables 0001..0006; PR #1 DDL review required per GAP-04)",
   "owners": [
     "M21",
     "M14",
@@ -167,7 +193,7 @@
     "M05",
     "M06"
   ],
-  "gate_state": "Inventory & cross-document semantic structural validation only; application tests Not Run",
+  "gate_state": "Sub-Gate PR #1 SL00 verified on real PostgreSQL 16.16 local binary (60/60 DDL + FORCE RLS + Nhóm C + INV-27 + GM-08 + kysely-codegen + 6-GUC 40-tx fuzzing) & static/unit gates PASS; Docker/@testcontainers/postgresql container run & Stage 2 SL00-T01..12 remain Not Run (Docker/WSL2 absent locally); repo doc checks PASS",
   "sticky_wave_guards": {
     "INV-26": "Async workers releasing DB locks before external HTTP MUST enforce 3-phase lease_token CAS fencing + shared 8-branch Reaper table (ADR-005, M19/C19 including M18 Platform_Export_Intents via C19.EnqueueOutboundIntent, M06 AI_Inference_Jobs on M24 Lane 3); internal DB-only workers (e.g. M02 Lead_SLA_Trackers, M13 HoldExpirySweeper, M11 SLA breach/promise sweepers, M12 survey grace / recovery WallClock / CAPA sweepers, M04 wait/cap/segment sweepers, M05 loyalty reservation TTL / FIFO expiry sweepers, M06 PG-only rule-score/purge sweepers, M18 Lane 3 BI_AGGREGATION / snapshot / DQ sweepers) use 1 atomic PG transaction + M23-F12 Lane 2 outbox (GM-03, GM-04)",
     "INV-27": "Nhóm A Content-Immutable tables permitting PII scrub (including M06.AI_Drafts, M06.AI_Call_Transcripts & M18.Report_Snapshots) MUST use short-tx SELECT ... FOR UPDATE on Lane 3 + per-erasure redacted_deletion_ledger_ids[] + dual hash (content_sha256 vs redacted_content_sha256) + hold-release pending_erasure_ledger_ids[] sweep (GM-05, GAP-M16-07 closed), never single-shot IS NULL",
@@ -175,10 +201,10 @@
     "context_loader": "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md --check-tokens at Pha 0; Wave 1 guards auto-injected"
   },
   "next_actions": [
-    "[AWAITING PROJECT OWNER STAGE-GATE SIGN-OFF 2026-12-16] Review & sign 03-planning/gates/SL00-STAGE-GATE-20261216.md (PM: GO_FOR_SCOPED_IMPLEMENTATION for SL00 Core Kernel — 60 DDL tables, Monorepo ADR-010, with 3 controls: PR #1 GAP-04, GAP-16 DRAFT Fail-Closed, Exit Gate Done SL00 boundary) & 03-planning/gates/SL01-STAGE-GATE-20261216.md (PM: HOLD_IN_DOCS_ONLY sequential after Exit Gate Done SL00 + Sub-Gate PR #1 GAP-04/13)",
-    "Only AFTER Project Owner signs DEC-YYYYMMDD-STAGE-GATE-SL00, apply Section 4.3 of SL00-STAGE-GATE-20261216.md to open scoped application_write_scope for SL00 Core Kernel only (with AGENTS.md §1.1 & verify_module_spec.py controlled update) and execute PR #1 DDL/OpenAPI review",
-    "Collect stakeholder responses in parallel on Luong C v5 (03-planning/gates/wave3-finance-legal-questionnaire-20261118.md for SL04-SL07B) and Wave 6 Partner & HRM Questionnaire (03-planning/gates/wave6-partner-hrm-questionnaire-20261206.md for P-O01..08 SL08 & H-O01..10 SL09-11), plus pilot W-O01/W-O02/GAP-05 and external channel PoC (Zalo OA / Meta) for SL02",
-    "Enforce OpenSpec CR-* strictly for ANY modification to locked modules, contracts or slices (24/24 + 24/24 + 11/11), preserve Master v2.0 SHA-256, and maintain Documentation-Only strictly (application_write_scope: null, application_tests: Not Run) until signed authorization"
+    "[AWAITING SUB-GATE PR #1 SIGN-OFF — GAP-04] DB/Tech Lead & Project Owner review Sub-Gate PR #1 (crm-monorepo/packages/db-migrations 0001..0006 60 DDL tables + SQL Policy Linter + kysely-codegen + packages/contracts C14/19/20/23/24 + packages/shared-kernel ScopedDbTransactionRunner 6-GUC) and confirm CI Docker/@testcontainers/postgresql execution before starting Stage 2",
+    "Only AFTER Sub-Gate PR #1 sign-off, implement SL00 Stage 2 (apps/api modules m14/m19/m20/m23/m24, apps/worker 3-lane PG engine + 8-branch Reaper INV-26 + INV-27 Erasure Runner, apps/web Shell /ops/*, and execute 5/5 CI Gates SL00-T01..12 + SL00-UAT01..03)",
+    "Keep SL01 strictly HOLD_IN_DOCS_ONLY (DEC-20261216-STAGE-GATE-SL01-HOLD) until Exit Gate Done SL00 passes; collect stakeholder responses in parallel on Luong C v5 (SL04-SL07B), Wave 6 Partner/HRM Questionnaire (SL08-SL11), pilot W-O01/W-O02/GAP-05 and external channel PoC (Zalo OA / Meta) for SL02",
+    "Enforce OpenSpec CR-* strictly for ANY modification to locked modules, contracts or slices (24/24 + 24/24 + 11/11), preserve Master v2.0 SHA-256 (0 bytes changed), and keep SL01..SL11 strictly out of application_write_scope"
   ],
   "note": "Manifest guides context and planned scope; it is not filesystem enforcement. Relative links resolve from 03-planning/agent/.",
   "context_protocol": {

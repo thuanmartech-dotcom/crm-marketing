@@ -1172,6 +1172,58 @@ Tóm tắt ngắn.
         self.assertTrue(vhi.has_fake_pass_cell('| H-T03 | Test | _Passed_ |'))
         self.assertFalse(vhi.has_fake_pass_cell('| H-T04 | Test | `Not Run` |'))
 
+    def test_rolling_wave_stage_gate_application_write_scope_controls(self) -> None:
+        # 1. Documentation-Only (application_write_scope: null) stays valid without stage_gate_decision_ref.
+        self.assertEqual(vms._validate_application_write_scope({'application_write_scope': None}), [])
+
+        # 2. Signed SL00 Stage-Gate in live repo passes.
+        live_manifest = vms.json.loads((vms.PLANNING / 'agent' / 'active-task.json').read_text(encoding='utf-8'))
+        self.assertEqual(vms._validate_application_write_scope(live_manifest), [])
+
+        # 3. Non-null application_write_scope WITHOUT stage_gate_decision_ref MUST fail.
+        missing_ref = {
+            'application_write_scope': ['crm-monorepo/package.json'],
+        }
+        issues_missing = vms._validate_application_write_scope(missing_ref)
+        self.assertTrue(any('stage_gate_decision_ref is missing' in x for x in issues_missing), issues_missing)
+
+        # 4. Unrestricted wildcard or out-of-monorepo path MUST fail.
+        bad_scope = {
+            'stage_gate_decision_ref': 'DEC-20261216-STAGE-GATE-SL00',
+            'application_write_scope': ['crm-monorepo/**', '02-specs/**'],
+        }
+        issues_wild = vms._validate_application_write_scope(bad_scope)
+        self.assertTrue(any('unrestricted wildcard' in x for x in issues_wild), issues_wild)
+        self.assertTrue(any('must be scoped under crm-monorepo/' in x for x in issues_wild), issues_wild)
+
+        # 5. Reference to an unsigned gate dossier MUST fail.
+        with tempfile.TemporaryDirectory() as td:
+            gates_dir = Path(td)
+            (gates_dir / 'SL00-STAGE-GATE-20261216.md').write_text(
+                "| **Quyết định Stage-Gate `SL00`** | `[ ]` **PHÊ DUYỆT `GO_FOR_SCOPED_IMPLEMENTATION`** |\n"
+                "| **Mã Quyết định (`decision_ref`)** | `DEC-20261216-STAGE-GATE-SL00` |\n"
+                "| **Người Phê duyệt & Ngày ký** | Chủ dự án: ________________________ • Ngày: `____-__-__` |\n",
+                encoding='utf-8',
+            )
+            issues_unsigned = vms._validate_application_write_scope(
+                {
+                    'stage_gate_decision_ref': 'DEC-20261216-STAGE-GATE-SL00',
+                    'application_write_scope': ['crm-monorepo/package.json'],
+                },
+                gates_dir=gates_dir,
+            )
+            self.assertTrue(any('does not have a checked [x]' in x for x in issues_unsigned), issues_unsigned)
+            self.assertTrue(any('unsigned Project Owner' in x for x in issues_unsigned), issues_unsigned)
+
+        # 6. Reference to HOLD_IN_DOCS_ONLY gate (SL01) MUST fail if trying to unlock code.
+        issues_hold = vms._validate_application_write_scope(
+            {
+                'stage_gate_decision_ref': 'DEC-20261216-STAGE-GATE-SL01-HOLD',
+                'application_write_scope': ['crm-monorepo/apps/api/src/modules/m16/**'],
+            }
+        )
+        self.assertTrue(any('does not match' in x or 'does not have a checked [x]' in x for x in issues_hold), issues_hold)
+
 
 if __name__ == '__main__':
     unittest.main()

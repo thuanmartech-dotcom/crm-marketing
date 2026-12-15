@@ -1,7 +1,7 @@
 # Biên bản Thẩm định `Stage-Gate` — Lát cắt `SL01` (`Internal Work Pilot`)
 
 > **Chế độ Thực thi:** [crm-pm-governance](../../.agents/skills/crm-pm-governance/SKILL.md) — `stage-gate` (theo [stage-gate.md](../../.agents/skills/crm-pm-governance/references/stage-gate.md)).  
-> **Ranh giới Tuyệt đối (`Documentation-Only`):** Biên bản này **KHÔNG tự động mở khóa viết mã ứng dụng**. Tại thời điểm ban hành (`2026-12-16`), `application_write_scope` trong [active-task.json](../agent/active-task.json) vẫn giữ nguyên **`null`** và `application_tests` giữ **`Not Run`**. Duy nhất **Chủ dự án (Project Owner)** có thẩm quyền ký duyệt lệnh chuyển pha cuốn chiếu.  
+> **Trạng thái Phê duyệt (`HOLD_IN_DOCS_ONLY` — `2026-12-16`):** Ngày `2026-12-16`, Chủ dự án (`Project Owner`) đã xác nhận **`HOLD_IN_DOCS_ONLY`** đối với `SL01` (`DEC-20261216-STAGE-GATE-SL01-HOLD`, đồng hành cùng `DEC-20261216-STAGE-GATE-SL00` mở riêng `SL00 Core Kernel`) và xác nhận khóa cứng bản `SL01` text-only (`GAP-14`). `SL01` / `M16` tiếp tục khóa tuyệt đối ở `Documentation-Only` (chưa nằm trong `application_write_scope`) cho tới khi hoàn tất **`Exit Gate Done SL00`**.  
 > **Căn cứ Đối chiếu Khóa:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) **`v2.0`** (`4.994` dòng, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`), mốc Git **`v2.0-step22-slices-signed-off`** (commit `e787fbe`), [SL01-INTERNAL-WORK.md](../../02-specs/slices/SL01-INTERNAL-WORK.md) (`Reviewed`), [SL00-SHARED-KERNEL-FOUNDATION.md](../../02-specs/slices/SL00-SHARED-KERNEL-FOUNDATION.md) (`Reviewed`, `§7.2`), [M16-WORK-PROJECTS-TASK-CORE.md](../../02-specs/modules/M16-WORK-PROJECTS-TASK-CORE.md) (`Reviewed`), [C16](../../02-specs/contracts/M16-TASK-CORE-COMMANDS.md), [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md), [UX-IA-DESIGN-SYSTEM.md](../../01-architecture/UX-IA-DESIGN-SYSTEM.md) (`§5.3`), [SL01-ROLLOUT-UAT.md](../rollout/SL01-ROLLOUT-UAT.md), [SL00-STAGE-GATE-20261216.md](SL00-STAGE-GATE-20261216.md), [GAPS.md](../GAPS.md) và [RAID.md](../RAID.md).
 
 ---
@@ -88,11 +88,11 @@
 
 | Hạng mục Phê duyệt | Lựa chọn / Xác nhận của Chủ dự án |
 |---|---|
-| **Quyết định Stage-Gate `SL01`** | `[ ]` **PHÊ DUYỆT `HOLD_IN_DOCS_ONLY` (Tuần tự sau `Done SL00`)** *(Khuyến nghị PM — mở phiên ký mở `SL01` gắn `Sub-Gate PR #1 GAP-04/13` ngay sau khi đạt `Done SL00`)*<br>`[ ]` **PHÊ DUYỆT `PRE-AUTHORIZED CONDITIONAL GO` (Mở khóa Tuần tự Có Điều kiện):** Cho phép tự động mở rộng `application_write_scope` sang `SL01` ngay sau khi CI & biên bản chứng minh đạt **`Exit Gate Done SL00`**, với điều kiện bắt buộc `Sub-Gate PR #1 của SL01` (`000[7-9]_sl01_m16_*.sql` + `packages/contracts/src/c16/**`) phải được DB/Tech Lead ký duyệt trước khi chạy migration và merge code `apps/api/src/modules/m16/**` / `apps/web/**`<br>`[ ]` **GIỮ `HOLD` TUYỆT ĐỐI** *(Yêu cầu chốt xong toàn bộ `W-O01/02/03` trước khi mở code `SL01`)* |
-| **Xác nhận Phạm vi Text-Only (`GAP-14`)** | `[ ]` Đồng ý khóa cứng `SL01` ở bản **text-only** (`8` bảng `M16`, hoãn `Task_Board_Stages` sang `SL06`, trả `422 CAPABILITY_DISABLED` cho upload tệp) |
-| **Mã Quyết định (`decision_ref`)** | `DEC-YYYYMMDD-STAGE-GATE-SL01` *(điền ngày ký chính thức)* |
-| **Người Phê duyệt & Ngày ký** | Chủ dự án (`Project Owner`): ________________________ • Ngày: `____-__-__` |
-| **Ghi chú / Điều kiện Bổ sung** | *(Để trống nếu không có)* |
+| **Quyết định Stage-Gate `SL01`** | `[x]` **PHÊ DUYỆT `HOLD_IN_DOCS_ONLY` (Tuần tự sau `Done SL00`)** *(Khuyến nghị PM — mở phiên ký mở `SL01` gắn `Sub-Gate PR #1 GAP-04/13` ngay sau khi đạt `Done SL00`)*<br>`[ ]` **PHÊ DUYỆT `PRE-AUTHORIZED CONDITIONAL GO` (Mở khóa Tuần tự Có Điều kiện):** Cho phép tự động mở rộng `application_write_scope` sang `SL01` ngay sau khi CI & biên bản chứng minh đạt **`Exit Gate Done SL00`**, với điều kiện bắt buộc `Sub-Gate PR #1 của SL01` (`000[7-9]_sl01_m16_*.sql` + `packages/contracts/src/c16/**`) phải được DB/Tech Lead ký duyệt trước khi chạy migration và merge code `apps/api/src/modules/m16/**` / `apps/web/**`<br>`[ ]` **GIỮ `HOLD` TUYỆT ĐỐI** *(Yêu cầu chốt xong toàn bộ `W-O01/02/03` trước khi mở code `SL01`)* |
+| **Xác nhận Phạm vi Text-Only (`GAP-14`)** | `[x]` Đồng ý khóa cứng `SL01` ở bản **text-only** (`8` bảng `M16`, hoãn `Task_Board_Stages` sang `SL06`, trả `422 CAPABILITY_DISABLED` cho upload tệp) |
+| **Mã Quyết định (`decision_ref`)** | `DEC-20261216-STAGE-GATE-SL01-HOLD` *(đồng hành cùng `DEC-20261216-STAGE-GATE-SL00`)* |
+| **Người Phê duyệt & Ngày ký** | Chủ dự án (`Project Owner`): **Chủ dự án (Project Owner)** • Ngày: `2026-12-16` |
+| **Ghi chú / Điều kiện Bổ sung** | Giữ nguyên `SL01` / `M16` ở chế độ `HOLD_IN_DOCS_ONLY` (tuần tự sau `Exit Gate Done SL00`); chưa mở bất kỳ mã nguồn hay DDL nào cho `M16` / `SL01` trong Chặng 1 triển khai `SL00`. |
 
 ### 4.3. Hướng dẫn Mở rộng `application_write_scope` Cho `SL01` (**CHỈ THỰC HIỆN SAU `Done SL00` + CHỦ DỰ ÁN KÝ**)
 

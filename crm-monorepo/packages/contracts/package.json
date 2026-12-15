@@ -1,0 +1,46 @@
+{
+  "name": "@crm/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./common": {
+      "types": "./dist/common/index.d.ts",
+      "import": "./dist/common/index.js"
+    },
+    "./c14": {
+      "types": "./dist/c14/index.d.ts",
+      "import": "./dist/c14/index.js"
+    },
+    "./c19": {
+      "types": "./dist/c19/index.d.ts",
+      "import": "./dist/c19/index.js"
+    },
+    "./c20": {
+      "types": "./dist/c20/index.d.ts",
+      "import": "./dist/c20/index.js"
+    },
+    "./c23": {
+      "types": "./dist/c23/index.d.ts",
+      "import": "./dist/c23/index.js"
+    },
+    "./c24": {
+      "types": "./dist/c24/index.d.ts",
+      "import": "./dist/c24/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  }
+}
