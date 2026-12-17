@@ -1,0 +1,45 @@
+# ADR-010 §2: Single-Cluster PostgreSQL 16 + PgBouncer (transaction mode)
+# Strictly NO Redis, Kafka, RabbitMQ, Elasticsearch, ClickHouse, or pgvector in SL00 Core Kernel.
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    container_name: crm-sl00-postgres16
+    environment:
+      POSTGRES_DB: crm_sl00
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-crm_local_dev_superuser_only}
+    ports:
+      - "5432:5432"
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=256MB"
+      - "-c"
+      - "max_connections=100"
+      - "-c"
+      - "log_statement=ddl"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d crm_sl00"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p0
+    container_name: crm-sl00-pgbouncer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: app_runtime_role
+      DB_PASSWORD: ${APP_RUNTIME_ROLE_PASSWORD:-crm_app_runtime_local_only}
+      DB_NAME: crm_sl00
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 200
+      DEFAULT_POOL_SIZE: 20
+      IGNORE_STARTUP_PARAMETERS: extra_float_digits
+      AUTH_TYPE: scram-sha-256
+    ports:
+      - "6432:5432"

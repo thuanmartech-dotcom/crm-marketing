@@ -1,6 +1,6 @@
 # Context nền — bất biến CRM
 
-Nguồn chuẩn: Master 1.8, đặc biệt 2.7–2.8, 3.0, 3.13–3.14, 5.1, 5.19–5.20, 6.1/6.5/6.6, 9.5/9.11. Đây là tóm lược có điều hướng; khi có khác biệt phải mở đúng nguồn và ghi gap.
+Nguồn chuẩn: Master v2.0 (hợp nhất MDQ-01..24 tại Phụ lục J, bảo toàn số dòng L0001–L4861), đặc biệt 2.7–2.8, 3.0, 3.13–3.16, 5.1, 5.19–5.22, 6.1/6.5–6.8, 9.5/9.11/9.17–9.18 & Phụ lục J. Đây là tóm lược có điều hướng; khi có khác biệt phải mở đúng nguồn và ghi gap.
 
 | ID dẫn xuất | Bất biến | Áp dụng / cách kiểm |
 |---|---|---|
@@ -32,7 +32,7 @@ Core giữ chức năng dùng chung; pack không thay quyền hoặc nghiệp v�
 | INV-19 | Observation provenance/verification/coverage/freshness tách nhau; correction không sửa report đã gửi | P-T09/10/28/29 |
 | INV-20 | Một effective source cho mỗi reporting partition; không sum overlap file/API/summary | P-T14/23/25 |
 | INV-21 | API_READ chỉ operation đọc, current authority; không default buyer PII hoặc viết ngược POS | P-T05/06/16/17/31 |
-# Bổ sung HRM — Master1.9
+## Bổ sung HRM — Master v2.0 (`Mục 3.16 / 5.22 / 6.8`)
 
 - M22 Employee/Employment khác User/Membership M14 và Contact M01. Thay chức danh/Employment không tự cấp quyền đọc khách hàng hoặc payroll.
 - M10 là nguồn quyền hưởng hoa hồng; M22 chỉ claim route để chi qua payroll. Một khoản không đồng thời chi ở M10 và M22; Unknown phải đối soát trước retry.
@@ -41,7 +41,7 @@ Core giữ chức năng dùng chung; pack không thay quyền hoặc nghiệp v�
 - Excel cutover có source of truth và thời điểm rõ; import retry không nhân dữ liệu; payroll lịch sử không thành lệnh chuyển tiền.
 - Scope bảo vệ cả trường, file, export, search và AI. Manager chỉ nhận availability cần thiết, không nhận lý do riêng tư/lương do chức danh.
 
-## Bổ sung Đề xuất M18+, M23 & M24 (15/11/2026)
+## Bổ sung M18+, M23 & M24 — Hợp nhất tại `Phụ lục J` Master v2.0 (`CR-20261206-MASTER-V2-SYNC`)
 
 | ID | Bất biến | Áp dụng / cách kiểm |
 |---|---|---|

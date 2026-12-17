@@ -26,6 +26,8 @@ Baseline 2.0 (`4.994` dòng — bảo toàn số dòng `L0001–L4861` + `Phụ 
 | M20 | Purpose/consent/suppression/privacy/retention | Cross-cutting data governance | SL00 trở đi |
 | M21 | Partner sharing profiles/datasets/imports/reconciliation/reports | Agency outcome integration, core theo mức chia sẻ | SL08 sau foundation; API theo capability |
 | M22 | Employee/employment/leave/attendance/payroll | HR extension; same app, separate data authority | SL09 HR-A; SL10 HR-B; SL11 HR-C |
+| M23 | Policy/MFA/Break-Glass/Approval Matrix/Audit Console/DLP/Feature Flags/System Calendars/Assets/Internal Outbox & DLQ/DR Fence | Core governance & platform ops | SL00 trở đi |
+| M24 | UX Productivity (`Ctrl+K`, Split-View, Bulk dry-run, Quick Replies, Digest) & Platform Scale (Permission Cache Mirror, 3-Lane Queue Isolation, Async Export) | Cross-cutting UX & platform scale | SL00 trở đi |
 
 Owner ở đây là domain chịu trách nhiệm, chưa phải nhân sự đã được chỉ định. BA/PO chỉ định người accountable trước enable. Một projection không được biến thành nguồn ghi; hạ tầng Outbox tích hợp ngoài `M19` tách biệt khỏi **Outbox/DLQ sự kiện nội bộ tại `M23-F12`** (`ADR-005`) và không sở hữu ý nghĩa event nghiệp vụ `M16`. Reviewer cấp quyền `M14` không tự được duyệt kết quả `M16` nếu thiếu assignment/authority. Đối chiếu thuật ngữ kinh doanh và công thức KPI xuyên module tại [GLOSSARY.md](GLOSSARY.md); đối chiếu kiến trúc giao diện `3` Route Shell (`/app/*`, `/portal/*`, `/ops/*`), Design System `packages/ui` và Wireframe `6` màn hình tác chiến lõi tại [UX-IA-DESIGN-SYSTEM.md](UX-IA-DESIGN-SYSTEM.md).
 
@@ -59,7 +61,7 @@ flowchart LR
   Public --> Shared
 ```
 
-Kiểm cycle trên package graph thực khi có code. DB repository private không import từ domain khác. Composition root wiring adapter vào port; domain không gọi provider SDK. Đồ thị này không mô tả mọi package hiện hữu vì repo ứng dụng chưa có.
+Kiểm cycle trên package graph thực bằng `eslint-plugin-boundaries` và `dependency-cruiser` trong `crm-monorepo/`. DB repository private không import từ domain khác. Composition root wiring adapter vào port; domain không gọi provider SDK. Repo ứng dụng `crm-monorepo/` hiện đã được khởi tạo giới hạn nghiêm ngặt trong phạm vi **`SL00 Core Kernel` (`M14, M19, M20, M23, M24`)** theo `DEC-20261216-STAGE-GATE-SL00`; toàn bộ `SL01–SL11` vẫn khóa `Documentation-Only`.
 
 ## 2. Quan hệ dữ liệu — cạnh nghĩa là tham chiếu logic
 
@@ -102,7 +104,7 @@ Thay due policy: M16 spec + policy version + UC-W04 + BR-W03/04 + W-T11/12/13 + 
 
 ## Module đã tách file
 
-[M21 — Kết quả kinh doanh đối tác](../02-specs/modules/M21-PARTNER-BUSINESS-RESULTS.md) là file module chi tiết đầu tiên. Đến thời điểm đóng **Wave 5 (`DEC-20261205-WAVE5-GRILL-ME` & `OWNER-SIGNOFF-WAVE5-REVIEWED-20261205`, `05/12/2026`)**, **trọn bộ `24/24` module (`M01–M24`)** đã hoàn tất tệp đặc tả chi tiết độc lập tại `02-specs/modules/` (kèm **`22` Public Contracts** đã khóa: Wave 1–2 `Reviewed`, Wave 3–5 gồm `M04/C04`, `M05/C05`, `M06/C06`, `M18/C18` đạt **`Reviewed (Conditional)`**, mở khóa Wave 6 Bước `20b`; còn `M21` & `M22` chờ rà khớp contract chéo ở Bước 21 Wave 6), vẫn giữ nghiêm ranh giới giai đoạn `Documentation-Only` (chưa sinh code/DDL ứng dụng, `application_tests: Not Run`). [SL08](../02-specs/slices/SL08-PARTNER-RESULTS.md) có thể triển khai sớm, không theo số thứ tự ID.
+[M21 — Kết quả kinh doanh đối tác](../02-specs/modules/M21-PARTNER-BUSINESS-RESULTS.md) là file module chi tiết đầu tiên. Đến mốc ký duyệt **Wave 6 Bước `22` (`DEC-20261216-WAVE6-STEP22-GRILL-ME`, `16/12/2026`)**, **trọn bộ `24/24` module (`M01–M24`, tổng `347` bảng logic chuẩn `ADR-004`, `0/24` miễn trừ), `24/24` Public Contracts (`C01–C24`) và `11/11` tệp Slice (`SL00..SL11`)** đã hoàn tất chuẩn hóa và khóa phê duyệt trên **`Master v2.0`** (cùng cầu nối [UX-IA-DESIGN-SYSTEM.md](UX-IA-DESIGN-SYSTEM.md) & [ADR-010](decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md)). Chủ dự án đã ký chuyển pha cuốn chiếu **`Rolling-Wave Coding (SL00 Core Kernel Only — DEC-20261216-STAGE-GATE-SL00)`** cho `crm-monorepo/` (`60` bảng DDL `0001..0006` + `SL00` Stage 2 Runtime Core), giữ **`SL01`** ở `HOLD_IN_DOCS_ONLY` (`DEC-20261216-STAGE-GATE-SL01-HOLD`) và **`SL02–SL11`** khóa `Documentation-Only`. [SL08](../02-specs/slices/SL08-PARTNER-RESULTS.md) có thể triển khai sớm, không theo số thứ tự ID.
 
 M21→M19 public ingest/connection contract; M21→M18 metric definitions; M21→M14/M20 quyền/purpose; M21→M16 exception task. CLIENT dataset có scope riêng; publish summary về AGENCY qua grant/bridge. Không import private repository, không sync write ngược Pancake mặc định.
 

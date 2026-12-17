@@ -1,0 +1,38 @@
+{
+  "name": "@crm/db-migrations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./generated/db": {
+      "types": "./dist/generated/db.d.ts",
+      "import": "./dist/generated/db.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint:sql": "tsx scripts/lint-sql.ts",
+    "db:migrate": "tsx scripts/run-migrations.ts",
+    "db:codegen": "tsx scripts/generate-types.ts",
+    "test": "vitest run test/sql-policy-linter.test.ts",
+    "test:db": "vitest run test/sl00-ddl-rls.integration.test.ts"
+  },
+  "dependencies": {
+    "kysely": "^0.27.6",
+    "node-pg-migrate": "^7.8.0",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^10.18.0",
+    "@types/pg": "^8.11.11",
+    "kysely-codegen": "^0.18.0",
+    "testcontainers": "^10.18.0"
+  }
+}

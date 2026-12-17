@@ -1,8 +1,8 @@
 {
-  "task_id": "CRM-SPECS-WAVE6-STEP20B3-MASTER-V2-SYNCED-STEP21-READY-20261206",
-  "status": "Wave 6 Step 20b-3 Completed & Ready for Step 21 M21/M22 Alignment (2026-12-06): (1) Committed Step 20b-1 + 20b-2 milestone (df7685d, local tag v1.9-before-v2-sync) & saved byte-identical Master v1.9 snapshot at 99-archive/master-versions/CRM_MASTER_v1.9_BEFORE_V2_SYNC_2026-12-06.md; (2) Upgraded 00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md to Baseline v2.0 (4,994 lines, Zero-Line-Shift on L0001..L4861 + Appendix J merging Tier-1 BRD items MDQ-01..24, 24/24 modules M01-M24 & 224 functions) via CR-20261206-MASTER-V2-SYNC ([PENDING-BACKSYNC] = 0, queued_master_deltas = 0); (3) Synchronized SHA-256 across 50 active normative/coordination files via sync_master_baseline.py --apply and rebuilt 03-planning/trace/ + 02-specs/CONTRACTS-REGISTRY.md; Documentation-Only, application tests Not Run",
-  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL01, M01/C01, M03/C03, M02/C02, M13/C13 — synced via CR-20261122-WAVE3-BACKSYNC-CLOSING, CR-20261122-M15-CAMPAIGN-ALIGNMENT, CR-20261122-M11-TICKET-SLA-ALIGNMENT, CR-20261122-M12-VOC-RECOVERY-ALIGNMENT, CR-20261123-WAVE4-CLOSING-ALIGNMENT, CR-20261123-M04-JOURNEY-ALIGNMENT, CR-20261123-M05-REFERRAL-LOYALTY-ALIGNMENT, CR-20261204-M06-AI-COPILOT-ALIGNMENT, CR-20261204-M18-BI-REPORTING-ALIGNMENT, CR-20261205-WAVE5-CLOSING-ALIGNMENT, CR-20261205-WAVE5-REAUDIT-HOTFIX, CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT & CR-20261206-MASTER-V2-SYNC) | Reviewed (Conditional) (Wave 3: M07/C07, M08/C08, M09/C09, M10/C10 & M17/C17 — signed off 2026-11-22; Wave 4: M15/C15, M11/C11 & M12/C12 — signed off 2026-11-23 per DEC-20261123-WAVE4-GRILL-ME & OWNER-SIGNOFF-WAVE4-REVIEWED-20261123; Wave 5: M04/C04, M05/C05, M06/C06 & M18/C18 — signed off 2026-12-05 per DEC-20261205-WAVE5-GRILL-ME & OWNER-SIGNOFF-WAVE5-REVIEWED-20261205)",
-  "implementation_readiness": "Blocked_By_Open_Policy_Gaps (GAP-01 Stage-Gate, O01..07, O08b, O08c [O08a closed per GM-08; GAP-02 & GAP-18 closed per ADR-010], W-O01..07, GAP-M15-01..03, GAP-M11-01..03, GAP-M12-01..03, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03 [pgvector HNSW index locked in ADR-010], GAP-M18-01..03 & GAP-M20-06..07 Fail-Closed on Luong C v5; GAP-M16-07 closed & synced on M16/C16/SL01; Master v2.0 + 24/24 module specs + UX-IA-DESIGN-SYSTEM.md + ADR-010 + Step 20b-1..20b-3 complete, Wave 6 Step 21..22 pending; application tests Not Run)",
+  "task_id": "CRM-SL00-STAGE2-RUNTIME-CORE-AND-TESTS-20261216",
+  "status": "Rolling-Wave Implementation Authorized (SL00 Core Kernel Only — DEC-20261216-STAGE-GATE-SL00, 2026-12-16): (1) [DONE] Locked Git milestone v2.0-sl00-sl01-stage-gate-ready (5d2baa0) & PR #1 approved tag v2.0-sl00-pr1-ddl-contracts-ready (5d26ea2); (2) [DONE — READY FOR CI DOCKER + SL00-UAT01..03 & EXIT GATE DONE SL00] Stage 2 SL00 Runtime Core completed (158/158 source files strictly inside application_write_scope whitelist, 0 bytes changed on Master v2.0 / 02-specs/ / PR #1 migrations 0001..0006): packages/policy/src/m23 evaluators (7/7), packages/shared-kernel 3-lane PG Queue + Backpressure 25% + 3-phase CAS LeaseRunner + 8-Branch Reaper + INV-27 ErasureRunner (8/8 on PG 16.16), apps/api NestJS 11 + Fastify 5 m14/m19/m20/m23/m24 + SEC03 Download Gateway + 5-Step DR Startup Fence (2/2 unit + 12/12 SL00-T01..SL00-T12 on real PG 16.16 under 4 NOBYPASSRLS roles), apps/worker 3-lane pools + direct TCP LISTEN/NOTIFY + Outbox crash dedup + BreakGlassExpiryWorker (2/2 unit + 3/3 on real PG 16.16), packages/ui + apps/web React 19/Vite 6/Tailwind v4 Shell 3 /ops/* + hard-locked /app,/portal,/ext (6/6 UI/a11y + prod build PASS), @crm/db-migrations (4/4 linter + 9/9 real PG 16.16), @crm/contracts (6/6) -> 59/59 automated tests PASS, lint:sql/build/typecheck/lint:boundaries (0 errors, 0 warnings)/lint:deps (0 violations) PASS; Docker/@testcontainers/postgresql + PgBouncer container run Not Run locally (missing Docker/WSL2 per INV-16) and manual SL00-UAT01..03 Not Run (awaiting Ops/Security/Privacy execution); SL01 strictly HOLD_IN_DOCS_ONLY (DEC-20261216-STAGE-GATE-SL01-HOLD)",
+  "spec_review_status": "Reviewed (Wave 1, Wave 1.5 & Wave 2: M14/C14, M20/C20, M19/C19, M16/C16, M23/C23, M24/C24, SL00, SL01, M01/C01, M03/C03, M02/C02, M13/C13) | Reviewed (Conditional) (Wave 3: M07/C07..M17/C17; Wave 4: M15/C15..M12/C12; Wave 5: M04/C04..M18/C18; Wave 6 Step 21: M21/C21 & M22/C22; Wave 6 Step 22: SL02, SL03, SL04, SL05, SL06, SL07A, SL07B, SL08, SL09-11 — 24/24 modules, 24/24 contracts & 11/11 slices 100% locked; 0 exemptions repo-wide)",
+  "implementation_readiness": "Scoped_Implementation_SL00_Stage2_Ready_For_UAT_And_Exit_Gate (DEC-20261216-STAGE-GATE-SL00 signed 2026-12-16 for SL00 Core Kernel whitelist only — Sub-Gate PR #1 signed at 5d26ea2; Stage 2 Runtime Core + SL00-T01..SL00-T12 verified 59/59 automated tests PASS on real PostgreSQL 16.16 local binary; ready for CI Docker/@testcontainers/postgresql + PgBouncer verification, manual SL00-UAT01..03 execution, and Exit Gate Done SL00 sign-off; GAP-16 remains DRAFT Fail-Closed; SL01 remains HOLD_IN_DOCS_ONLY sequential after Exit Gate Done SL00; SL02..SL11 remain Blocked_By_Open_Policy_Gaps & locked in Documentation-Only)",
   "wave1_specs": {
     "M14": "Reviewed",
     "C14": "Reviewed",
@@ -58,6 +58,22 @@
     "M18": "Reviewed (Conditional)",
     "C18": "Reviewed (Conditional)"
   },
+  "wave6_specs": {
+    "M21": "Reviewed (Conditional)",
+    "C21": "Reviewed (Conditional)",
+    "M22": "Reviewed (Conditional)",
+    "C22": "Reviewed (Conditional)",
+    "SL00": "Reviewed",
+    "SL02": "Reviewed (Conditional)",
+    "SL03": "Reviewed (Conditional)",
+    "SL04": "Reviewed (Conditional)",
+    "SL05": "Reviewed (Conditional)",
+    "SL06": "Reviewed (Conditional)",
+    "SL07A": "Reviewed (Conditional)",
+    "SL07B": "Reviewed (Conditional)",
+    "SL08": "Reviewed (Conditional)",
+    "SL09-11": "Reviewed (Conditional)"
+  },
   "wave4_stage1_status": {
     "M15_completion_plan": "../modules/M15-COMPLETION-PLAN.md",
     "M15_research_dossier": "../research/m15-research-20261122.md",
@@ -89,13 +105,13 @@
     "step_20b_1_ux_and_adr010": "Completed — Signed off 2026-12-05 per DEC-20261205-STEP20B1-GRILL-ME (01-architecture/UX-IA-DESIGN-SYSTEM.md + ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md; GAP-02 & GAP-18 closed)",
     "step_20b_2_cr_m16_sl01_and_w1_backfill": "Completed — Applied & Archived CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT (2026-12-06; Fresh-Context Re-Audit Round 2 GO: 0 CRITICAL | 0 HIGH | 0 MEDIUM | 0 LOW; [PENDING-BACKSYNC] = 0; 6 Wave 1/1.5 modules M14/M16/M19/M20/M23/M24 removed from PRE_USER_FLOW_MODULES & PRE_BA_V2_MODULES)",
     "step_20b_3_master_sync_v2": "Completed — Merged MDQ-01..24 into Master v2.0 (4,994 lines, Zero-Line-Shift on L0001..L4861 + Appendix J, SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448) via CR-20261206-MASTER-V2-SYNC (2026-12-06; v1.9 snapshot archived at 99-archive/master-versions/CRM_MASTER_v1.9_BEFORE_V2_SYNC_2026-12-06.md; queued_master_deltas = 0)",
-    "step_21_m21_m22_alignment": "Ready_Next",
-    "step_22_slice_packaging_and_stage_gate": "Pending_Step_21"
+    "step_21_m21_m22_alignment": "Reviewed (Conditional) — Signed off 2026-12-06 per DEC-20261206-WAVE6-STEP21-GRILL-ME & OWNER-SIGNOFF-WAVE6-STEP21-REVIEWED-20261206 (7/7 GM6-21-01..07 Option A; 4 pre-lock hygiene fixes applied; M21/C21 & M22/C22 locked Reviewed Conditional; dedicated wave6-partner-hrm-questionnaire-20261206.md issued; RAID 347 tables & ISS-02 Closed; 0/24 module exemptions; [PENDING-BACKSYNC] = 0)",
+    "step_22_slice_packaging_and_stage_gate": "Signed_SL00_Scoped_Go_SL01_Hold (2026-12-16: Git tag v2.0-sl00-sl01-stage-gate-ready [5d2baa0]; Owner signed DEC-20261216-STAGE-GATE-SL00 opening scoped application_write_scope for SL00 Core Kernel only with 3 controls & GAP-16 DRAFT Fail-Closed, and signed DEC-20261216-STAGE-GATE-SL01-HOLD keeping SL01 sequential after Exit Gate Done SL00)"
   },
   "baseline_version": "2.0",
   "baseline_sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "baseline_path": "../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md",
-  "proposed_next_slice": "Wave 6 Step 21 Ready per WAVE-6-PLAN.md: (1) [DONE] Step 20b-1: UX-IA-DESIGN-SYSTEM.md + ADR-010 (GAP-02 & GAP-18 closed); (2) [DONE] Step 20b-2: Archived CR-20261206-STEP20B-M16-SL01-W1-ALIGNMENT (M16/C16/SL01 Simple Mode/GM-06, closed C16 §3.2/§3.3/C06-P04 Pending Step 20b Back-Sync, backfilled UF-Mxx-* + 5 BA v2 on M14/M16/M19/M20/M23/M24); (3) [DONE] Step 20b-3: Executed crm-pm-governance master-sync upgrading Master v1.9 -> v2.0 (4,994 lines, MDQ-01..24 merged via CR-20261206-MASTER-V2-SYNC, 24/24 modules & 224 functions in trace/); (4) [NEXT] Step 21: Upgrade M21 & M22 cross-contracts, UF-M21/M22-* & 5 BA v2 standards and clear LEGACY_EXEMPT_MODULES/PRE_USER_FLOW_MODULES/PRE_BA_V2_MODULES -> Step 22 SL00, SL02..SL07A/SL07B, SL08, SL09-11 slice packaging & Stage-Gate",
+  "proposed_next_slice": "SL00 Exit Gate Done Preparation — Verify CI Docker/@testcontainers/postgresql + PgBouncer transaction mode & execute manual Day-in-the-Life Ops/Security/Privacy UAT (SL00-UAT01..03) for Exit Gate Done SL00 sign-off; keep SL01 strictly HOLD_IN_DOCS_ONLY (DEC-20261216-STAGE-GATE-SL01-HOLD) until Exit Gate Done SL00 is formally signed",
   "read_first": [
     "../../AGENTS.md",
     "../../01-architecture/INVARIANTS.md",
@@ -113,7 +129,7 @@
     "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md before reading Master v2.0 or requirements.json",
     "Targeted Master source sections from build_module_context packet",
     "Only must-read 2-Way Graph Filtered contracts in 02-specs/contracts/*.md and related ADRs listed in Layer 2 of context-<Mxx>.md (other contracts/ADRs use CONTRACTS-REGISTRY.md summary unless Read-on-Demand is triggered)",
-    "03-planning/audits/wave1-2-grill-me-decisions-20261118.md (GM-01..10), wave3-grill-me-decisions-20261122.md (GM3-01..10), wave4-grill-me-decisions-20261123.md (GM4-01..08), wave5-grill-me-decisions-20261205.md (GM5-01..09) & wave6-step20b1-grill-me-decisions-20261205.md (GM6-01..07) for settled cross-wave rules",
+    "03-planning/audits/wave1-2-grill-me-decisions-20261118.md (GM-01..10), wave3-grill-me-decisions-20261122.md (GM3-01..10), wave4-grill-me-decisions-20261123.md (GM4-01..08), wave5-grill-me-decisions-20261205.md (GM5-01..09), wave6-step20b1-grill-me-decisions-20261205.md (GM6-01..07), wave6-step21-grill-me-decisions-20261206.md (GM6-21-01..07) & wave6-step22-grill-me-decisions-20261216.md (GM6-22-01..05) for settled cross-wave rules",
     "Completed module specs & slices only by targeted line range when CONTRACTS-REGISTRY.md is insufficient",
     "Archived CRs (02-specs/changes/archive/*), 02-specs/README.md, 02-specs/FUNCTION-CATALOG.md, tests & 04-research reports"
   ],
@@ -123,8 +139,34 @@
     "03-planning/**",
     "05-tools/**"
   ],
-  "application_write_scope": null,
-  "migration_scope": "Documentation-only project phase; no application code or DB migrations authorized",
+  "stage_gate_decision_ref": "DEC-20261216-STAGE-GATE-SL00",
+  "application_write_scope": [
+    "crm-monorepo/package.json",
+    "crm-monorepo/pnpm-workspace.yaml",
+    "crm-monorepo/pnpm-lock.yaml",
+    "crm-monorepo/turbo.json",
+    "crm-monorepo/tsconfig*.json",
+    "crm-monorepo/eslint.config.*",
+    "crm-monorepo/.dependency-cruiser.*",
+    "crm-monorepo/vitest.config.*",
+    "crm-monorepo/docker-compose*.yml",
+    "crm-monorepo/packages/shared-kernel/**",
+    "crm-monorepo/packages/contracts/{package.json,tsconfig*.json,vitest.config.*,src/index.ts,test/**}",
+    "crm-monorepo/packages/contracts/src/{common,c14,c19,c20,c23,c24}/**",
+    "crm-monorepo/packages/policy/{package.json,tsconfig*.json,vitest.config.*,src/index.ts,test/**}",
+    "crm-monorepo/packages/policy/src/m23/**",
+    "crm-monorepo/packages/ui/**",
+    "crm-monorepo/packages/db-migrations/{package.json,tsconfig*.json,vitest.config.*,scripts/**,src/**,test/**}",
+    "crm-monorepo/packages/db-migrations/migrations/000[1-6]_sl00_*.sql",
+    "crm-monorepo/apps/api/{package.json,tsconfig*.json,nest-cli.json,vitest.config.*,test/**}",
+    "crm-monorepo/apps/api/src/{app.module.ts,main.ts,common/**}",
+    "crm-monorepo/apps/api/src/modules/{m14,m19,m20,m23,m24}/**",
+    "crm-monorepo/apps/worker/**",
+    "crm-monorepo/apps/web/{package.json,tsconfig*.json,vite.config.*,index.html,playwright.config.*,tests/**}",
+    "crm-monorepo/apps/web/src/{app,lib,shells/ops,shells/guards}/**",
+    "crm-monorepo/apps/web/src/shells/{app,portal,ext}/**"
+  ],
+  "migration_scope": "Scoped SL00 Core Kernel only (60 DDL tables 0001..0006; PR #1 DDL review required per GAP-04)",
   "owners": [
     "M21",
     "M14",
@@ -151,7 +193,7 @@
     "M05",
     "M06"
   ],
-  "gate_state": "Inventory & cross-document semantic structural validation only; application tests Not Run",
+  "gate_state": "Stage 2 SL00 Runtime Core verified on real PostgreSQL 16.16 local binary under 4 NOBYPASSRLS roles (59/59 automated tests PASS: 9/9 db-migrations + 8/8 shared-kernel + 12/12 API SL00-T01..SL00-T12 covering 5/5 CI Gates ADR-010 §6 + 3/3 worker + 7/7 policy + 6/6 contracts + 4/4 SQL linter + 2/2 API unit + 2/2 worker unit + 6/6 Web Shell /ops/* UI/a11y; lint:sql/build/typecheck/lint:boundaries/lint:deps 100% PASS; 158/158 files inside whitelist); Docker/@testcontainers/postgresql + PgBouncer container run Not Run locally (missing Docker/WSL2 per INV-16) & manual SL00-UAT01..03 Not Run (awaiting stakeholder UAT); real PG16 advisory logged for forward migration 0007_sl02_webhook_bootstrap_definer_role.sql before SL02 live webhooks; repo doc checks 5/5 & 47/47 Python tests PASS",
   "sticky_wave_guards": {
     "INV-26": "Async workers releasing DB locks before external HTTP MUST enforce 3-phase lease_token CAS fencing + shared 8-branch Reaper table (ADR-005, M19/C19 including M18 Platform_Export_Intents via C19.EnqueueOutboundIntent, M06 AI_Inference_Jobs on M24 Lane 3); internal DB-only workers (e.g. M02 Lead_SLA_Trackers, M13 HoldExpirySweeper, M11 SLA breach/promise sweepers, M12 survey grace / recovery WallClock / CAPA sweepers, M04 wait/cap/segment sweepers, M05 loyalty reservation TTL / FIFO expiry sweepers, M06 PG-only rule-score/purge sweepers, M18 Lane 3 BI_AGGREGATION / snapshot / DQ sweepers) use 1 atomic PG transaction + M23-F12 Lane 2 outbox (GM-03, GM-04)",
     "INV-27": "Nhóm A Content-Immutable tables permitting PII scrub (including M06.AI_Drafts, M06.AI_Call_Transcripts & M18.Report_Snapshots) MUST use short-tx SELECT ... FOR UPDATE on Lane 3 + per-erasure redacted_deletion_ledger_ids[] + dual hash (content_sha256 vs redacted_content_sha256) + hold-release pending_erasure_ledger_ids[] sweep (GM-05, GAP-M16-07 closed), never single-shot IS NULL",
@@ -159,10 +201,10 @@
     "context_loader": "Run python 05-tools/build_module_context.py --module <Mxx> --out <ArtifactDir>/scratch/context-<Mxx>.md --check-tokens at Pha 0; Wave 1 guards auto-injected"
   },
   "next_actions": [
-    "[DONE 2026-12-06] Wave 6 Step 20b-3 completed via CR-20261206-MASTER-V2-SYNC (Master v1.9 archived, Master v2.0 published with MDQ-01..24 merged & Zero-Line-Shift on L0001..L4861, SHA-256 synced across 50 active files, trace/ & CONTRACTS-REGISTRY.md rebuilt); [NEXT] Execute Wave 6 Step 21 via crm-ba-spec to upgrade M21-PARTNER-BUSINESS-RESULTS.md & M22-HUMAN-RESOURCES.md (cross-contract alignment C14/C16/C19/C20/C23/C24/C10/C17/C18, UF-M21/M22-*, 5 BA v2 standards, C21/C22 decision gate, and emptying LEGACY_EXEMPT_MODULES/PRE_USER_FLOW_MODULES/PRE_BA_V2_MODULES)",
-    "Collect Finance/Accounting, Legal, CMO, Head of CX, AI Owner / Tech Lead, Data Steward & Delivery/AdOps responses in parallel on Luong C v5 (03-planning/gates/wave3-finance-legal-questionnaire-20261118.md) and Wave 5 policy parameters (O01, O06, O07, GAP-M04-01..03, GAP-M05-01..03, GAP-M06-01..03, GAP-M18-01..03, GAP-M20-06..07) before Stage-Gate SL03..SL07A/SL07B; any schema/contract change on Reviewed / Reviewed (Conditional) specs MUST go through an OpenSpec CR-*",
-    "Keep Wave 1/1.5, Wave 2, Wave 3, Wave 4 & Wave 5 Reviewed / Reviewed (Conditional) locks intact and keep Master v2.0 SHA-256 preserved across Step 21-22",
-    "Maintain Documentation-Only phase strictly (application_write_scope: null, application_tests: Not Run)"
+    "[READY FOR CI DOCKER + SL00-UAT01..03 & EXIT GATE DONE SL00] Run crm-monorepo CI workflow on Linux/Docker runner to confirm @testcontainers/postgresql (postgres:16.4-alpine) + docker-compose.yml PgBouncer transaction mode (SL00-T01..SL00-T12) and execute manual Day-in-the-Life Ops/Security/Privacy UAT (SL00-UAT01..03 per 03-planning/rollout/SL00-ROLLOUT-UAT.md)",
+    "[ADVISORY FOR SL02 PRE-REQUISITE] Before opening live M19 webhooks in SL02 (deferred in SL00 per RV20), schedule forward migration 0007_sl02_webhook_bootstrap_definer_role.sql (dedicated NOLOGIN BYPASSRLS definer role owning ONLY public.resolve_connection_scope_by_webhook_endpoint while keeping all 4 runtime roles NOBYPASSRLS) per real PG 16.16 finding on FORCE RLS vs NOBYPASSRLS migration_owner_role",
+    "Keep SL01 strictly HOLD_IN_DOCS_ONLY (DEC-20261216-STAGE-GATE-SL01-HOLD) until Project Owner & Tech/Security/DPO sign Exit Gate Done SL00 and authorize SL01 implementation; collect stakeholder responses in parallel on Luong C v5 (SL04-SL07B), Wave 6 Partner/HRM Questionnaire (SL08-SL11), pilot W-O01/W-O02/GAP-05 and external channel PoC (Zalo OA / Meta) for SL02",
+    "Enforce OpenSpec CR-* strictly for ANY modification to locked modules, contracts or slices (24/24 + 24/24 + 11/11), preserve Master v2.0 SHA-256 (0 bytes changed) and signed PR #1 migrations 0001..0006 (INV-15 forward-only), and keep SL01..SL11 strictly out of application_write_scope"
   ],
   "note": "Manifest guides context and planned scope; it is not filesystem enforcement. Relative links resolve from 03-planning/agent/.",
   "context_protocol": {

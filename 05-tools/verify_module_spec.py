@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 sys.stdout.reconfigure(encoding='utf-8')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from context_integrity import context_issues, find_inv27_erasure_issues, wave_guard_issues  # noqa: E402
+from context_integrity import SLICE_KEY_RE, context_issues, find_inv27_erasure_issues, wave_guard_issues  # noqa: E402
 from build_module_context import check_session_tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,30 +21,28 @@ PLANNING = ROOT / '03-planning'
 SKILLS = ROOT / '.agents' / 'skills'
 
 # Keep only un-decomposed baseline / prior-wave specs exempt until their scheduled upgrade wave.
-LEGACY_EXEMPT_MODULES = {
-    'M21-PARTNER-BUSINESS-RESULTS.md',
-    'M22-HUMAN-RESOURCES.md',
-}
+# Wave 6 Step 21 cleared all 3 module exemption sets (`24/24` modules standardized).
+LEGACY_EXEMPT_MODULES: set[str] = set()
 
-LEGACY_EXEMPT_SLICES = {
-    'SL08-PARTNER-RESULTS.md',
-    'SL09-11-HRM.md',
-}
+# Wave 6 Step 22 Batch 22B cleared all slice exemptions (`11/11` slices standardized: SL00..SL11).
+LEGACY_EXEMPT_SLICES: set[str] = set()
+
+# Pre-upgrade slice awaiting OpenSpec CR-* to normalize heading numbers (`## 1..## 7`) and add `UF-SL01-01`.
+# Enforced as hard error on all other slices (10/11 + any new slice), or on all slices with `--require-slice-uf`.
+PRE_UF_SLICES: set[str] = {'SL01-INTERNAL-WORK.md'}
+
+
+def _extract_slice_key(filename: str) -> str | None:
+    m = SLICE_KEY_RE.match(filename)
+    return m.group(1) if m else None
 
 # Pre-existing module specs authored before the mandatory 2-tier User Flow (`UF-Mxx-*`) gate.
-# Remove each file from this set once its `UF-Mxx-01` + trace table are added via Draft update or CR.
-PRE_USER_FLOW_MODULES = {
-    'M21-PARTNER-BUSINESS-RESULTS.md',
-    'M22-HUMAN-RESOURCES.md',
-}
+# Cleared to empty set in Wave 6 Step 21 (`24/24` modules have UF-Mxx-*).
+PRE_USER_FLOW_MODULES: set[str] = set()
 
-# Pre-existing module specs authored before the BA v2 practical governance gate
-# (`Implementation_Complexity`, `4.5` Role/Masking Matrix, `5` Progressive Disclosure & Templates,
-# `6.1` In-flight Business Cutover). Remove files once upgraded via Draft or CR; inspect with `--require-ba-v2`.
-PRE_BA_V2_MODULES = {
-    'M21-PARTNER-BUSINESS-RESULTS.md',
-    'M22-HUMAN-RESOURCES.md',
-}
+# Pre-existing module specs authored before the BA v2 practical governance gate.
+# Cleared to empty set in Wave 6 Step 21 (`24/24` modules pass BA v2).
+PRE_BA_V2_MODULES: set[str] = set()
 
 REQUIRED_MODULE_SECTIONS = [
     ('manifest', r'^##\s+(?:\d+\.\s*)?Manifest\b'),
@@ -605,12 +603,14 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
                     if bad_proj:
                         issues.append(f'C24 references unknown M24 Read_Model_Projections enum(s): {bad_proj}')
 
-    # 4d. Wave 3, Wave 4 & Wave 5 Published vs Subscribed event existence & consumer-list symmetry across contracts.
+    # 4d. Wave 3, Wave 4, Wave 5 & Wave 6 Published vs Subscribed event existence & consumer-list symmetry across contracts.
     wave3_mods = {'M07', 'M08', 'M09', 'M10', 'M17'}
     wave4_mods = {'M15', 'M11', 'M12'}
     wave5_mods = {'M04', 'M05', 'M06', 'M18'}
+    wave6_mods = {'M21', 'M22'}
     enforce_full_wave4 = strict_wave4
     enforce_full_wave5 = strict_wave5
+    enforce_full_wave6 = False
     manifest_for_sym = PLANNING / 'agent' / 'active-task.json'
     if manifest_for_sym.exists():
         try:
@@ -629,8 +629,25 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
                     for k in ('M04', 'C04', 'M05', 'C05', 'M06', 'C06', 'M18', 'C18')
                 ):
                     enforce_full_wave5 = True
+            w6_map = sym_manifest.get('wave6_specs', {})
+            if any(
+                str(w6_map.get(k, '')) not in {'', 'Not_Started'}
+                for k in ('M21', 'C21', 'M22', 'C22')
+            ):
+                enforce_full_wave6 = True
         except Exception:
             pass
+    ev_pat = re.compile(r'\b(M\d{2})\.([A-Za-z0-9_]+)\b|\b(hr\.[a-z0-9_.]+\.v\d+)\b')
+
+    def _iter_events(text_val: str) -> list[tuple[str, str]]:
+        found: list[tuple[str, str]] = []
+        for m_ev in ev_pat.finditer(text_val):
+            if m_ev.group(1) and m_ev.group(2):
+                found.append((m_ev.group(1), f'{m_ev.group(1)}.{m_ev.group(2)}'))
+            elif m_ev.group(3):
+                found.append(('M22', m_ev.group(3)))
+        return found
+
     pub_consumers: dict[str, str] = {}
     for cp in sorted(contracts_dir.glob('M*-*.md')):
         txt = cp.read_text(encoding='utf-8').replace('\r\n', '\n')
@@ -641,7 +658,7 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
             for headers, rows in iter_markdown_tables(sec33.group(0)):
                 for row in rows:
                     if len(row) >= 2:
-                        for ev in re.findall(r'\bM\d{2}\.[A-Za-z0-9_]+\b', row[0]):
+                        for _, ev in _iter_events(row[0]):
                             c_override[ev] = row[1]
         if sec32:
             for headers, rows in iter_markdown_tables(sec32.group(0)):
@@ -649,8 +666,9 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
                 for row in rows:
                     if not row:
                         continue
-                    for ev in re.findall(r'\bM\d{2}\.[A-Za-z0-9_]+\b', row[0]):
-                        c_txt = row[con_idx] if (0 <= con_idx < len(row)) else c_override.get(ev, ' | '.join(row[1:]))
+                    ev_col = 1 if (row[0].isdigit() and len(row) >= 2) else 0
+                    for _, ev in _iter_events(row[ev_col]):
+                        c_txt = row[con_idx] if (0 <= con_idx < len(row)) else c_override.get(ev, ' | '.join(row[ev_col + 1:]))
                         pub_consumers[ev] = pub_consumers.get(ev, '') + ' ' + c_txt
 
     for cp in sorted(contracts_dir.glob('M*-*.md')):
@@ -668,11 +686,9 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
             for row in rows:
                 if not row:
                     continue
-                cell0 = row[0]
-                ev_matches = list(re.finditer(r'\b(M\d{2})\.([A-Za-z0-9_]+)\b', cell0))
-                for idx_m, m_ev in enumerate(ev_matches):
-                    prod_mod, ev_name = m_ev.group(1), m_ev.group(2)
-                    full_ev = f'{prod_mod}.{ev_name}'
+                ev_col = 1 if (row[0].isdigit() and len(row) >= 2) else 0
+                cell0 = row[ev_col]
+                for prod_mod, full_ev in _iter_events(cell0):
                     if prod_mod == sub_mod:
                         continue
                     in_wave3_scope = (sub_mod in wave3_mods) or (prod_mod in wave3_mods)
@@ -680,7 +696,9 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
                     in_wave4_full = enforce_full_wave4 and ((sub_mod in wave4_mods) or (prod_mod in wave4_mods))
                     in_wave5_intra = (sub_mod in wave5_mods) and (prod_mod in wave5_mods)
                     in_wave5_full = enforce_full_wave5 and ((sub_mod in wave5_mods) or (prod_mod in wave5_mods))
-                    if not (in_wave3_scope or in_wave4_intra or in_wave4_full or in_wave5_intra or in_wave5_full):
+                    in_wave6_intra = (sub_mod in wave6_mods) and (prod_mod in wave6_mods)
+                    in_wave6_full = enforce_full_wave6 and ((sub_mod in wave6_mods) or (prod_mod in wave6_mods))
+                    if not (in_wave3_scope or in_wave4_intra or in_wave4_full or in_wave5_intra or in_wave5_full or in_wave6_intra or in_wave6_full):
                         continue
                     prod_contract_exists = any(contracts_dir.glob(f'{prod_mod}-*.md'))
                     if not prod_contract_exists:
@@ -695,6 +713,89 @@ def _check_cross_contract_symmetry(strict_wave4: bool = False, strict_wave5: boo
                             f'{cp.name} ({sub_mod}) subscribes to {full_ev}, '
                             f'but {prod_mod} contract does not list {sub_mod} as consumer'
                         )
+    return issues
+
+
+STAGE_GATE_DECISION_REF_RE = re.compile(r'^DEC-\d{8}-STAGE-GATE-SL[0-9A-Z-]+$')
+
+
+def _validate_application_write_scope(manifest: dict, gates_dir: Path | None = None) -> list[str]:
+    """Validate Rolling-Wave Stage-Gate authorization whenever application_write_scope is non-null."""
+    scope = manifest.get('application_write_scope')
+    if scope is None:
+        return []
+
+    issues: list[str] = []
+    if not isinstance(scope, list) or not scope:
+        issues.append(
+            'active-task.json application_write_scope must be null in Documentation-Only phase '
+            'or a non-empty whitelist array backed by a signed stage_gate_decision_ref'
+        )
+        return issues
+
+    for idx, entry in enumerate(scope):
+        if not isinstance(entry, str) or not entry.strip():
+            issues.append(f'active-task.json application_write_scope[{idx}] must be a non-empty string path pattern')
+            continue
+        cleaned = entry.strip()
+        if not cleaned.startswith('crm-monorepo/'):
+            issues.append(
+                f'active-task.json application_write_scope[{idx}] ({cleaned}) must be scoped under crm-monorepo/'
+            )
+        if cleaned in ('crm-monorepo/**', 'crm-monorepo/*', 'crm-monorepo/'):
+            issues.append(
+                f'active-task.json application_write_scope[{idx}] ({cleaned}) must not grant unrestricted wildcard write scope'
+            )
+
+    raw_ref = manifest.get('stage_gate_decision_ref')
+    if not isinstance(raw_ref, str) or not raw_ref.strip():
+        issues.append(
+            'active-task.json application_write_scope is non-null but stage_gate_decision_ref is missing or empty'
+        )
+        return issues
+
+    refs = [tok.strip() for tok in re.split(r'[;,]', raw_ref) if tok.strip()]
+    if not refs:
+        issues.append('active-task.json stage_gate_decision_ref contains no valid decision reference')
+        return issues
+
+    gdir = gates_dir if gates_dir is not None else (PLANNING / 'gates')
+    gate_files = sorted(gdir.glob('*STAGE-GATE*.md')) if gdir.exists() else []
+    gate_texts = [(gf, gf.read_text(encoding='utf-8')) for gf in gate_files]
+
+    for ref in refs:
+        if not STAGE_GATE_DECISION_REF_RE.match(ref):
+            issues.append(
+                f'active-task.json stage_gate_decision_ref ({ref}) does not match DEC-YYYYMMDD-STAGE-GATE-SLxx format'
+            )
+            continue
+        matched_file = None
+        matched_text = ''
+        for gf, txt in gate_texts:
+            if ref in txt:
+                matched_file = gf
+                matched_text = txt
+                break
+        if matched_file is None:
+            issues.append(
+                f'active-task.json stage_gate_decision_ref ({ref}) not found in any signed gate dossier under 03-planning/gates/'
+            )
+            continue
+        has_checked_go = bool(
+            re.search(
+                r'`?\[[xX]\]`?\s*\*\*PHÊ\s+DUYỆT\s+`(?:GO_FOR_SCOPED_IMPLEMENTATION|PRE-AUTHORIZED CONDITIONAL GO)`',
+                matched_text,
+            )
+        )
+        if not has_checked_go:
+            issues.append(
+                f'Gate dossier {matched_file.name} for {ref} does not have a checked [x] GO_FOR_SCOPED_IMPLEMENTATION approval'
+            )
+        signer_row = re.search(r'^\|\s*\*\*Người Phê duyệt & Ngày ký\*\*[^\n]*$', matched_text, re.M)
+        if not signer_row or '____-__-__' in signer_row.group(0) or '________' in signer_row.group(0):
+            issues.append(
+                f'Gate dossier {matched_file.name} for {ref} still has an unsigned Project Owner / date placeholder'
+            )
     return issues
 
 
@@ -718,8 +819,7 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
         next_actions_joined = ' '.join(manifest.get('next_actions', []))
         if 'M01-M20' in next_actions_joined and 'Wave 2' not in next_actions_joined:
             issues.append('active-task.json next_actions contains stale M01-M20 text after Wave 1')
-        if manifest.get('application_write_scope') is not None:
-            issues.append('active-task.json application_write_scope must remain null in Documentation-Only phase')
+        issues.extend(_validate_application_write_scope(manifest))
 
         wave1_specs = manifest.get('wave1_specs', {})
         plan_txt = plan_path.read_text(encoding='utf-8') if plan_path.exists() else ''
@@ -751,8 +851,20 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
                     row_match = re.search(rf'\|\s*{re.escape(key)}\s*\|[^\n]+\n', readme_txt)
                     if row_match and ('Reviewed' not in row_match.group(0)):
                         issues.append(f'02-specs/README.md row for {key} does not report Reviewed')
+                elif key.startswith('SL') and readme_txt and matches_w1:
+                    fname_w1 = matches_w1[0].name
+                    if f'](slices/{fname_w1})' not in readme_txt:
+                        issues.append(f'02-specs/README.md missing markdown link to slices/{fname_w1} for {key}')
+                    else:
+                        row_match_sl = re.search(
+                            rf'^\|[^\n]*\]\(slices/{re.escape(fname_w1)}\)[^\n]*$',
+                            readme_txt,
+                            re.M,
+                        )
+                        if row_match_sl and ('Reviewed' not in row_match_sl.group(0)):
+                            issues.append(f'02-specs/README.md row for {key} does not report Reviewed')
 
-        for wave_field in ('wave2_specs', 'wave3_specs', 'wave4_specs', 'wave5_specs'):
+        for wave_field in ('wave2_specs', 'wave3_specs', 'wave4_specs', 'wave5_specs', 'wave6_specs'):
             wave_map = manifest.get(wave_field, {})
             if not isinstance(wave_map, dict):
                 continue
@@ -761,7 +873,8 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
                 prefix = 'M' + key[1:] if key.startswith('C') else key
                 matches = sorted((SPECS / folder).glob(prefix + '-*.md'))
                 if status_val == 'Not_Started':
-                    non_legacy = [m for m in matches if m.name not in LEGACY_EXEMPT_MODULES]
+                    exempt_set = LEGACY_EXEMPT_SLICES if key.startswith('SL') else LEGACY_EXEMPT_MODULES
+                    non_legacy = [m for m in matches if m.name not in exempt_set]
                     if non_legacy:
                         issues.append(f'{wave_field}[{key}] is Not_Started but {non_legacy[0].name} exists on disk')
                     continue
@@ -814,6 +927,18 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
                         row_plan_c = re.search(rf'\|\s*\d+\s*\|[^|]*\|\s*`{re.escape(mod_for_c)}`[^\n]*\n', plan_txt)
                         if row_plan_c and f'](../02-specs/contracts/{fname})' not in row_plan_c.group(0):
                             issues.append(f'DECOMPOSITION-PLAN.md row for {mod_for_c} missing contract link to {fname}')
+                elif key.startswith('SL'):
+                    if readme_txt:
+                        if f'](slices/{fname})' not in readme_txt:
+                            issues.append(f'02-specs/README.md missing markdown link to slices/{fname} for {key}')
+                        else:
+                            row_readme_sl = re.search(
+                                rf'^\|[^\n]*\]\(slices/{re.escape(fname)}\)[^\n]*$',
+                                readme_txt,
+                                re.M,
+                            )
+                            if row_readme_sl and expected_tok not in row_readme_sl.group(0):
+                                issues.append(f'02-specs/README.md row for {key} does not report {expected_tok}')
 
         for mpath in sorted((SPECS / 'modules').glob('M*-*.md')):
             if mpath.name in LEGACY_EXEMPT_MODULES:
@@ -835,6 +960,18 @@ def check_cross_doc_consistency(baseline_sha: str, strict_wave4: bool = False, s
                 issues.append(f'Contract {cpath.name} on disk missing active status in active-task.json ({con_key})')
             if readme_txt and f'](contracts/{cpath.name})' not in readme_txt:
                 issues.append(f'02-specs/README.md missing link to contracts/{cpath.name}')
+
+        for spath in sorted((SPECS / 'slices').glob('SL*-*.md')):
+            if spath.name in LEGACY_EXEMPT_SLICES:
+                continue
+            sl_key = _extract_slice_key(spath.name)
+            if not sl_key:
+                issues.append(f'Unrecognized slice filename on disk: {spath.name}')
+                continue
+            if sl_key not in declared_active_keys:
+                issues.append(f'Slice spec {spath.name} on disk missing active status in active-task.json ({sl_key})')
+            if readme_txt and f'](slices/{spath.name})' not in readme_txt:
+                issues.append(f'02-specs/README.md missing link to slices/{spath.name}')
 
     # INV-27 / W1-01 single-shot erasure checks and cross-doc privacy_erasure_system_role
     # alignment are enforced in wave_guard_issues() (`context_integrity.py`).
@@ -1427,12 +1564,41 @@ def check_module_file(
     }
 
 
+def check_slice_structure_and_user_flow(clean_text: str, filename: str) -> list[str]:
+    """Verify slice User Flow ID (`UF-<SLICE>-01`) and contiguous numbered `## 1..## N` sections."""
+    issues: list[str] = []
+    slice_key = _extract_slice_key(filename)
+    if slice_key:
+        expected_uf = f'UF-{slice_key}-01'
+        if not re.search(rf'(?<![A-Za-z0-9_-]){re.escape(expected_uf)}(?![A-Za-z0-9_-])', clean_text):
+            issues.append(f'missing_slice_user_flow:{expected_uf}')
+
+    in_fence = False
+    heading_nums: list[int] = []
+    for line in clean_text.replace('\r\n', '\n').splitlines():
+        if re.match(r'^\s*```', line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = re.match(r'^##\s+(\d+)\.\s+', line)
+        if m:
+            heading_nums.append(int(m.group(1)))
+
+    if heading_nums:
+        expected_seq = list(range(1, len(heading_nums) + 1))
+        if heading_nums != expected_seq:
+            issues.append(f'non_contiguous_slice_headings:{heading_nums}')
+    return issues
+
+
 def check_slice_file(
     path: Path,
     baseline_sha: str,
     strict_all: bool = False,
     registered_gaps: set[str] | None = None,
     root: Path = ROOT,
+    require_slice_uf: bool = False,
 ) -> dict:
     raw_text = path.read_text(encoding='utf-8')
     clean_text = strip_html_comments(raw_text)
@@ -1470,6 +1636,8 @@ def check_slice_file(
     reg_gaps = registered_gaps if registered_gaps is not None else load_registered_gap_ids()
     unregistered_open_gaps = find_unregistered_open_gaps(clean_text, reg_gaps)
     inv27_issues = find_inv27_erasure_issues(clean_text, _display_path(path, root))
+    slice_structure_issues = check_slice_structure_and_user_flow(clean_text, path.name)
+    enforce_slice_structure = (path.name not in PRE_UF_SLICES) or require_slice_uf
 
     passed = (
         fences_ok
@@ -1478,6 +1646,7 @@ def check_slice_file(
         and (not missing_sections)
         and (not unregistered_open_gaps)
         and (not inv27_issues)
+        and ((not slice_structure_issues) if enforce_slice_structure else True)
     )
     if not is_legacy:
         passed = (
@@ -1501,6 +1670,8 @@ def check_slice_file(
         'has_valid_test_matrix': has_valid_test_matrix,
         'unregistered_open_gaps': unregistered_open_gaps,
         'inv27_erasure_issues': inv27_issues,
+        'slice_structure_issues': slice_structure_issues,
+        'slice_structure_enforced': enforce_slice_structure,
         'passed': passed,
     }
 
@@ -1768,6 +1939,8 @@ def main() -> int:
     parser.add_argument('--strict-wave5', action='store_true', help='Enforce full Wave 5 cross-wave contract consumer symmetry even before Wave 5 Reviewed promotion.')
     parser.add_argument('--require-user-flow', action='store_true', help='Enforce UF-Mxx-01 + User Flow trace table even on pre-upgrade modules.')
     parser.add_argument('--require-ba-v2', action='store_true', help='Enforce BA v2 practical elements (Complexity, 4.5 Role/Masking, UX/Templates, Cutover) even on pre-upgrade modules.')
+    parser.add_argument('--require-slice-uf', action='store_true', help='Enforce UF-SLxx-01 and contiguous numbered headings even on pre-upgrade slices (e.g., SL01).')
+    parser.add_argument('--write-evidence', action='store_true', help='Write 03-planning/evidence/module-spec-validation.json (default is read-only).')
     parser.add_argument('--transcript', help='Optional explicit transcript JSONL path of THIS session for token telemetry.')
     args = parser.parse_args()
 
@@ -1790,7 +1963,13 @@ def main() -> int:
         elif 'changes' in target.parts or '.agents' in target.parts or target.name == 'CONTRACTS-REGISTRY.md':
             res = check_basic_doc_file(target)
         elif 'slices' in target.parts:
-            res = check_slice_file(target, baseline_sha, strict_all=args.strict_all, registered_gaps=registered_gaps)
+            res = check_slice_file(
+                target,
+                baseline_sha,
+                strict_all=args.strict_all,
+                registered_gaps=registered_gaps,
+                require_slice_uf=args.require_slice_uf,
+            )
         else:
             res = check_module_file(
                 target,
@@ -1829,7 +2008,13 @@ def main() -> int:
         for p in module_files
     ]
     slice_results = [
-        check_slice_file(p, baseline_sha, strict_all=args.strict_all, registered_gaps=registered_gaps)
+        check_slice_file(
+            p,
+            baseline_sha,
+            strict_all=args.strict_all,
+            registered_gaps=registered_gaps,
+            require_slice_uf=args.require_slice_uf,
+        )
         for p in slice_files
     ]
     contract_results = [check_contract_file(p, registered_gaps=registered_gaps) for p in contract_files]
@@ -1848,6 +2033,11 @@ def main() -> int:
         for mod, info in coverage.items()
         if info['status'] == 'partial_id_mentions'
     }
+    slice_structure_warnings = {
+        r['file']: r['slice_structure_issues']
+        for r in slice_results
+        if r.get('slice_structure_issues') and not r.get('slice_structure_enforced', True)
+    }
 
     report = {
         'run_at': datetime.now(timezone.utc).isoformat(),
@@ -1861,6 +2051,7 @@ def main() -> int:
         'skills_checked': len(skill_results),
         'registry_checked': len(registry_results),
         'partial_trace_warnings': partial_modules,
+        'slice_structure_warnings': slice_structure_warnings,
         'cross_doc_consistency': cross_doc_consistency,
         'module_results': module_results,
         'slice_results': slice_results,
@@ -1870,10 +2061,12 @@ def main() -> int:
         'registry_results': registry_results,
         'trace_coverage': coverage,
         'session_token_telemetry': token_telemetry,
+        'evidence_written': args.write_evidence,
         'application_tests': 'Not Run',
     }
     evidence_file = PLANNING / 'evidence' / 'module-spec-validation.json'
-    evidence_file.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    if args.write_evidence:
+        evidence_file.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({
         'all_passed': all_passed,
         'modules_checked': len(module_results),
@@ -1883,8 +2076,10 @@ def main() -> int:
         'skills_checked': len(skill_results),
         'registry_checked': len(registry_results),
         'partial_trace_warnings': partial_modules,
+        'slice_structure_warnings': slice_structure_warnings,
         'cross_doc_consistency': cross_doc_consistency,
         'evidence': str(evidence_file.relative_to(ROOT)),
+        'evidence_written': args.write_evidence,
         'session_token_telemetry': token_telemetry,
         'application_tests': 'Not Run',
     }, ensure_ascii=False, indent=2))

@@ -19,7 +19,7 @@
 - **Core / Industry-Pack Boundary & Capability Closure:** `<Core vs Pack P0/P1/P2; điều kiện capability>`
 - **Read First / Read On Demand:**
   - *Read first:* `INVARIANTS.md`, `INDEX.md`, `GLOSSARY.md`, `CONTRACTS-REGISTRY.md`, `03-planning/waves/WAVE-x-PLAN.md`, `03-planning/modules/Mxx-COMPLETION-PLAN.md`
-  - *Read on demand:* `<Public contracts, ADR-001..009, dải dòng Master v1.9>`
+  - *Read on demand:* `<Public contracts, ADR-001..010, dải dòng Master v2.0>`
 - **Allowed Write Paths:** `Documentation-Only` (`02-specs/modules/Mxx-TEN-MODULE.md`, `02-specs/contracts/Mxx-*.md`; `application_write_scope: null`).
 
 ---

@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-06T01:19:24.450182+00:00",
+  "checked_at": "2026-12-17T15:32:57.794756+00:00",
   "baseline": "2.0",
   "sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "kind": "documentation structural validation only",
@@ -25,9 +25,12 @@
     "readme_hash_current": true,
     "archive_baseline_preserved": true,
     "no_crcrlf": true,
-    "all_reviewed_sections_in_master_and_module": true,
+    "all_reviewed_sections_in_master": true,
+    "m22_module_upgraded_trace_complete": true,
+    "sl09_11_slice_upgraded_trace_complete": true,
     "module_anchor_unique": true
   },
+  "evidence_written": true,
   "application_tests": "Not Run",
   "limitations": [
     "Policy parameters, actual Excel data and physical schema remain unconfirmed.",

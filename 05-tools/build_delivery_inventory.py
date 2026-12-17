@@ -1,12 +1,162 @@
 """Reproducible, conservative inventory. No application code or Master mutations."""
 from pathlib import Path
-import re, json, csv, hashlib, sys
+import os, re, json, csv, hashlib, sys
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.stdout.reconfigure(encoding='utf-8')
 MASTER = ROOT / '00-master' / 'CRM_MASTER_BRD_SRS_HOP_NHAT.md'
 OUT = ROOT / '03-planning'
+
+IGNORED_APP_DIRS = frozenset({
+    '.git',
+    'node_modules',
+    '.turbo',
+    'dist',
+    'playwright-report',
+    'test-results',
+    '__pycache__',
+})
+
+
+def _expand_brace_pattern(pattern: str) -> list[str]:
+    """Expand bash-style brace expressions such as `{a,b,c}` recursively."""
+    m = re.search(r'\{([^{}]+)\}', pattern)
+    if not m:
+        return [pattern]
+    prefix = pattern[:m.start()]
+    suffix = pattern[m.end():]
+    out: list[str] = []
+    for option in m.group(1).split(','):
+        out.extend(_expand_brace_pattern(prefix + option + suffix))
+    return out
+
+
+def _glob_to_regex(glob_pattern: str) -> re.Pattern[str]:
+    """Convert a POSIX glob pattern (`**`, `*`, `?`, `[...]`) to a full-match regex."""
+    i = 0
+    n = len(glob_pattern)
+    parts = ['^']
+    while i < n:
+        ch = glob_pattern[i]
+        if ch == '*':
+            if i + 1 < n and glob_pattern[i + 1] == '*':
+                if i + 2 < n and glob_pattern[i + 2] == '/':
+                    parts.append('(?:.*/)?')
+                    i += 3
+                else:
+                    parts.append('.*')
+                    i += 2
+            else:
+                parts.append('[^/]*')
+                i += 1
+        elif ch == '?':
+            parts.append('[^/]')
+            i += 1
+        elif ch == '[':
+            end = glob_pattern.find(']', i + 1)
+            if end == -1:
+                parts.append(re.escape(ch))
+                i += 1
+            else:
+                parts.append(glob_pattern[i:end + 1])
+                i = end + 1
+        else:
+            parts.append(re.escape(ch))
+            i += 1
+    parts.append('$')
+    return re.compile(''.join(parts))
+
+
+def _compile_scope_matchers(patterns: list[str]) -> list[re.Pattern[str]]:
+    compiled: list[re.Pattern[str]] = []
+    for pat in patterns:
+        for expanded in _expand_brace_pattern(pat.replace('\\', '/')):
+            compiled.append(_glob_to_regex(expanded))
+    return compiled
+
+
+def load_active_task_manifest(root: Path = ROOT) -> dict | None:
+    manifest_path = root / '03-planning' / 'agent' / 'active-task.json'
+    if not manifest_path.is_file():
+        return None
+    try:
+        return json.loads(manifest_path.read_text(encoding='utf-8'))
+    except Exception:
+        return None
+
+
+def extract_authorized_module_ids(manifest: dict | None) -> set[str]:
+    """Extract authorized module IDs (`M14`, `M19`, ...) from `application_write_scope`."""
+    if not manifest:
+        return set()
+    scope = manifest.get('application_write_scope')
+    if not isinstance(scope, list):
+        return set()
+    authorized: set[str] = set()
+    for pat in scope:
+        if not isinstance(pat, str):
+            continue
+        for expanded in _expand_brace_pattern(pat):
+            for m in re.finditer(r'/(?:modules|policy/src)/m(\d{2})(?:/|$)', expanded, re.I):
+                authorized.add(f'M{m.group(1)}')
+            for m in re.finditer(r'/contracts/src/c(\d{2})(?:/|$)', expanded, re.I):
+                authorized.add(f'M{m.group(1)}')
+    return authorized
+
+
+def resolve_module_implementation_status(
+    module_id: str,
+    manifest: dict | None,
+    root: Path = ROOT,
+) -> str:
+    """Resolve honest module-level implementation status from active-task.json + repo state."""
+    scope = manifest.get('application_write_scope') if isinstance(manifest, dict) else None
+    app_root = root / 'crm-monorepo'
+    if not isinstance(scope, list) or not scope or not app_root.is_dir():
+        return 'Not Implemented / repository not established'
+    authorized_mods = extract_authorized_module_ids(manifest)
+    decision_ref = (manifest or {}).get('stage_gate_decision_ref') or 'Stage-Gate'
+    if module_id in authorized_mods:
+        return f'Scoped Implementation In Progress ({decision_ref})'
+    return 'Not Implemented / locked in Documentation-Only'
+
+
+def audit_application_write_scope(root: Path = ROOT, manifest: dict | None = None) -> dict:
+    """Verify every non-build file under crm-monorepo/ matches application_write_scope whitelist."""
+    app_root = root / 'crm-monorepo'
+    if not app_root.is_dir():
+        return {
+            'monorepo_present': False,
+            'files_checked': 0,
+            'out_of_scope_count': 0,
+            'out_of_scope_files': [],
+        }
+    manifest = manifest if manifest is not None else load_active_task_manifest(root)
+    raw_scope = (manifest or {}).get('application_write_scope')
+    patterns = [p for p in raw_scope if isinstance(p, str)] if isinstance(raw_scope, list) else []
+    matchers = _compile_scope_matchers(patterns)
+
+    checked = 0
+    out_of_scope: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(app_root, topdown=True):
+        dirnames[:] = sorted(d for d in dirnames if d not in IGNORED_APP_DIRS)
+        base = Path(dirpath)
+        for name in sorted(filenames):
+            if name.endswith('.tsbuildinfo'):
+                continue
+            p = base / name
+            rel_posix = p.relative_to(root).as_posix()
+            checked += 1
+            if not any(rx.match(rel_posix) for rx in matchers):
+                out_of_scope.append(rel_posix)
+
+    return {
+        'monorepo_present': True,
+        'files_checked': checked,
+        'out_of_scope_count': len(out_of_scope),
+        'out_of_scope_files': out_of_scope[:50],
+    }
 
 PREFIX = r'(?:M\d{2}-(?:AC|F)|UC-H|BR-H|H-NFR|H-T|H-O|UC-P|BR-P|P-NFR|P-T|P-O|UC-W|BR-W|W-F|W-T|W-O|OM-G|ONFR|NFR|FR|BR|UC|(?:CEO|CMO|CX|SEC|WF)-U|SEC|DB|CR|RV|INT|OC|FA|WF|U|O)'
 TOKEN = re.compile(r'(?<![A-Za-z0-9_-])(' + PREFIX + r')(\d{2})(-[A-Z])?(?![A-Za-z0-9_])')
@@ -91,6 +241,7 @@ def main() -> int:
     def save(path, obj):
         (OUT / path).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
+    manifest = load_active_task_manifest(ROOT)
     modules, headings, context = [], [], ''
     for n, line in enumerate(lines, 1):
         if line.startswith('#'):
@@ -107,7 +258,7 @@ def main() -> int:
                 'dependencies_source': cells[4],
                 'priority_source': cells[5],
                 'source_line': n,
-                'implementation_status': 'Not Implemented / repository not established',
+                'implementation_status': resolve_module_implementation_status(m[1], manifest, ROOT),
             })
 
     fr_owner = {}
@@ -421,6 +572,7 @@ def main() -> int:
                 v['owner_basis'],
             ])
 
+    scope_audit = audit_application_write_scope(ROOT, manifest)
     checks = evaluate_inventory_checks(
         version=version,
         modules=modules,
@@ -430,6 +582,7 @@ def main() -> int:
         current_master_sha=hashlib.sha256(MASTER.read_bytes()).hexdigest(),
         lines=lines,
     )
+    checks['application_write_scope_clean'] = scope_audit['out_of_scope_count'] == 0
     summary = {
         'source': str(MASTER),
         'version': version,
@@ -449,6 +602,7 @@ def main() -> int:
             'unnumbered_candidates': len(uncoded),
             'unresolved_shorthand_lines': len(unresolved),
         },
+        'application_scope_audit': scope_audit,
         'checks': checks,
     }
     save('evidence/inventory-validation.json', summary)

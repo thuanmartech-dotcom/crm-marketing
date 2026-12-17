@@ -1,0 +1,166 @@
+name: SL00 Core Kernel & Governance CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'chore/**'
+      - 'feat/**'
+      - 'fix/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: sl00-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-and-tools-verify:
+    name: Docs Governance & 05-tools Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify Master v2.0 baseline sync (dry-run)
+        run: python -B 05-tools/sync_master_baseline.py --dry-run
+
+      - name: Verify delivery plan (read-only)
+        run: python -B 05-tools/verify_delivery_plan.py
+
+      - name: Verify HRM integration trace (read-only)
+        run: python -B 05-tools/verify_hrm_integration.py
+
+      - name: Verify module, slice & contract specs (read-only)
+        run: python -B 05-tools/verify_module_spec.py
+
+      - name: Run 05-tools regression unit tests
+        run: |
+          python -B -m unittest discover -s 05-tools -p "test_*.py" -v
+          python -B -m unittest 05-tools/test_context_integrity.py
+
+  sl00-monorepo-gates:
+    name: SL00 Monorepo Static, Unit & Real PostgreSQL 16 Gates
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_DB: crm_sl00_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: crm_ci_superuser_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d crm_sl00_ci"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NODE_ENV: test
+      PG_TEST_ADMIN_URL: postgresql://postgres:crm_ci_superuser_only@127.0.0.1:5432/crm_sl00_ci
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+
+      - name: Enable Corepack & pnpm 9.15.4
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.4 --activate
+          node -v
+          pnpm -v
+
+      - name: Install crm-monorepo dependencies
+        working-directory: crm-monorepo
+        run: pnpm install --frozen-lockfile
+
+      - name: Gate 1 — SQL Policy Linter (60 SL00 tables, FORCE RLS, 4 groups)
+        working-directory: crm-monorepo
+        run: pnpm lint:sql
+
+      - name: Gate 2 — ESLint Boundaries & Raw pg.Pool Ban (0 warnings)
+        working-directory: crm-monorepo
+        run: pnpm lint:boundaries
+
+      - name: Gate 3 — Dependency Cruiser Architecture Guard
+        working-directory: crm-monorepo
+        run: pnpm lint:deps
+
+      - name: Gate 4 — TypeScript Strict Typecheck & Build
+        working-directory: crm-monorepo
+        run: |
+          pnpm typecheck
+          pnpm build
+
+      - name: Prepare SL00 CI databases (migrate shared-kernel DB + create clean API/Worker DBs)
+        working-directory: crm-monorepo
+        run: |
+          DATABASE_URL="$PG_TEST_ADMIN_URL" pnpm db:migrate
+          pnpm --filter @crm/db-migrations exec node -e "import('pg').then(async ({ default: pg }) => { const c = new pg.Client({ connectionString: process.env.PG_TEST_ADMIN_URL }); await c.connect(); for (const db of ['crm_sl00_api_ci', 'crm_sl00_worker_ci']) { await c.query('DROP DATABASE IF EXISTS ' + db); await c.query('CREATE DATABASE ' + db); } await c.end(); }).catch((e) => { console.error(e); process.exit(1); });"
+
+      - name: Gate 5 — Workspace Unit & Real PG16 Shared-Kernel Tests
+        working-directory: crm-monorepo
+        run: pnpm -r --workspace-concurrency=1 test
+
+      - name: Gate 6 — Real PostgreSQL 16 Integration Suites (db-migrations Testcontainers, API SL00-T01..T12, Worker)
+        working-directory: crm-monorepo
+        run: |
+          pnpm --filter @crm/db-migrations test:db
+          PG_TEST_ADMIN_URL="postgresql://postgres:crm_ci_superuser_only@127.0.0.1:5432/crm_sl00_api_ci" pnpm --filter @crm/api test:db
+          PG_TEST_ADMIN_URL="postgresql://postgres:crm_ci_superuser_only@127.0.0.1:5432/crm_sl00_worker_ci" pnpm --filter @crm/worker test:db
+
+  sl00-pgbouncer-smoke:
+    name: SL00 Docker Compose PostgreSQL 16 + PgBouncer Transaction Mode Smoke
+    runs-on: ubuntu-latest
+    needs: sl00-monorepo-gates
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22 LTS & pnpm
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+
+      - name: Enable Corepack & install dependencies
+        working-directory: crm-monorepo
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.4 --activate
+          pnpm install --frozen-lockfile
+
+      - name: Boot PostgreSQL 16 + PgBouncer (transaction mode) & verify migration + query
+        working-directory: crm-monorepo
+        env:
+          POSTGRES_SUPERUSER_PASSWORD: crm_ci_superuser_only
+          APP_RUNTIME_ROLE_PASSWORD: crm_app_runtime_ci_only
+        run: |
+          docker compose up -d
+          for i in $(seq 1 20); do
+            if docker compose exec -T postgres pg_isready -U postgres -d crm_sl00; then
+              break
+            fi
+            sleep 2
+          done
+          DATABASE_URL="postgresql://postgres:crm_ci_superuser_only@127.0.0.1:5432/crm_sl00" pnpm db:migrate
+          docker compose exec -T postgres psql -U postgres -d crm_sl00 -c "ALTER ROLE app_runtime_role LOGIN PASSWORD 'crm_app_runtime_ci_only';"
+          docker compose exec -T postgres psql -U postgres -d crm_sl00 -c "SELECT count(*) AS sl00_tables FROM information_schema.tables WHERE table_schema = 'public';"
+          docker compose ps
+          pnpm --filter @crm/db-migrations exec node -e "import('pg').then(async ({ default: pg }) => { const c = new pg.Client({ connectionString: 'postgresql://app_runtime_role:crm_app_runtime_ci_only@127.0.0.1:6432/crm_sl00' }); await c.connect(); const r = await c.query('SELECT current_user, current_database()'); console.log(r.rows[0]); await c.end(); }).catch((e) => { console.error(e); process.exit(1); });"
+
+      - name: Teardown Docker Compose stack
+        if: always()
+        working-directory: crm-monorepo
+        run: docker compose down -v

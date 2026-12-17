@@ -216,7 +216,7 @@ def _valid_slice_text(baseline_sha: str) -> str:
 
 Thuộc phạm vi thử nghiệm `[OPEN-GAP: GAP-01]`.
 
-## 3. Luồng Nghiệp vụ Chính
+## 3. Luồng Nghiệp vụ Chính (`UF-SL91-01`)
 
 1. Nạp yêu cầu hợp lệ và xác nhận đầu ra bất biến.
 
@@ -956,6 +956,353 @@ Tóm tắt ngắn.
                     r'Pending\s+Step\s+20b\s+Back-Sync',
                     f'Found stale Pending Step 20b Back-Sync in {md.name}',
                 )
+
+    def test_wave6_step21_zero_module_exemptions_and_m21_m22_symmetry(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        self.assertEqual(vms.LEGACY_EXEMPT_MODULES, set())
+        self.assertEqual(vms.PRE_USER_FLOW_MODULES, set())
+        self.assertEqual(vms.PRE_BA_V2_MODULES, set())
+
+        owned_map = vms.load_owned_ids_by_module()
+        req_funcs = vms.load_required_functions_by_module()
+        for fname in (
+            'M21-PARTNER-BUSINESS-RESULTS.md',
+            'M22-HUMAN-RESOURCES.md',
+        ):
+            res = vms.check_module_file(
+                vms.SPECS / 'modules' / fname,
+                self.baseline_sha,
+                owned_map,
+                known_surface=self.real_surface,
+                required_funcs_map=req_funcs,
+                registered_gaps=self.real_gaps,
+                require_user_flow=True,
+                require_ba_v2=True,
+            )
+            self.assertTrue(res['passed'], f'{fname}: {res}')
+            self.assertTrue(res['has_user_flow'], fname)
+            self.assertTrue(res['has_ba_v2'], fname)
+            self.assertEqual(res['user_flow_issues'], [])
+            self.assertEqual(res['ba_v2_issues'], [])
+
+        for cfname in (
+            'M21-PARTNER-RESULTS-EVENTS.md',
+            'M22-HRM-PAYROLL-EVENTS.md',
+        ):
+            cres = vms.check_contract_file(vms.SPECS / 'contracts' / cfname, registered_gaps=self.real_gaps)
+            self.assertTrue(cres['passed'], f'{cfname}: {cres}')
+
+        original_read_text = Path.read_text
+
+        def stale_wave6_manifest(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave6_specs']['M21'] = 'Not_Started'
+                data['wave6_specs'].pop('C22', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            return txt
+
+        with patch.object(Path, 'read_text', stale_wave6_manifest):
+            res_w6 = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_w6['passed'])
+        self.assertTrue(
+            any('wave6_specs[M21] is Not_Started' in x for x in res_w6['issues']),
+            res_w6['issues'],
+        )
+        self.assertTrue(
+            any('M22-HRM-PAYROLL-EVENTS.md' in x and 'C22' in x for x in res_w6['issues']),
+            res_w6['issues'],
+        )
+
+        def broken_wave6_event(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'M18-METRIC-FACTS-EXPORT.md':
+                return txt.replace(
+                    '`M22.HrPayrollCostSummaryPublished`',
+                    '`M22.HrPayrollCostSummaryPublished`, `M21.NonExistentPartnerEvent`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', broken_wave6_event):
+            sym_w6 = vms._check_cross_contract_symmetry()
+        self.assertTrue(
+            any('M21.NonExistentPartnerEvent' in x for x in sym_w6),
+            sym_w6,
+        )
+
+        # Verify Rule 4d also catches undeclared & unsymmetric hr.*.v1 events mapped to M22 (F-S21-L04).
+        def broken_hr_event(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'M14-PRINCIPAL-ACCESS-DECISION.md':
+                return txt.replace(
+                    '`hr.employment.changed.v1`',
+                    '`hr.employment.changed.v1`, `hr.undeclared_probe.v1`',
+                )
+            if p.name == 'M22-HRM-PAYROLL-EVENTS.md':
+                return txt.replace(
+                    '`M10` *(bật `m22_payroll_run_locked = true`',
+                    '`M99` *(bật `m22_payroll_run_locked = true`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', broken_hr_event):
+            sym_hr = vms._check_cross_contract_symmetry()
+        self.assertTrue(
+            any('hr.undeclared_probe.v1' in x for x in sym_hr),
+            sym_hr,
+        )
+        self.assertTrue(
+            any('hr.payroll.locked.v1' in x and 'M10' in x for x in sym_hr),
+            sym_hr,
+        )
+
+    def test_wave6_step22_zero_slice_exemptions_and_slices_reverse_scan(self) -> None:
+        import json
+        from unittest.mock import patch
+
+        self.assertEqual(vms.LEGACY_EXEMPT_SLICES, set())
+
+        slice_files = sorted((vms.SPECS / 'slices').glob('SL*-*.md'))
+        self.assertEqual(len(slice_files), 11, [p.name for p in slice_files])
+        extracted_keys = [vms._extract_slice_key(p.name) for p in slice_files]
+        self.assertEqual(
+            extracted_keys,
+            ['SL00', 'SL01', 'SL02', 'SL03', 'SL04', 'SL05', 'SL06', 'SL07A', 'SL07B', 'SL08', 'SL09-11'],
+        )
+        for spath in slice_files:
+            res = vms.check_slice_file(
+                spath,
+                self.baseline_sha,
+                strict_all=True,
+                registered_gaps=self.real_gaps,
+            )
+            self.assertTrue(res['passed'], f'{spath.name}: {res}')
+            self.assertEqual(res['bad_links'], [], spath.name)
+            self.assertEqual(res['unregistered_open_gaps'], [], spath.name)
+            self.assertEqual(res['inv27_erasure_issues'], [], spath.name)
+            self.assertTrue(res['no_fake_pass'], spath.name)
+            self.assertTrue(res['has_valid_test_matrix'], spath.name)
+
+        original_read_text = Path.read_text
+
+        def mutated_slice_manifest_and_readme(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave6_specs']['SL08'] = 'Not_Started'
+                data['wave6_specs'].pop('SL09-11', None)
+                data['wave6_specs'].pop('SL07A', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            if p.name == 'README.md' and p.parent.name == '02-specs':
+                return txt.replace('](slices/SL06-WORK-EXTENSION-AUTOMATION-CORE.md)', '](slices/REMOVED.md)')
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_slice_manifest_and_readme):
+            res_sl = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_sl['passed'])
+        self.assertTrue(
+            any('wave6_specs[SL08] is Not_Started' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+        self.assertTrue(
+            any('SL09-11-HRM.md' in x and '(SL09-11)' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+        self.assertTrue(
+            any('SL07A-GROWTH-AI-PILOT.md' in x and '(SL07A)' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+        self.assertTrue(
+            any('slices/SL06-WORK-EXTENSION-AUTOMATION-CORE.md' in x for x in res_sl['issues']),
+            res_sl['issues'],
+        )
+
+        # AUD-22B-H04 probes:
+        # (a) Mutate SL01 status (Reviewed -> Draft) & SL06 status (Reviewed (Conditional) -> Draft) in 02-specs/README.md.
+        def mutated_readme_slice_statuses(p: Path, *args, **kwargs) -> str:
+            txt = original_read_text(p, *args, **kwargs)
+            if p.name == 'README.md' and p.parent.name == '02-specs':
+                txt = txt.replace(
+                    '| **`Reviewed`** *(Nâng cấp `GM-06`',
+                    '| **`Draft`** *(Nâng cấp `GM-06`',
+                )
+                txt = txt.replace(
+                    '| **`Reviewed (Conditional)`** *(Chủ dự án ký duyệt `2026-12-16` theo `DEC-20261216-WAVE6-STEP22-GRILL-ME` — `UF-SL06-01`',
+                    '| **`Draft`** *(Chủ dự án ký duyệt `2026-12-16` theo `DEC-20261216-WAVE6-STEP22-GRILL-ME` — `UF-SL06-01`',
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_readme_slice_statuses):
+            res_st = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_st['passed'])
+        self.assertTrue(
+            any('02-specs/README.md row for SL01 does not report Reviewed' in x for x in res_st['issues']),
+            res_st['issues'],
+        )
+        self.assertTrue(
+            any('02-specs/README.md row for SL06 does not report Reviewed' in x for x in res_st['issues']),
+            res_st['issues'],
+        )
+
+        # (b) Unrecognized slice filename on disk (e.g. SL05b-ROGUE.md) must not be silently skipped.
+        original_glob = Path.glob
+
+        def glob_with_rogue_slice(p: Path, pattern: str):
+            items = list(original_glob(p, pattern))
+            if p.name == 'slices' and pattern == 'SL*-*.md':
+                items.append(p / 'SL05b-ROGUE.md')
+            return iter(items)
+
+        with patch.object(Path, 'glob', glob_with_rogue_slice):
+            res_rogue = vms.check_cross_doc_consistency(self.baseline_sha)
+        self.assertFalse(res_rogue['passed'])
+        self.assertTrue(
+            any('Unrecognized slice filename on disk: SL05b-ROGUE.md' in x for x in res_rogue['issues']),
+            res_rogue['issues'],
+        )
+
+        # (c) verify_hrm_integration.has_fake_pass_cell must catch markdown-wrapped Pass/Passed/Verified.
+        import verify_hrm_integration as vhi
+
+        self.assertTrue(vhi.has_fake_pass_cell('| H-T01 | Test | `Pass` |'))
+        self.assertTrue(vhi.has_fake_pass_cell('| H-T02 | Test | **Verified** |'))
+        self.assertTrue(vhi.has_fake_pass_cell('| H-T03 | Test | _Passed_ |'))
+        self.assertFalse(vhi.has_fake_pass_cell('| H-T04 | Test | `Not Run` |'))
+
+    def test_rolling_wave_stage_gate_application_write_scope_controls(self) -> None:
+        # 1. Documentation-Only (application_write_scope: null) stays valid without stage_gate_decision_ref.
+        self.assertEqual(vms._validate_application_write_scope({'application_write_scope': None}), [])
+
+        # 2. Signed SL00 Stage-Gate in live repo passes.
+        live_manifest = vms.json.loads((vms.PLANNING / 'agent' / 'active-task.json').read_text(encoding='utf-8'))
+        self.assertEqual(vms._validate_application_write_scope(live_manifest), [])
+
+        # 3. Non-null application_write_scope WITHOUT stage_gate_decision_ref MUST fail.
+        missing_ref = {
+            'application_write_scope': ['crm-monorepo/package.json'],
+        }
+        issues_missing = vms._validate_application_write_scope(missing_ref)
+        self.assertTrue(any('stage_gate_decision_ref is missing' in x for x in issues_missing), issues_missing)
+
+        # 4. Unrestricted wildcard or out-of-monorepo path MUST fail.
+        bad_scope = {
+            'stage_gate_decision_ref': 'DEC-20261216-STAGE-GATE-SL00',
+            'application_write_scope': ['crm-monorepo/**', '02-specs/**'],
+        }
+        issues_wild = vms._validate_application_write_scope(bad_scope)
+        self.assertTrue(any('unrestricted wildcard' in x for x in issues_wild), issues_wild)
+        self.assertTrue(any('must be scoped under crm-monorepo/' in x for x in issues_wild), issues_wild)
+
+        # 5. Reference to an unsigned gate dossier MUST fail.
+        with tempfile.TemporaryDirectory() as td:
+            gates_dir = Path(td)
+            (gates_dir / 'SL00-STAGE-GATE-20261216.md').write_text(
+                "| **Quyết định Stage-Gate `SL00`** | `[ ]` **PHÊ DUYỆT `GO_FOR_SCOPED_IMPLEMENTATION`** |\n"
+                "| **Mã Quyết định (`decision_ref`)** | `DEC-20261216-STAGE-GATE-SL00` |\n"
+                "| **Người Phê duyệt & Ngày ký** | Chủ dự án: ________________________ • Ngày: `____-__-__` |\n",
+                encoding='utf-8',
+            )
+            issues_unsigned = vms._validate_application_write_scope(
+                {
+                    'stage_gate_decision_ref': 'DEC-20261216-STAGE-GATE-SL00',
+                    'application_write_scope': ['crm-monorepo/package.json'],
+                },
+                gates_dir=gates_dir,
+            )
+            self.assertTrue(any('does not have a checked [x]' in x for x in issues_unsigned), issues_unsigned)
+            self.assertTrue(any('unsigned Project Owner' in x for x in issues_unsigned), issues_unsigned)
+
+        # 6. Reference to HOLD_IN_DOCS_ONLY gate (SL01) MUST fail if trying to unlock code.
+        issues_hold = vms._validate_application_write_scope(
+            {
+                'stage_gate_decision_ref': 'DEC-20261216-STAGE-GATE-SL01-HOLD',
+                'application_write_scope': ['crm-monorepo/apps/api/src/modules/m16/**'],
+            }
+        )
+        self.assertTrue(any('does not match' in x or 'does not have a checked [x]' in x for x in issues_hold), issues_hold)
+
+    def test_slice_structure_and_user_flow_checks(self) -> None:
+        sl01_path = vms.SPECS / 'slices' / 'SL01-INTERNAL-WORK.md'
+        res_default = vms.check_slice_file(sl01_path, self.baseline_sha, registered_gaps=self.real_gaps)
+        self.assertTrue(res_default['passed'])
+        self.assertFalse(res_default['slice_structure_enforced'])
+        self.assertIn('missing_slice_user_flow:UF-SL01-01', res_default['slice_structure_issues'])
+        self.assertTrue(
+            any(x.startswith('non_contiguous_slice_headings:') for x in res_default['slice_structure_issues']),
+            res_default['slice_structure_issues'],
+        )
+
+        res_strict = vms.check_slice_file(
+            sl01_path, self.baseline_sha, registered_gaps=self.real_gaps, require_slice_uf=True
+        )
+        self.assertFalse(res_strict['passed'])
+        self.assertTrue(res_strict['slice_structure_enforced'])
+
+        # Any non-exempt slice (e.g. SL02 copy missing UF-SL02-01 or skipping heading) MUST fail by default.
+        with tempfile.TemporaryDirectory() as td:
+            bad_slice = Path(td) / 'SL02-TEST-SLICE.md'
+            bad_slice.write_text(
+                f"# SL02 — Test\n\n## 1. Manifest\n\n- Baseline: `{self.baseline_sha}`\n"
+                "- **Status:** `Reviewed`\n- **Approved_Scope:** Test\n- **Approved_By:** Owner\n"
+                "- **Decision_Ref:** DEC-TEST\n- **Approved_At:** 2026-12-17\n\n"
+                "## 2. Phạm vi\n\nScope.\n\n## 4. Luồng\n\nMissing UF and skipped heading 3.\n\n"
+                "## 5. Test\n\n| Test | Status |\n|---|---|\n| T1 | Not Run |\n\n"
+                "## 6. Danh sách Gate\n\nGate.\n",
+                encoding='utf-8',
+            )
+            res_bad = vms.check_slice_file(bad_slice, self.baseline_sha, registered_gaps=self.real_gaps, root=Path(td))
+            self.assertFalse(res_bad['passed'])
+            self.assertIn('missing_slice_user_flow:UF-SL02-01', res_bad['slice_structure_issues'])
+            self.assertIn('non_contiguous_slice_headings:[1, 2, 4, 5, 6]', res_bad['slice_structure_issues'])
+
+    def test_verify_delivery_plan_scans_custom_dirs_and_is_readonly_by_default(self) -> None:
+        import verify_delivery_plan as vdp
+
+        with tempfile.TemporaryDirectory() as td:
+            td_root = Path(td)
+            (td_root / 'docs').mkdir()
+            orphan = td_root / 'docs' / 'orphan.md'
+            orphan.write_text('# Orphan\n', encoding='utf-8')
+            (td_root / '99-archive').mkdir()
+            (td_root / '99-archive' / 'old.md').write_text('# Old\n', encoding='utf-8')
+            found = [p.relative_to(td_root).as_posix() for p in vdp.collect_active_markdown_files(td_root)]
+            self.assertIn('docs/orphan.md', found)
+            self.assertNotIn('99-archive/old.md', found)
+
+        ev_path = vms.PLANNING / 'evidence' / 'package-validation.json'
+        before = ev_path.read_bytes()
+        res = vdp.run_validation(write_evidence=False)
+        self.assertTrue(all(res['checks'].values()), res)
+        self.assertFalse(res['evidence_written'])
+        self.assertEqual(ev_path.read_bytes(), before)
+
+    def test_inventory_module_status_and_scope_audit(self) -> None:
+        import build_delivery_inventory as bdi
+
+        manifest = bdi.load_active_task_manifest(vms.ROOT)
+        self.assertIsNotNone(manifest)
+        self.assertIn('Scoped Implementation In Progress', bdi.resolve_module_implementation_status('M14', manifest, vms.ROOT))
+        self.assertIn('Scoped Implementation In Progress', bdi.resolve_module_implementation_status('M23', manifest, vms.ROOT))
+        self.assertIn('Documentation-Only', bdi.resolve_module_implementation_status('M16', manifest, vms.ROOT))
+
+        real_audit = bdi.audit_application_write_scope(vms.ROOT, manifest)
+        self.assertTrue(real_audit['monorepo_present'])
+        self.assertEqual(real_audit['out_of_scope_count'], 0, real_audit['out_of_scope_files'])
+
+        with tempfile.TemporaryDirectory() as td:
+            td_root = Path(td)
+            ok_file = td_root / 'crm-monorepo' / 'apps' / 'api' / 'src' / 'modules' / 'm14' / 'ok.ts'
+            bad_file = td_root / 'crm-monorepo' / 'apps' / 'api' / 'src' / 'modules' / 'm16' / 'forbidden.ts'
+            ok_file.parent.mkdir(parents=True, exist_ok=True)
+            bad_file.parent.mkdir(parents=True, exist_ok=True)
+            ok_file.write_text('// ok\n', encoding='utf-8')
+            bad_file.write_text('// forbidden SL01\n', encoding='utf-8')
+            tmp_audit = bdi.audit_application_write_scope(td_root, manifest)
+            self.assertEqual(tmp_audit['out_of_scope_count'], 1)
+            self.assertEqual(tmp_audit['out_of_scope_files'], ['crm-monorepo/apps/api/src/modules/m16/forbidden.ts'])
 
 
 if __name__ == '__main__':

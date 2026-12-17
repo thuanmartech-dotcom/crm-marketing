@@ -7,7 +7,7 @@
     "dependencies_source": "M02/M03/M08/M11/M20",
     "priority_source": "P0 hồ sơ/identity; phân nhóm nâng cao P1",
     "source_line": 385,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M02",
@@ -17,7 +17,7 @@
     "dependencies_source": "M01/M03/M07/M18",
     "priority_source": "P0",
     "source_line": 386,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M03",
@@ -27,7 +27,7 @@
     "dependencies_source": "M01/M02/M11/M19/M20",
     "priority_source": "P0 một kênh đủ quyền; mở rộng sau pilot",
     "source_line": 387,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M04",
@@ -37,7 +37,7 @@
     "dependencies_source": "M02/M03/M08/M11/M20",
     "priority_source": "P0 nhắc việc đơn giản; engine P1",
     "source_line": 388,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M05",
@@ -47,7 +47,7 @@
     "dependencies_source": "M01/M09/M10/M20",
     "priority_source": "Referral P1; điểm/Mini App P2",
     "source_line": 389,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M06",
@@ -57,7 +57,7 @@
     "dependencies_source": "M01/M02/M03/M07/M20",
     "priority_source": "P1 trợ lý; tự hành P2; guard trước bật",
     "source_line": 390,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M07",
@@ -67,7 +67,7 @@
     "dependencies_source": "M02/M08/M16/M17",
     "priority_source": "P0",
     "source_line": 391,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M08",
@@ -77,7 +77,7 @@
     "dependencies_source": "M07/M09/M13/M16/M11",
     "priority_source": "P0; không tự gia hạn bằng timer",
     "source_line": 392,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M09",
@@ -87,7 +87,7 @@
     "dependencies_source": "M08/M10/M17/M18",
     "priority_source": "P0 nhập/đối soát thủ công; API ERP/bank P1",
     "source_line": 393,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M10",
@@ -97,7 +97,7 @@
     "dependencies_source": "M02/M05/M09",
     "priority_source": "Chỉ tính/chi khi policy đủ; không có thì PendingPolicy",
     "source_line": 394,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M11",
@@ -107,7 +107,7 @@
     "dependencies_source": "M03/M08/M09/M12/M16",
     "priority_source": "P0",
     "source_line": 395,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M12",
@@ -117,7 +117,7 @@
     "dependencies_source": "M08/M11/M15/M18",
     "priority_source": "P0 recovery; khảo sát tự động P1",
     "source_line": 396,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M13",
@@ -127,7 +127,7 @@
     "dependencies_source": "M02/M08/M16",
     "priority_source": "P0 lịch đơn giản; resource theo nhu cầu; GPS P2",
     "source_line": 397,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M14",
@@ -137,7 +137,7 @@
     "dependencies_source": "Tất cả module; đặc biệt M09/M20",
     "priority_source": "P0 phân quyền; hai nhánh khi có vận hành thật; payroll thuộc M22 HR-C",
     "source_line": 398,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Scoped Implementation In Progress (DEC-20261216-STAGE-GATE-SL00)"
   },
   {
     "id": "M15",
@@ -147,7 +147,7 @@
     "dependencies_source": "M07/M16/M17/M18/M12",
     "priority_source": "P0 brief và gate khi launch; editor/experiment nâng cao sau",
     "source_line": 399,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M16",
@@ -157,7 +157,7 @@
     "dependencies_source": "M02/M03/M04/M08/M11/M13/M14/M15/M17/M18",
     "priority_source": "P0 Task Core, My Work/Team Board, delivery; P1 effort/capacity/Gantt/portfolio nâng cao; P2 OKR/AI nâng cao",
     "source_line": 400,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M17",
@@ -167,7 +167,7 @@
     "dependencies_source": "M07/M09/M15/M16/M18",
     "priority_source": "Cơ bản khi có chi phí/media; forecast nâng cao P1",
     "source_line": 401,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M18",
@@ -177,7 +177,7 @@
     "dependencies_source": "Nhận dữ kiện có quyền từ các module",
     "priority_source": "P0 số liệu lõi; attribution nâng cao P1/P2",
     "source_line": 402,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M19",
@@ -187,7 +187,7 @@
     "dependencies_source": "M03/M09/M18/M20",
     "priority_source": "P0 một nguồn/kênh; connector khác theo quyền thực tế",
     "source_line": 403,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Scoped Implementation In Progress (DEC-20261216-STAGE-GATE-SL00)"
   },
   {
     "id": "M20",
@@ -197,7 +197,7 @@
     "dependencies_source": "Tất cả module xử lý dữ liệu cá nhân",
     "priority_source": "Kiểm soát P0 từ ngày đầu; không đợi có engine riêng",
     "source_line": 404,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Scoped Implementation In Progress (DEC-20261216-STAGE-GATE-SL00)"
   },
   {
     "id": "M21",
@@ -207,7 +207,7 @@
     "dependencies_source": "M08/M14/M16/M18/M19/M20",
     "priority_source": "P0 NONE/SUMMARY/FILE và controls; API_READ/detail P1 theo quyền; không thay OMS đối tác",
     "source_line": 405,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M22",
@@ -217,7 +217,7 @@
     "dependencies_source": "M10/M14/M16/M18/M19/M20; M09 thanh toán theo adapter",
     "priority_source": "HR-A hồ sơ/phép/công cơ bản; HR-B ca/OT; HR-C payroll sau gate; không kéo toàn bộ vào P0 CRM",
     "source_line": 406,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Not Implemented / locked in Documentation-Only"
   },
   {
     "id": "M23",
@@ -227,7 +227,7 @@
     "dependencies_source": "Tất cả module M01 đến M24; trọng tâm M14, M18, M19, M20, M24",
     "priority_source": "P0 bảo mật, ma trận duyệt, lịch chuẩn, kho tài sản và outbox nội bộ; DLP và xoay khóa nâng cao P1",
     "source_line": 4873,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Scoped Implementation In Progress (DEC-20261216-STAGE-GATE-SL00)"
   },
   {
     "id": "M24",
@@ -237,6 +237,6 @@
     "dependencies_source": "M01 đến M03, M14, M16, M18, M19, M20, M23",
     "priority_source": "P0 cô lập 3 làn hàng đợi, đồng bộ phiên bản quyền, Ctrl+K và Split-View; thao tác hàng loạt có chạy thử và lưu trữ lạnh P1",
     "source_line": 4874,
-    "implementation_status": "Not Implemented / repository not established"
+    "implementation_status": "Scoped Implementation In Progress (DEC-20261216-STAGE-GATE-SL00)"
   }
 ]

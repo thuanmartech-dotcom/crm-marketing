@@ -1,0 +1,34 @@
+{
+  "name": "crm-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint .",
+    "lint:boundaries": "eslint . --max-warnings 0",
+    "lint:deps": "depcruise --config .dependency-cruiser.cjs apps packages",
+    "lint:sql": "pnpm --filter @crm/db-migrations lint:sql",
+    "test": "turbo run test",
+    "test:db": "pnpm --filter @crm/db-migrations test:db && pnpm --filter @crm/api test:db && pnpm --filter @crm/worker test:db",
+    "db:migrate": "pnpm --filter @crm/db-migrations db:migrate",
+    "db:codegen": "pnpm --filter @crm/db-migrations db:codegen"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "dependency-cruiser": "^16.10.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-boundaries": "^5.0.1",
+    "globals": "^16.0.0",
+    "tsx": "^4.19.3",
+    "turbo": "^2.4.4",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}

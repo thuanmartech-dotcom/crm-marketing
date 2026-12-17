@@ -1,377 +1,902 @@
-# M21 — Kết quả kinh doanh đối tác và chia sẻ dữ liệu theo mức
+# ĐẶC TẢ MODULE M21 — KẾT QUẢ KINH DOANH ĐỐI TÁC VÀ CHIA SẺ DỮ LIỆU THEO MỨC (`M21-F01..14`)
 
-CR-PARTNER-RESULTS-20261018. Baseline đích Master 1.8; ngày 18/10/2026. Đây là bản đặc tả triển khai dẫn xuất từ các mục Master ghi dưới đây; Master là nguồn nghiệp vụ chuẩn. Trạng thái: đặc tả thiết kế đã tích hợp theo yêu cầu chủ dự án, chưa có code/DDL/provider/UAT đã chạy. Hash baseline được đồng bộ trong manifest/registry.
-
-Owner nghiệp vụ: Account/Client Services owner; reviewer số liệu: Analytics/Finance theo chỉ số; owner kỹ thuật: Integration/Data lead. Các chức danh là trách nhiệm cần chỉ định người, không phải đã có nhân sự nhận việc. Read first: ../../01-architecture/INVARIANTS.md, ../../01-architecture/INDEX.md và các nguồn Master; đọc M08/M14/M18/M19/M20/M16 khi liên quan. Write scope ứng dụng chỉ xác định sau chọn repo/stack; không cấp quyền sửa toàn bộ migrations mặc định.
-
-<!-- MASTER:3.15 -->
 <a id="module-m21"></a>
 
-### 3.15 FR41 / M21 — Kết quả kinh doanh đối tác và chia sẻ dữ liệu theo mức
+> Đặc tả triển khai chuẩn hóa cho `02-specs/modules/M21-PARTNER-BUSINESS-RESULTS.md` (`Documentation-Only`, Wave 6 Bước 21 — `DEC-20261206-STEP21-CLARIFY-GATE`). Mọi trạng thái kiểm thử phần mềm ứng dụng CRM giữ nguyên `Not Run`; tuyệt đối không tự diễn giải tài liệu thiết kế thành chứng nhận quyền API Pancake hay bằng chứng chạy thật (`INV-16`, `BR-P20`).
 
-#### 3.15.1 Mục tiêu, dữ kiện và ranh giới
+---
 
-**FR41 Kết quả kinh doanh đối tác:** quản lý mức dữ liệu được chia sẻ, thu nhận kết quả có nguồn, đối soát và phát hành báo cáo dịch vụ; đối tác không cấp API vẫn dùng được quy trình. M21 sở hữu data-sharing profile, source coverage, import/attestation/reconciliation/report snapshot; M19 sở hữu connection/credential/delivery, M18 sở hữu định nghĩa metric, M14/M20 kiểm quyền/mục đích và M16 sở hữu task ngoại lệ.
+## 1. Manifest
 
-Lead B2C chưa phân loại là lead của chính công ty chủ dự án, chưa phải khách đã mua; thuộc AGENCY workspace/M02 và đo conversion sau khi có outcome thật. Đơn TikTok Shop/Shopee/Facebook là đơn của đối tác dùng dịch vụ qua công ty; đối tác đang dùng Pancake. Dữ kiện volume cũ 100 lead/50 khách không còn là baseline hiện hành. Chuỗi “500–100” và “2000–5000 ngàn đơn” chưa được chuẩn hóa hoàn toàn; kịch bản tham chiếu tạm là 2.000–5.000 đơn/tháng, chưa rõ mỗi đối tác hay tổng. Không nhân thêm 1.000, không chốt 500–1.000 lead hoặc conversion khi chưa xác nhận.
+- **Module Code & Name:** `M21` — Kết quả kinh doanh đối tác và chia sẻ dữ liệu theo mức (`FR41`, `M21-F01..14`)
+- **Wave & Step:** `Wave 6 — Bước 21` *(Nâng chuẩn khuôn mẫu `MODULE-SPEC.md` v2, ban hành Public Contract `C21`, đồng bộ Master `v2.0` & gỡ sạch 3 tập miễn trừ `LEGACY_EXEMPT_MODULES`, `PRE_USER_FLOW_MODULES`, `PRE_BA_V2_MODULES`)*
+- **Baseline:** [CRM_MASTER_BRD_SRS_HOP_NHAT.md](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`Master v2.0`, `4.994` dòng, `SHA-256: 519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448`) — Mục `2.6` (`L270–275`), `3.15` (`FR41`, `M21-F01..14`, `BR-P01..20` `L1810–1973`), `4.24` (`UC-P01..10` `L2443–2459`), `5.21` (`ENTITY-L2968..2979`, `CONTRACT-L2991..3009` `L2962–3017`), `6.7` (`L3226–3242`), `7.8` (`P-NFR01..08` `L3340–3354`), `8.6` (`L3457–3470`), `9.17` (`P-T01..40` `L3933–3985`), `A.8` (`P-O01..08` `L4238–4254`), `Phụ lục I` (`L4851–4863`), `Phụ lục J` (`MDQ-01/02/03/04/06/17/24` `L4862–4994`)
+- **Status:** `Reviewed (Conditional)` *(Đã ký duyệt phiên `/grill-me` Wave 6 Bước 21 ngày `2026-12-06` theo `DEC-20261206-WAVE6-STEP21-GRILL-ME` & `OWNER-SIGNOFF-WAVE6-STEP21-REVIEWED-20261206` — toàn bộ tham số chính sách `P-O01..08` & cờ `XLSX/API_READ/Order Drill-down/Auto-Exception` khóa `Fail-Closed` trên `M23.Policy_Versions = DRAFT` chờ [wave6-partner-hrm-questionnaire-20261206.md](../../03-planning/gates/wave6-partner-hrm-questionnaire-20261206.md); mọi thay đổi phát sinh sau mốc này bắt buộc qua `OpenSpec CR-*`; giữ nguyên `Documentation-Only`, `application_tests: Not Run`)*
+- **Approved_Scope:** `Schema, Contract & Architecture Reviewed (Conditional — P-O01..08 & SL08 P0 MVP Thin-Slice NONE+SUMMARY+FILE CSV Fail-Closed pending wave6-partner-hrm-questionnaire-20261206.md & Luong C v5)`
+- **Approved_By:** `Chủ dự án (Project Owner)`
+- **Decision_Ref:** `DEC-20261206-WAVE6-STEP21-GRILL-ME; OWNER-SIGNOFF-WAVE6-STEP21-REVIEWED-20261206; DEC-20261206-STEP21-CLARIFY-GATE (A1..A4); CR-PARTNER-RESULTS-20261018; CR-20261206-MASTER-V2-SYNC (MDQ-01, MDQ-02, MDQ-03, MDQ-04, MDQ-06, MDQ-17, MDQ-24); ADR-002..007, ADR-009, ADR-010; INV-01..28`
+- **Approved_At:** `2026-12-06`
+- **Implementation_Complexity:** `XL` *(Miền tích hợp đa chế độ chia sẻ đối tác có rủi ro cao về trộn grain Scope 4 với Agency, rò rỉ dữ liệu liên đối tác, cộng trùng nguồn và bất định tài khoản Pancake — áp dụng phương án cắt gọn `MVP Thin-Slice P0` cho `SL08`: triển khai trọn bộ lõi `P0` gồm `NONE + SUMMARY + FILE (CSV)` cùng controls phân quyền `M14`/`M20`, bất biến snapshot, đối soát và audit trên cụm PostgreSQL hiện hữu; **hoãn toàn bộ `API_READ` (`M21-F06`) và `Order Drill-down P1` (`M21-F11`)** cho tới sau khi hoàn tất PoC quyền tài khoản Pancake `P-O03` / `GAP-M19-10` và phê duyệt DPA `O06` / `GAP-M08-03`; tuyệt đối không mở rộng thành OMS/tồn kho đối tác)*
+- **Domain Owner & Roles:** `Account / Client Services Owner` (chủ sở hữu nghiệp vụ hồ sơ chia sẻ & dịch vụ đối tác), `Analytics / Finance Reviewer` (duyệt từ điển chỉ số, đối soát & báo cáo), `Data Steward` (mapping namespace/status & crosswalk), `Integration / Data Lead` (vận hành `FILE`/`API_READ` & kiểm soát kết nối `M19`), `Privacy / Data Owner` (mục đích xử lý, retention, hold, revoke & erasure `M20`), `Partner Reporter / Approver (PORTAL_CLIENT)` (khai báo/xác nhận số liệu tổng hợp & xem báo cáo được cấp quyền trong `CLIENT` workspace)
+- **Owned Entities (`12` bảng chuẩn `ADR-004` — `1 bảng = 1 dòng`):**
+  1. `6` bảng **`Nhóm A`** (`12` cột chuẩn `ADR-004` + `6-GUC FORCE RLS`): `Partner_Data_Profiles` (`ENTITY-L2968`), `Partner_Source_Bindings` (`ENTITY-L2969`), `Partner_Import_Batches` (`ENTITY-L2971`), `Partner_Order_Identity_Links` (`ENTITY-L2975`), `Partner_Reconciliation_Cases` (`ENTITY-L2976`), `Partner_Exception_Cases` (`ENTITY-L2979`).
+  2. `3` bảng **`Nhóm A` Content-Immutable / Scrubbable (`INV-27`)**: `Partner_Dataset_Versions` (`ENTITY-L2973`), `Partner_Order_Snapshots` (`ENTITY-L2974`), `Partner_Report_Snapshots` (`ENTITY-L2978`) — mang đầy đủ `content_sha256` gốc bất biến, `redacted_content_sha256`, `redacted_deletion_ledger_ids[]`, `pending_erasure_ledger_ids[]`, `active_legal_hold_ids[]`.
+  3. `3` bảng **`Nhóm C` Append-Only (`Redact-Before-Insert`)**: `Partner_Metric_Observations` (`ENTITY-L2970`), `Partner_Import_Row_Errors` (`ENTITY-L2972`), `Partner_Attribution_Links` (`ENTITY-L2977`).
+- **Owned Commands / Queries / Events (`C21`):**
+  - Public Contract: [M21-PARTNER-RESULTS-EVENTS.md](../contracts/M21-PARTNER-RESULTS-EVENTS.md) (`C21`, `CONTRACT-M21-PARTNER-RESULTS-v1.0`, `SemVer 1.0.0`): `2` cổng công khai (`C21-P01 QueryAuthorizedPartnerCoverageAndMode` RO, `C21-P02 ListAndTransferOpenPartnerOwnership` RW cho `M14-F06`), `19` API endpoints `/v1/partner-*` (`CONTRACT-L2991..L3009`).
+  - `5` Published Events (`M23-F12` `Lane 2`): `M21.PartnerDatasetCommitted`, `M21.PartnerDataCoverageChanged`, `M21.PartnerSharingRevoked`, `M21.PartnerReportPublished`, `M21.PartnerExceptionOpened`.
+  - `20` Subscribed Events khớp `1:1` từ `8` hợp đồng nguồn (`C14`, `C16`, `C17`, `C18`, `C19`, `C20`, `C23`, `C24`).
+- **Consumers & Public Contract Links:** [C21](../contracts/M21-PARTNER-RESULTS-EVENTS.md), [C08](../contracts/M08-START-AUTHORIZATION.md), [C14](../contracts/M14-PRINCIPAL-ACCESS-DECISION.md), [C15](../contracts/M15-CAMPAIGN-LAUNCH-EVENTS.md), [C16](../contracts/M16-TASK-CORE-COMMANDS.md), [C17](../contracts/M17-MEDIA-FUNDING-EVENTS.md), [C18](../contracts/M18-METRIC-FACTS-EXPORT.md), [C19](../contracts/M19-DURABLE-INGEST-OUTBOX.md), [C20](../contracts/M20-SUPPRESSION-PRIVACY-GATE.md), [C23](../contracts/M23-PLATFORM-GOVERNANCE-OUTBOX.md), [C24](../contracts/M24-PRODUCTIVITY-CACHE-QUEUE.md), cùng lát cắt [SL08-PARTNER-RESULTS.md](../slices/SL08-PARTNER-RESULTS.md).
+- **Core / Industry-Pack Boundary & Capability Closure:** Phần lõi `SL08 P0` gồm `NONE`, `SUMMARY`, `FILE (CSV)`, đối soát, báo cáo snapshot, quản trị thu hồi/lưu giữ và kiểm định export (`ENABLE_M21_CORE_P0`, `ENABLE_M21_FILE_IMPORT_P0`, `ENABLE_M21_EXCEPTION_TASK_P0`) hoạt động hoàn toàn độc lập không cần tài khoản API Pancake (`BR-P20`, `INV-17`). Định dạng `XLSX` (`ENABLE_M21_FILE_XLSX_P0`), `API_READ` (`ENABLE_M21_API_READ_P1` — `M21-F06`) và `Order Drill-down` (`ENABLE_M21_ORDER_DRILLDOWN_P1` — `M21-F11`) bị khóa `OFF` mặc định và trả `422 CAPABILITY_DISABLED` thống nhất trên UI, API, worker và export cho tới khi hoàn tất PoC & điều kiện pháp lý (`P-O03`, `GAP-M19-10`, `GAP-M08-03`).
+- **Read First:** [INVARIANTS.md](../../01-architecture/INVARIANTS.md), [INDEX.md](../../01-architecture/INDEX.md), [GLOSSARY.md](../../01-architecture/GLOSSARY.md), [UX-IA-DESIGN-SYSTEM.md](../../01-architecture/UX-IA-DESIGN-SYSTEM.md), [ADR-002](../../01-architecture/decisions/ADR-002-ORG-ISOLATION-RLS-AND-SCOPE-FILTER.md), [ADR-003](../../01-architecture/decisions/ADR-003-PERMISSION-VERSION-CACHE-AND-MODE-GOVERNANCE.md), [ADR-004](../../01-architecture/decisions/ADR-004-SHARED-PLATFORM-TABLES-AND-BASE-SCHEMA.md), [ADR-005](../../01-architecture/decisions/ADR-005-DUAL-OUTBOX-3LANE-ISOLATION-AND-VAULT.md), [ADR-006](../../01-architecture/decisions/ADR-006-DOWNLOAD-GATEWAY-REMOTE-FETCH-AND-AI-GATEWAY.md), [ADR-007](../../01-architecture/decisions/ADR-007-PRIVACY-CANONICAL-HASH-LEGAL-HOLD-AND-DR-FENCE.md), [ADR-009](../../01-architecture/decisions/ADR-009-M16-WORK-PROJECTS-TASK-CORE-BOUNDARIES.md), [ADR-010](../../01-architecture/decisions/ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md), [CONTRACTS-REGISTRY.md](../CONTRACTS-REGISTRY.md), [GAPS.md](../../03-planning/GAPS.md)
+- **Read On Demand:** [SL08-PARTNER-RESULTS.md](../slices/SL08-PARTNER-RESULTS.md), [C01](../contracts/M01-IDENTITY-PROFILE-EVENTS.md), [C02](../contracts/M02-DEAL-WON-HANDOFF.md), [C04](../contracts/M04-JOURNEY-ARBITRATION-EVENTS.md), [C07](../contracts/M07-QUOTE-COMMITMENT.md)
+- **Allowed Write Paths:** `Documentation-Only` (`02-specs/modules/M21-PARTNER-BUSINESS-RESULTS.md`, `02-specs/contracts/M21-PARTNER-RESULTS-EVENTS.md`; `application_write_scope: null`).
 
-M21 phục vụ quyết định: chiến dịch nào cần kiểm lại, thiếu dữ liệu ở đâu, đối tác cần bổ sung bằng chứng gì, kết quả báo cáo đã được xác nhận đến mức nào. Không tự điều hành tồn kho, fulfillment, refund hoặc gửi tin cho người mua; các thao tác đó cần change request riêng nếu hợp đồng sau này giao trách nhiệm. Không tạo Contact cho mọi order; aggregate-only không đòi PII hoặc cấp API.
+---
 
-Ba lớp dữ liệu: AGENCY Account/Contract/agency receivable; CLIENT workspace kết quả của đối tác; published report summary sang account team qua bridge/grant rõ. Shop không mặc định là tenant/branch; một CLIENT workspace có thể có nhiều shop cùng controller/scope, nhưng không gộp đối tác khác vì dùng chung Pancake. Link báo cáo không tự cấp đọc raw orders hoặc agency finance.
+## 2. Requirement trace
 
-Đầu ra P0 của module gồm profile, NONE/SUMMARY/FILE, metric dictionary/mapping cơ bản, provenance, approval/correction, quyền, report và audit. API_READ và order drill-down P1 sau PoC; có thể đưa vào release sớm bằng CR đủ quyền/capability. Không dùng nhãn P1 để hoãn controls khi API đã bật. Task ngoại lệ bật khi có owner/rule; không phải một task cho mỗi đơn.
+Bảng chuẩn `9` cột dưới đây phủ **100% (`101/101`) ID** có `owner == M21` trong `03-planning/trace/requirements.json` (`FR41`, `M21-F01..14`, `BR-P01..20`, `UC-P01..10`, `P-NFR01..08`, `P-O01..08`, `P-T01..40`), cộng `7` ID `missing_owner` liên quan trực tiếp (`CEO-U26`, `CMO-U22`, `CR04`, `INT18`, `OC09`, `U08`, `U18`) cùng `12` thực thể `ENTITY-L2968..L2979` và `19` endpoint `CONTRACT-L2991..L3009`.
 
-#### 3.15.2 Mức chia sẻ và trạng thái độc lập
+| ID nguồn | Source anchor/line | Ý nghĩa | Owner/consumer | Hành vi / Contract | Priority | Applicability | Test | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| `FR41` | `Master 3.15#L1810-L1823` | Quản lý mức chia sẻ dữ liệu đối tác (`NONE/SUMMARY/FILE/API_READ`), thu nhận có nguồn, đối soát và báo cáo dịch vụ bất biến không phụ thuộc API đối tác (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M08`, `M14`, `M15`, `M16`, `M17`, `M18`, `M19`, `M20`, `M23`, `M24` | `### 3.1`..`### 3.14`, `UF-M21-01..03`, `C21-P01`, `C21-P02` | `P0` (`P1` cho `API_READ`/drill-down) | `SL08` | `P-T01`, `P-T02`, `P-T03`, `P-T04`, `P-T05`, `P-T06`, `P-T07`, `P-T08`, `P-T09`, `P-T10`, `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20`, `P-T21`, `P-T22`, `P-T23`, `P-T24`, `P-T25`, `P-T26`, `P-T27`, `P-T28`, `P-T29`, `P-T30`, `P-T31`, `P-T32`, `P-T33`, `P-T34`, `P-T35`, `P-T36`, `P-T37`, `P-T38`, `P-T39`, `P-T40` | `Not Run` |
+| `M21-F01` | `Master 3.15.3#L1841` | Khai báo hồ sơ chia sẻ dữ liệu đối tác (`Partner_Data_Profiles`), shop, `CLIENT` workspace, phạm vi báo cáo và mode có phiên bản (`[MASTER]`) | Primary Owner: `M21` (`AM`) / Consumers: `M08`, `M14`, `C21-P01`, `C21-P02` | `### 3.1 M21-F01`, `UF-M21-01`, `C21-P01`, `C21-P02` | `P0` | `SL08 Core` | `P-T01`, `P-T02`, `P-T03`, `P-T42` | `Not Run` |
+| `M21-F02` | `Master 3.15.3#L1842` | Phê duyệt phạm vi, mục đích, thời hạn chia sẻ; tách grant khỏi credential; kiểm quyền hiện hành khi đọc hoặc thu hồi (`[MASTER]`) | Primary Owner: `M21` (`Data Owner`) / Consumers: `M14`, `M20`, `M23-F04`, `C21` | `### 3.2 M21-F02`, `UF-M21-01`, `UF-M21-03`, `C21-P01` | `P0` | `SL08 Core` | `P-T04`, `P-T05`, `P-T06` | `Not Run` |
+| `M21-F03` | `Master 3.15.3#L1843` | Vận hành chế độ không chia sẻ dữ liệu `NONE`, khai báo `Unavailable` (`NOT_APPLICABLE_PARTNER_NONE`), không fake `0` (`[MASTER]`) | Primary Owner: `M21` (`AM`) / Consumers: `M08`, `M15`, `M16`, `M17`, `M18`, `C21-P01` | `### 3.3 M21-F03`, `UF-M21-01`, `C21-P01` | `P0` | `SL08 Core` | `P-T01`, `P-T07` | `Not Run` |
+| `M21-F04` | `Master 3.15.3#L1844` | Nhập và xác nhận số liệu tổng hợp `SUMMARY` theo kỳ/chỉ số/bằng chứng nguồn; quy trình submit, confirm hoặc phát hành correction version (`[MASTER]`) | Primary Owner: `M21` (`Partner/AM`) / Consumers: `M18` (`C18-P01`), `C21` | `### 3.4 M21-F04`, `UF-M21-01`, `C21` | `P0` | `SL08 Summary` | `P-T08`, `P-T09`, `P-T10` | `Not Run` |
+| `M21-F05` | `Master 3.15.3#L1845` | Nhập tệp báo cáo đối tác `FILE`: quét an toàn `M23`, dry-run, xem lỗi từng dòng và duyệt commit nguyên tử qua job `Lane 3` (`[MASTER]`) | Primary Owner: `M21` (`Analyst`) / Consumers: `M23`, `M24` (`Lane 3`), `M18`, `C21` | `### 3.5 M21-F05`, `UF-M21-02`, `C21` | `P0` | `SL08 File` | `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15` | `Not Run` |
+| `M21-F06` | `Master 3.15.3#L1846` | Đọc API đối tác có kiểm soát `API_READ` (`READ_ONLY_PARTNER_SYNC`) qua `M19` sau PoC `P-O03`, lưu durable và phục hồi khoảng thiếu (`[MASTER]`) | Primary Owner: `M21` (`Integration Operator`) / Consumers: `M19`, `M20` (`C20-P02`), `C21` | `### 3.6 M21-F06`, `C21`, `C19`, `C20-P02` | `P1` (có điều kiện) | `SL08 API_READ P1` | `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20` | `Not Run` |
+| `M21-F07` | `Master 3.15.3#L1847` | Chuẩn hóa danh mục nguồn có phiên bản (`provider/account/shop/object`), bảng ánh xạ trạng thái `raw -> canonical` và crosswalk đơn hàng (`[MASTER]`) | Primary Owner: `M21` (`Data Steward`) / Consumers: `M21-F05/06/08` | `### 3.7 M21-F07`, `UF-M21-02`, `C21` | `P0` (khi nhận nguồn tương ứng) | `SL08 File/API` | `P-T13`, `P-T14`, `P-T21`, `P-T22` | `Not Run` |
+| `M21-F08` | `Master 3.15.3#L1848` | Đối soát nguồn trùng lặp cùng grain/kỳ/tiền tệ/basis; chọn duy nhất `1` nguồn hiệu lực mỗi phân vùng (`INV-20`) hoặc ghi dispute (`[MASTER]`) | Primary Owner: `M21` (`Analyst/Reviewer`) / Consumers: `M18`, `C21-P01`, `C21-P02` | `### 3.8 M21-F08`, `UF-M21-02`, `C21-P01`, `C21-P02` | `P0` | `SL08 Core` | `P-T23`, `P-T24`, `P-T25` | `Not Run` |
+| `M21-F09` | `Master 3.15.3#L1849` | Liên kết kết quả chiến dịch (Attribution) có bằng chứng & model version; tổng credit `<= 1`, giữ `UNKNOWN` khi thiếu căn cứ (`[MASTER]`) | Primary Owner: `M21` (`Analyst`) / Consumers: `M15`, `M18`, `C21` | `### 3.9 M21-F09`, `UF-M21-01`, `C21` | `P0` (cơ bản) | `SL08 Attribution` | `P-T26`, `P-T27` | `Not Run` |
+| `M21-F10` | `Master 3.15.3#L1850` | Phát hành `Partner_Report_Snapshots` bất biến kèm source versions, coverage/freshness caveats; sửa sai tạo bản correction mới (`[MASTER]`) | Primary Owner: `M21` (`AM/Approver`) / Consumers: `M18`, `PORTAL_CLIENT`, `C21-P02` | `### 3.10 M21-F10`, `UF-M21-01`, `C21`, `C21-P02` | `P0` | `SL08 Core` | `P-T28`, `P-T29`, `P-T30`, `P-T41` | `Not Run` |
+| `M21-F11` | `Master 3.15.3#L1851` | Xem chi tiết đơn hàng chỉ đọc (`Order Drill-down`) tối thiểu hóa trường PII, cấm tạo Contact/Lead Agency từ buyer đối tác (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M14`, `M20`, `C21` | `### 3.11 M21-F11`, `C21` | `P1` | `SL08 Order Drill-down P1` | `P-T02`, `P-T06`, `P-T31`, `P-T41` | `Not Run` |
+| `M21-F12` | `Master 3.15.3#L1852` | Xác nhận bất thường và chuyển `M16` tạo task ngoại lệ đúng scope kèm `business_key` + `episode` chống trùng & sanitized fallback (`[MASTER]`) | Primary Owner: `M21` (`AM/Ops`) / Consumers: `M16` (`C16`), `M23-F04`, `C21-P02` | `### 3.12 M21-F12`, `UF-M21-03`, `C21`, `C16` | `P0` (khi rule bật) | `SL08 Exceptions` | `P-T32`, `P-T33`, `P-T34`, `P-T42` | `Not Run` |
+| `M21-F13` | `Master 3.15.3#L1853` | Xử lý hết hạn, thu hồi quyền đọc/fetch tức thì, đổi mode, retention/purge, `Legal_Hold`, scrub đa chủ thể `INV-27` và bàn giao `M14-F06` (`[MASTER]`) | Primary Owner: `M21` (`Privacy/Ops`) / Consumers: `M14`, `M20`, `M18`, `M17`, `M15`, `C21-P02` | `### 3.13 M21-F13`, `UF-M21-03`, `C21`, `C21-P02` | `P0` | `SL08 Core` | `P-T05`, `P-T35`, `P-T36`, `P-T37`, `P-T41`, `P-T42` | `Not Run` |
+| `M21-F14` | `Master 3.15.3#L1854` | Kiểm định export qua `M23-F07 -> M24-F08 -> SEC03`, trung hòa CSV formula, đối soát coverage, log sạch PII và diễn tập DR restore (`[MASTER]`) | Primary Owner: `M21` (`QA/Analytics`) / Consumers: `M18`, `M20`, `M23-F07`, `M24-F08` | `### 3.14 M21-F14`, `UF-M21-01`, `C21`, `### 6.1` | `P0` | `SL08 Core` | `P-T30`, `P-T38`, `P-T39`, `P-T40` | `Not Run` |
+| `BR-P01` | `Master 3.15.4#L1860` | Tách cứng grain Lead Agency (`M02`), người mua/đơn đối tác (`M21` Scope 4) và doanh thu Agency (`M09`); cấm trộn GMV thành doanh thu Agency (`INV-18`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M01`, `M02`, `M09`, `M18` | `### 3.1`, `### 3.11`, `C21-P01` | `P0` | `SL08 Core` | `P-T01`, `P-T02`, `P-T03`, `P-T06`, `P-T31` | `Not Run` |
+| `BR-P02` | `Master 3.15.4#L1862` | Phân quyền theo `profile/workspace/shop/field/action` và hiệu lực; xem report không tự mở raw order/PII; khớp account-workspace bridge (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M14`, `M08`, `PORTAL_CLIENT` | `### 3.1`, `### 3.2`, `### 4.5`, `C21-P01` | `P0` | `SL08 Core` | `P-T01`, `P-T02`, `P-T03`, `P-T04`, `P-T05`, `P-T06`, `P-T31` | `Not Run` |
+| `BR-P03` | `Master 3.15.4#L1864` | Mọi ingestion, import commit, query/export và job queued phải kiểm current authority/purpose; expired/revoked dừng ngay fetch/commit/publish (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M14`, `M19`, `M20`, `C21` | `### 3.2`, `### 3.6`, `### 3.13`, `UF-M21-03`, `C21` | `P0` | `SL08 Core & API` | `P-T04`, `P-T05`, `P-T06`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20`, `P-T35`, `P-T36`, `P-T37` | `Not Run` |
+| `BR-P04` | `Master 3.15.4#L1866` | Không dữ liệu là `NULL/Unavailable` kèm reason & coverage, cấm fake `0`; mẫu số `0` trả `undefined`; `NONE` không làm hỏng module khác (`INV-17`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M15`, `M17`, `M18`, `C21-P01` | `### 3.3`, `### 3.10`, `C21-P01` | `P0` | `SL08 Core` | `P-T01`, `P-T07`, `P-T28`, `P-T29`, `P-T30` | `Not Run` |
+| `BR-P05` | `Master 3.15.4#L1868` | Mọi metric gắn đủ `metric_code/formula_version/unit/grain/currency/time_basis/status_basis/timezone/source`; kỳ `[start, end)` `end > start` (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M18` (`C18-P01`) | `### 3.4`, `### 4.2`, `C21` | `P0` | `SL08 Summary/Core` | `P-T08`, `P-T09`, `P-T10` | `Not Run` |
+| `BR-P06` | `Master 3.15.4#L1870` | Mỗi phân vùng báo cáo chỉ chọn đúng `1` effective source version theo precedence/coverage; cấm cộng trùng `SUMMARY + FILE + API_READ` (`INV-20`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M18`, `C21-P01` | `### 3.4`, `### 3.8`, `C21-P01` | `P0` | `SL08 Core` | `P-T08`, `P-T09`, `P-T10`, `P-T23`, `P-T24`, `P-T25` | `Not Run` |
+| `BR-P07` | `Master 3.15.4#L1872` | Số liệu đã confirm và report đã phát hành bất biến; sửa sai tạo version mới (`supersedes_id`), vẫn tôn trọng thu hồi/xóa PII `INV-27` (`INV-19`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M18`, `M20`, `C21` | `### 3.4`, `### 3.10`, `### 3.13`, `C21` | `P0` | `SL08 Core` | `P-T08`, `P-T09`, `P-T10`, `P-T28`, `P-T29`, `P-T30`, `P-T41` | `Not Run` |
+| `BR-P08` | `Master 3.15.4#L1874` | Namespace external IDs theo `provider/account/shop/object_type`; replay idempotent; cùng key khác payload conflict `409`; crosswalk cần bằng chứng (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M19`, `M21-F05/06/07` | `### 3.5`, `### 3.6`, `### 3.7`, `UF-M21-02`, `C21` | `P0` | `SL08 File/API` | `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20`, `P-T21`, `P-T22` | `Not Run` |
+| `BR-P09` | `Master 3.15.4#L1876` | Import `2` pha `STAGED -> VALIDATING -> REVIEW_REQUIRED -> COMMITTED` nguyên tử; lỗi từng dòng rõ; `PARTIAL` cần duyệt loại trừ rõ ràng (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M23`, `M24` (`Lane 3`), `C21` | `### 3.5`, `### 3.8`, `UF-M21-02`, `C21` | `P0` | `SL08 File` | `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T23`, `P-T24`, `P-T25` | `Not Run` |
+| `BR-P10` | `Master 3.15.4#L1878` | Checkpoint chỉ tiến sau durable page; webhook ACK sau durable raw event; out-of-order dùng `source_revision/updated_at`; import lịch sử không gây task storm (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M19`, `M16`, `C21` | `### 3.6`, `### 6.1`, `C21` | `P1` (`P0` cutover guard) | `SL08 API & Cutover` | `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20` | `Not Run` |
+| `BR-P11` | `Master 3.15.4#L1880` | Giữ riêng raw status đơn/thanh toán/giao hàng/hoàn hàng kèm mapping versioned; tách đơn bán vs đơn hoàn; không merge người theo tên/SĐT bị che (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M21-F07/11` | `### 3.7`, `### 3.11`, `C21` | `P0` | `SL08 File/Order` | `P-T02`, `P-T06`, `P-T13`, `P-T14`, `P-T21`, `P-T22`, `P-T31` | `Not Run` |
+| `BR-P12` | `Master 3.15.4#L1882` | Parse tiền tệ bằng `Decimal` hữu hạn (`numeric(18,2)`), chặn `NaN/±Infinity`, giữ số âm hợp lệ cho refund/adjustment, cấm sum đa currency khi thiếu FX policy (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M18`, `M21-F05/07` | `### 3.5`, `### 3.7`, `### 4.2`, `C21` | `P0` | `SL08 File/Core` | `P-T13`, `P-T14`, `P-T21`, `P-T22` | `Not Run` |
+| `BR-P13` | `Master 3.15.4#L1884` | Đối soát chỉ so metric tương thích cùng scope/cutoff, ghi delta tuyệt đối/tương đối, thiếu tolerance policy giữ `ReviewRequired`, cấm sửa chứng từ nguồn (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M21-F08` | `### 3.8`, `UF-M21-02`, `C21` | `P0` | `SL08 Reconciliation` | `P-T23`, `P-T24`, `P-T25` | `Not Run` |
+| `BR-P14` | `Master 3.15.4#L1886` | Attribution `CONFIRMED/INFERRED/UNKNOWN` kèm evidence/model/window/version; tổng credit mỗi đơn `<= 1`; tách Blended Ratio khỏi Attributable ROAS (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M15`, `M18` | `### 3.9`, `### 4.2`, `C21` | `P0` (cơ bản) | `SL08 Attribution` | `P-T26`, `P-T27` | `Not Run` |
+| `BR-P15` | `Master 3.15.4#L1888` | Report snapshot đóng băng dataset/metric version, `as_of`, coverage/freshness/dispute & audience; partial/stale cần duyệt rõ; export áp ACL + watermark (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M18`, `M23-F07`, `M24-F08`, `C21` | `### 3.10`, `### 3.14`, `C21` | `P0` | `SL08 Reports` | `P-T28`, `P-T29`, `P-T30`, `P-T38`, `P-T39`, `P-T40` | `Not Run` |
+| `BR-P16` | `Master 3.15.4#L1890` | Chỉ tạo task cho exception có owner/threshold/episode/rule version; `1` task/episode chống trùng; đơn thường không tạo task; đổi mode không tạo bão task (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M16`, `C21` | `### 3.12`, `UF-M21-03`, `C21`, `C16` | `P0` (khi rule bật) | `SL08 Exceptions` | `P-T32`, `P-T33`, `P-T34` | `Not Run` |
+| `BR-P17` | `Master 3.15.4#L1892` | Task giữ scope tối thiểu, deep link kiểm quyền; người nhận thiếu quyền không nhận snippet (cần sanitized approval); Task `Done` không tự đóng case (`INV-05`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M16`, `M23-F04`, `C21` | `### 3.12`, `UF-M21-03`, `C21`, `C16` | `P0` (khi rule bật) | `SL08 Exceptions` | `P-T32`, `P-T33`, `P-T34` | `Not Run` |
+| `BR-P18` | `Master 3.15.4#L1894` | `API_READ` khóa read-only ở allowlist adapter `READ_ONLY_PARTNER_SYNC` (`422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN`), cấm mọi gọi HTTP create/refund/cancel/update (`INV-21`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M19`, `M23`, `C21` | `### 3.6`, `### 3.13`, `### 4.4`, `C19` | `P1` | `SL08 API_READ` | `P-T05`, `P-T17`, `P-T35`, `P-T36`, `P-T37` | `Not Run` |
+| `BR-P19` | `Master 3.15.4#L1896` | Retention tách theo loại raw/staged/aggregate/report/audit với `Legal_Hold` và deletion propagation; restore áp deletion/grant ledger, không tái fetch cũ (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M20`, `M23-F12`, `C21` | `### 3.13`, `### 3.14`, `### 6.1`, `C21` | `P0` | `SL08 Core` | `P-T05`, `P-T30`, `P-T35`, `P-T36`, `P-T37`, `P-T38`, `P-T39`, `P-T40`, `P-T41` | `Not Run` |
+| `BR-P20` | `Master 3.15.4#L1898` | Đồng nhất Feature Flag Closure trên UI/API/job/export; báo cáo trạng thái test trung thực (`Not Run`), demo/mock không thay proof quyền đối tác (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M23-F09`, `C21` | `### 3.14`, `### 6.1`, `### 6.2`, `C21` | `P0` | `SL08 Core` | `P-T30`, `P-T31`, `P-T38`, `P-T39`, `P-T40` | `Not Run` |
+| `UC-P01` | `Master 4.24#L2447` | Thiết lập và kích hoạt `Partner_Data_Profiles` theo account-workspace bridge, preview quyền và phê duyệt owner (`[MASTER]`) | Primary Owner: `M21` (`AM + Data Owner`) / Consumers: `M08`, `M14`, `M20` | `### 3.1`, `### 3.2`, `UF-M21-01`, `C21-P01` | `P0` | `SL08 Core` | `P-T01`, `P-T02`, `P-T03`, `P-T04`, `P-T05`, `P-T06` | `Not Run` |
+| `UC-P02` | `Master 4.24#L2448` | Vận hành và báo cáo dịch vụ cho đối tác ở chế độ `NONE` hoặc kỳ chưa có dữ liệu (`Unavailable` kèm lý do) (`[MASTER]`) | Primary Owner: `M21` (`AM`) / Consumers: `M16`, `M17`, `M18` | `### 3.3`, `UF-M21-01`, `C21-P01` | `P0` | `SL08 Core` | `P-T01`, `P-T07` | `Not Run` |
+| `UC-P03` | `Master 4.24#L2449` | Đối tác/AM nhập số liệu tổng hợp `SUMMARY`, validate, submit, xác nhận và đính chính phiên bản (`[MASTER]`) | Primary Owner: `M21` (`Partner/AM`) / Consumers: `M18` | `### 3.4`, `UF-M21-01`, `C21` | `P0` | `SL08 Summary` | `P-T08`, `P-T09`, `P-T10` | `Not Run` |
+| `UC-P04` | `Master 4.24#L2450` | Analyst tải tệp `FILE`, quét `M23`, dry-run preview lỗi/coverage và reviewer commit dataset nguyên tử (`[MASTER]`) | Primary Owner: `M21` (`Analyst/Reviewer`) / Consumers: `M23`, `M24` | `### 3.5`, `### 3.7`, `UF-M21-02`, `C21` | `P0` | `SL08 File` | `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T21`, `P-T22` | `Not Run` |
+| `UC-P05` | `Master 4.24#L2451` | Đồng bộ chỉ đọc `API_READ` qua `M19` đã verified: durable intake, ordering guard, checkpoint và phục hồi lỗi provider (`[MASTER]`) | Primary Owner: `M21` (`Integration Operator`) / Consumers: `M19`, `M20` | `### 3.6`, `### 3.7`, `### 3.11`, `C21`, `C19` | `P1` | `SL08 API_READ` | `P-T02`, `P-T06`, `P-T13`, `P-T14`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20`, `P-T21`, `P-T22`, `P-T31` | `Not Run` |
+| `UC-P06` | `Master 4.24#L2452` | Đối soát nguồn trùng lặp cùng grain/kỳ/currency/basis, gắn attribution evidence và chốt chọn nguồn hoặc mở dispute (`[MASTER]`) | Primary Owner: `M21` (`Analyst/Reviewer`) / Consumers: `M15`, `M18` | `### 3.8`, `### 3.9`, `UF-M21-02`, `C21` | `P0` | `SL08 Core` | `P-T23`, `P-T24`, `P-T25`, `P-T26`, `P-T27` | `Not Run` |
+| `UC-P07` | `Master 4.24#L2453` | Phát hành `Partner_Report_Snapshots` đóng băng kèm caveat/audience grant, phát hành correction và xem drill-down khi được phép (`[MASTER]`) | Primary Owner: `M21` (`AM/Approver`) / Consumers: `M18`, `PORTAL_CLIENT` | `### 3.10`, `### 3.11`, `UF-M21-01`, `C21` | `P0` | `SL08 Reports` | `P-T02`, `P-T06`, `P-T28`, `P-T29`, `P-T30`, `P-T31` | `Not Run` |
+| `UC-P08` | `Master 4.24#L2454` | Xử lý hết hạn, thu hồi quyền, chuyển đổi mode, retention/purge có `Legal_Hold`, xóa PII `INV-27` và offboarding bàn giao (`[MASTER]`) | Primary Owner: `M21` (`Privacy/Data Owner`) / Consumers: `M14`, `M20`, `C21-P02` | `### 3.2`, `### 3.13`, `UF-M21-03`, `C21-P02` | `P0` | `SL08 Core` | `P-T04`, `P-T05`, `P-T06`, `P-T35`, `P-T36`, `P-T37`, `P-T41`, `P-T42` | `Not Run` |
+| `UC-P09` | `Master 4.24#L2455` | Khởi tạo và theo dõi task ngoại lệ qua `M16` theo `business_key` + `episode`, kiểm scope recipient & sanitized fallback (`[MASTER]`) | Primary Owner: `M21` (`AM/Ops`) / Consumers: `M16`, `M23-F04` | `### 3.12`, `UF-M21-03`, `C21`, `C16` | `P0` (khi rule bật) | `SL08 Exceptions` | `P-T32`, `P-T33`, `P-T34` | `Not Run` |
+| `UC-P10` | `Master 4.24#L2456` | Kiểm định chất lượng export an toàn CSV formula, đối chiếu ACL/count/coverage và diễn tập backup/restore `DR Fence` (`[MASTER]`) | Primary Owner: `M21` (`QA/Analytics/Ops`) / Consumers: `M20`, `M23`, `M24` | `### 3.14`, `### 6.1`, `C21` | `P0` | `SL08 Core` | `P-T30`, `P-T38`, `P-T39`, `P-T40` | `Not Run` |
+| `P-NFR01` | `Master 7.8#L3344` | Danh sách summary/results `p95 <= 2s`, API không chờ network provider ngoài, phân trang cursor mặc định `50`, `NONE` miễn nhiễm outage (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M24-F06` | `### 3.3`, `### 3.10`, `## 5`, `C21-P01` | `P0` | `SL08 Core` | `P-T07`, `P-T28`, `P-T39` | `Not Run` |
+| `P-NFR02` | `Master 7.8#L3345` | Import bất đồng bộ có tiến độ/lỗi trên `worker_lane3_pool`; fixture PoC `20MiB / 50.000` dòng validate `<= 10` phút, retry không double publish (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M24` (`Lane 3`) | `### 3.5`, `## 5`, `C21` | `P0` | `SL08 File` | `P-T11`, `P-T12`, `P-T15`, `P-T39` | `Not Run` |
+| `P-NFR03` | `Master 7.8#L3346` | Replay `10` lần cùng sự kiện/import và đua commit đồng thời đảm bảo `0` duplicate effect (`INV-09`, `INV-26`, `INV-28`) (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M19`, `M23-F12` | `### 3.5`, `### 3.6`, `### 3.8`, `C21` | `P0` | `SL08 Core` | `P-T13`, `P-T15`, `P-T18`, `P-T25`, `P-T42` | `Not Run` |
+| `P-NFR04` | `Master 7.8#L3347` | Zero cross-client/field/count/file leak trong bộ kiểm thử âm; runtime role thiếu scope fail-closed dưới `6-GUC FORCE RLS` (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M14`, `M20`, `M23` | `### 3.1`, `### 3.2`, `### 4.5`, `C21-P01` | `P0` | `SL08 Core` | `P-T02`, `P-T06`, `P-T30`, `P-T31`, `P-T36` | `Not Run` |
+| `P-NFR05` | `Master 7.8#L3348` | Độ tươi theo lịch đồng bộ & coverage watermark từng nguồn; cảnh báo khi breach; thiếu lịch không gắn nhãn real-time/healthy (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M18`, `M19`, `C21-P01` | `### 3.6`, `### 3.10`, `## 5`, `C21-P01` | `P0` | `SL08 Core & API` | `P-T19`, `P-T20`, `P-T28` | `Not Run` |
+| `P-NFR06` | `Master 7.8#L3349` | Giới hạn quota/rate limit, trần kích thước/dòng, parse hữu hạn, quét malware `SEC03` và trung hòa công thức CSV (`=,+,-,@`, tab) không hỏng số âm (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M19`, `M23`, `M24-F08` | `### 3.5`, `### 3.14`, `## 5`, `C21` | `P0` | `SL08 File/Export` | `P-T11`, `P-T12`, `P-T20`, `P-T38` | `Not Run` |
+| `P-NFR07` | `Master 7.8#L3350` | Restore hậu DR giữ nguyên grant revocation, deletion ledger, dataset/report hash; áp `DR Startup Fence` `5` bước, không tái fetch credential cũ (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M14`, `M20`, `M23-F12` | `### 3.13`, `### 3.14`, `### 6.1`, `C21` | `P0` | `SL08 Core` | `P-T35`, `P-T37`, `P-T40`, `P-T41` | `Not Run` |
+| `P-NFR08` | `Master 7.8#L3351` | Chỉ số quan sát ingest lag, coverage gaps, import errors, disputes, stale reports, exception tasks; log redact PII; `NONE` không spam cảnh báo kết nối (`[MASTER]`) | Primary Owner: `M21` / Consumers: `M23`, `M24` | `### 3.3`, `### 3.12`, `## 5`, `C21` | `P0` | `SL08 Core` | `P-T01`, `P-T20`, `P-T28`, `P-T32` | `Not Run` |
+| `P-O01` | `Master A.8#L4244` | Tham số mở: chuẩn hóa số lead B2C và sản lượng `2.000–5.000` đơn/tháng (tổng hay từng đối tác, số shop, tải đỉnh) (`[OPEN-GAP: P-O01]`) | Owner: `BA + Chủ dự án` / Consumer: `M21` | `### 4.3`, `## 5`, `### 6.1` | `P0` (sizing) | `SL08 Sizing` | `[OPEN-GAP: P-O01]` | `Not Run` |
+| `P-O02` | `Master A.8#L4245` | Tham số mở: thẩm quyền chia sẻ/xác nhận phía đối tác, phạm vi shop/field và thời hạn hiệu lực (`[OPEN-GAP: P-O02]`) | Owner: `AM + Data Owner` / Consumer: `M21` | `### 3.1`, `### 3.2`, `### 4.3` | `P0` | `SL08 Activation` | `[OPEN-GAP: P-O02]` | `Not Run` |
+| `P-O03` | `Master A.8#L4246` | Tham số mở: sản phẩm Pancake/POS/CRM thực tế, tài khoản app, scopes và nguồn khả dụng từng kênh (`[OPEN-GAP: P-O03]`) | Owner: `Integration Owner` / Consumer: `M21`, `M19` | `### 3.6`, `### 4.3`, `C21` | `P1` | `SL08 API_READ` | `[OPEN-GAP: P-O03]` | `Not Run` |
+| `P-O04` | `Master A.8#L4247` | Tham số mở: từ điển chỉ số, cơ sở đo/hoàn/thuế/ship/tiền tệ/cutoff và ngưỡng tolerance đối soát (`[OPEN-GAP: P-O04]`) | Owner: `Analytics + Client` / Consumer: `M21`, `M18` | `### 3.4`, `### 3.8`, `### 4.3` | `P0` | `SL08 Summary/Reconcile` | `[OPEN-GAP: P-O04]` | `Not Run` |
+| `P-O05` | `Master A.8#L4248` | Tham số mở: template/schema/mapping file, quy tắc `source_precedence` và crosswalk mã đơn hàng (`[OPEN-GAP: P-O05]`) | Owner: `Data Steward` / Consumer: `M21` | `### 3.5`, `### 3.7`, `### 3.8`, `### 4.3` | `P0` | `SL08 File/Reconcile` | `[OPEN-GAP: P-O05]` | `Not Run` |
+| `P-O06` | `Master A.8#L4249` | Tham số mở: chính sách retention theo loại dữ liệu, chứng cứ, `Legal_Hold`, đối tượng nhận và tải báo cáo (`[OPEN-GAP: P-O06]`) | Owner: `Privacy + Owner` / Consumer: `M21`, `M20` | `### 3.10`, `### 3.13`, `### 4.3` | `P0` | `SL08 Live Intake` | `[OPEN-GAP: P-O06]` | `Not Run` |
+| `P-O07` | `Master A.8#L4250` | Tham số mở: lịch độ tươi, người nhận cảnh báo, tải đo, ngân sách và nhân sự vận hành (`[OPEN-GAP: P-O07]`) | Owner: `Ops + Chủ dự án` / Consumer: `M21` | `### 4.3`, `## 5`, `### 6.1` | `P0` | `SL08 Operations` | `[OPEN-GAP: P-O07]` | `Not Run` |
+| `P-O08` | `Master A.8#L4251` | Tham số mở: bộ rule ngoại lệ, ngưỡng mở task `M16`, chủ sở hữu/tiêu chí đóng và việc dùng kết quả đối tác trong hoa hồng nếu có (`[OPEN-GAP: P-O08]`) | Owner: `Service Owner + Finance` / Consumer: `M21`, `M16`, `M10` | `### 3.12`, `### 4.3` | `P0` (khi bật rule) | `SL08 Exceptions` | `[OPEN-GAP: P-O08]` | `Not Run` |
+| `P-T01`, `P-T02`, `P-T03`, `P-T04`, `P-T05`, `P-T06`, `P-T07`, `P-T08`, `P-T09`, `P-T10` | `Master 9.17#L3939-L3948` | Nhóm kiểm thử `1–10`: chế độ `NONE`, cô lập khách A/B, bridge, authority, revoke job đang chờ, field grant, `NULL != 0` và `SUMMARY` confirm/correction (`[MASTER]`) | Primary Owner: `M21` (`QA + Owner`) | `### 3.1..3.4`, `### 6.2`, `C21-CT01..CT04` | `P0` | `SL08 Core & Summary` | `P-T01`, `P-T02`, `P-T03`, `P-T04`, `P-T05`, `P-T06`, `P-T07`, `P-T08`, `P-T09`, `P-T10` | `Not Run` |
+| `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20` | `Master 9.17#L3949-L3958` | Nhóm kiểm thử `11–20`: quét file/macro/zip bomb, validate số hữu hạn, retry idempotent `10` lần, chống cộng trùng crosswalk, worker crash resume và controls `API_READ` (`[MASTER]`) | Primary Owner: `M21` (`QA + Integration`) | `### 3.5..3.7`, `### 6.2`, `C21-CT04..CT07` | `P0` (`P1` cho `16–20`) | `SL08 File & API` | `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20` | `Not Run` |
+| `P-T21`, `P-T22`, `P-T23`, `P-T24`, `P-T25`, `P-T26`, `P-T27`, `P-T28`, `P-T29`, `P-T30` | `Master 9.17#L3959-L3968` | Nhóm kiểm thử `21–30`: mapping sales/return status, cấm merge buyer theo tên/SĐT che, chống cộng overlap, tolerance fail-closed, đua `409`, attribution credit `<= 1` và report snapshot (`[MASTER]`) | Primary Owner: `M21` (`QA + Analytics`) | `### 3.7..3.10`, `### 6.2`, `C21-CT03..CT06` | `P0` | `SL08 Core & Reports` | `P-T21`, `P-T22`, `P-T23`, `P-T24`, `P-T25`, `P-T26`, `P-T27`, `P-T28`, `P-T29`, `P-T30` | `Not Run` |
+| `P-T31`, `P-T32`, `P-T33`, `P-T34`, `P-T35`, `P-T36`, `P-T37`, `P-T38`, `P-T39`, `P-T40` | `Master 9.17#L3969-L3978` | Nhóm kiểm thử `31–40`: chặn direct API khi tắt drill-down, exception dedup, sanitized task, Task `Done` không tự close, đổi mode, cross-workspace `BOPLA`, hold/purge/restore, CSV formula và tải `20MiB/50k` (`[MASTER]`) | Primary Owner: `M21` (`QA + Privacy + Ops`) | `### 3.11..3.14`, `### 6.2`, `C21-CT02..CT08` | `P0` (`P1` cho `31`) | `SL08 Core & Ops` | `P-T31`, `P-T32`, `P-T33`, `P-T34`, `P-T35`, `P-T36`, `P-T37`, `P-T38`, `P-T39`, `P-T40` | `Not Run` |
+| `CEO-U26` | `Master Ch.9#L3713` | (`missing_owner`) Khôi phục DB rồi replay outbox/job không sinh lại tác động hay tái fetch bằng grant đã thu hồi (`[MASTER]`) | Consumer (`DR Fence`): `M21` (cùng `M09`, `M20`, `M23-F12`) | `### 3.13`, `### 3.14`, `### 6.1`, `C21-CT08` | `P0` | `SL08 DR` | `P-T35`, `P-T37`, `P-T40` | `Not Run` |
+| `CMO-U22` | `Master Ch.9#L3742` | (`missing_owner`) Gán nhầm dataset/shop của đối tác B cho đối tác A phải fail-closed trước xử lý/xuất và mở lỗi có owner sửa (`[MASTER]`) | Consumer/Guard: `M21` (cùng `M18`, `M19`) | `### 3.1`, `### 3.2`, `### 3.6`, `C21-CT02` | `P0` | `SL08 Isolation` | `P-T02`, `P-T03`, `P-T16` | `Not Run` |
+| `CR04` | `Master Ch.9#L3670`, `L4592` | (`missing_owner`) Ranh giới đối soát tài chính Agency (`M09`) độc lập hoàn toàn với kết quả bán hàng/GMV đối tác (`M21` Scope 4, `INV-18`) (`[MASTER]`) | Guard Boundary: `M21` vs `M09` | `### 3.1`, `### 3.8`, `### 3.10` | `P0` | `SL08 Scope Guard` | `P-T01`, `P-T36` | `Not Run` |
+| `INT18` | `Master Ch.9#L3640` | (`missing_owner`) Dataset khách B gắn nhầm phạm vi khách A phải fail-closed không ghi/xuất chéo và trả mã lỗi có owner xử lý (`[MASTER]`) | Consumer/Guard: `M21` (cùng `M18`, `M19`) | `### 3.1`, `### 3.2`, `### 3.5`, `C21-CT02` | `P0` | `SL08 Isolation` | `P-T02`, `P-T03` | `Not Run` |
+| `OC09` | `Master Ch.9#L3598` | (`missing_owner`) Import dữ liệu lịch sử phải gắn nhãn lịch sử, tuyệt đối không kích hoạt bão task ngoại lệ hay tự động hóa chiến dịch live (`BR-P10`) (`[MASTER]`) | Primary Guard (Partner History): `M21` | `### 3.5`, `### 3.12`, `### 6.1` | `P0` | `SL08 Cutover` | `P-T15`, `P-T32`, `P-T39` | `Not Run` |
+| `U08` | `Master Ch.9#L3551` | (`missing_owner`) Điều kiện vận hành/nghiệm thu hợp đồng (`M08`) không bị chặn oan khi đối tác chọn `M21 = NONE` (`INV-17`, `BR-P04`) (`[MASTER]`) | Guard Boundary: `M21` vs `M08` | `### 3.3`, `C21-P01`, `C21-CT01` | `P0` | `SL08 Core` | `P-T01`, `P-T40` | `Not Run` |
+| `U18` | `Master Ch.9#L3561` | (`missing_owner`) Import tệp có dòng lỗi/thiếu xác nhận phải báo lỗi dry-run từng dòng, không tự gán hợp lệ mặc định hay bỏ qua âm thầm (`BR-P09`) (`[MASTER]`) | Primary Guard (Partner File): `M21` | `### 3.5`, `UF-M21-02`, `### 6.1` | `P0` | `SL08 File` | `P-T12`, `P-T15` | `Not Run` |
+| `ENTITY-L2968`, `ENTITY-L2969`, `ENTITY-L2970`, `ENTITY-L2971`, `ENTITY-L2972`, `ENTITY-L2973`, `ENTITY-L2974`, `ENTITY-L2975`, `ENTITY-L2976`, `ENTITY-L2977`, `ENTITY-L2978`, `ENTITY-L2979` | `Master 5.21#L2968-L2979` | Từ điển `12` bảng logic `M21` chuẩn hóa `ADR-004` (`6` `Nhóm A` + `3` `Nhóm A Content-Immutable INV-27` + `3` `Nhóm C Append-Only`) (`[MASTER]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]`) | Primary Owner: `M21` | `### 4.1`, `### 4.2`, `C21` | `P0` (`P1` cho `Order_Snapshots`) | `SL08` | `P-T13`, `P-T15`, `P-T23`, `P-T29`, `P-T37`, `P-T41` | `Not Run` |
+| `CONTRACT-L2991`, `CONTRACT-L2992`, `CONTRACT-L2993`, `CONTRACT-L2994`, `CONTRACT-L2995`, `CONTRACT-L2996`, `CONTRACT-L2997`, `CONTRACT-L2998`, `CONTRACT-L2999`, `CONTRACT-L3000`, `CONTRACT-L3001`, `CONTRACT-L3002`, `CONTRACT-L3003`, `CONTRACT-L3004`, `CONTRACT-L3005`, `CONTRACT-L3006`, `CONTRACT-L3007`, `CONTRACT-L3008`, `CONTRACT-L3009` | `Master 5.21#L2991-L3009` | `19` API endpoints `/v1/partner-*`, Error Envelope, kiểm quyền hiện hành và `2` cổng public `C21-P01`/`C21-P02` (`[MASTER]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]`) | Primary Owner: `M21` / Consumers: `M08`, `M14`, `M15`, `M16`, `M17`, `M18`, `M19`, `M20`, `M23`, `M24` | `### 4.4`, `C21-P01`, `C21-P02` | `P0` (`P1` cho `sync`/`order-snapshots`) | `SL08` | `P-T04`, `P-T05`, `P-T17`, `P-T25`, `P-T31`, `P-T38`, `P-T42` | `Not Run` |
 
-| Chế độ | Đầu vào | Kết quả khả dụng | Điều kiện / giới hạn |
-| --- | --- | --- | --- |
-| NONE | Không có số liệu đối tác | Dashboard công việc/dịch vụ; outcome unavailable | Không chặn lead, hợp đồng, invoice/thu phí hoặc giao việc hiện hữu; KPI cần outcome hiển thị chưa có dữ liệu |
-| SUMMARY | Tổng hợp đối tác nhập/xác nhận theo kỳ | KPI đúng grain/phạm vi có dữ liệu | Tách partner-reported và evidence; không suy chi tiết đơn hoặc attribution |
-| FILE | CSV/XLSX được cấp quyền | Tổng hợp hoặc order snapshot tùy file | Dry-run, mapping version, validate, quarantine, approve; file không cần API |
-| API_READ | API/poll/webhook nếu được verified | Projection chỉ đọc và coverage theo nguồn | Shop/account/scopes verified, revoke/recovery/quota có kiểm; không mặc định sản phẩm Pancake nào cũng có webhook |
+---
 
-Mode là mức tối đa profile được phép nhận, không phải trạng thái chất lượng. API_READ profile có thể cho phép fallback FILE/SUMMARY theo source precedence đã duyệt; fallback không tự bật và không cộng trùng nguồn. NONE không có source active; thay mode không tự xóa lịch sử hoặc tạo grant mới.
+## 3. Hành vi
 
-Profile lifecycle DRAFT→REVIEWED→ACTIVE→SUSPENDED/REVOKED→CLOSED; NONE có thể ACTIVE để ghi nhận đối tác không chia sẻ. Kết nối healthy/degraded/reauthorization là trạng thái M19 riêng. Chất lượng record tách ba chiều: provenance API_OBSERVED/FILE_IMPORTED/PARTNER_REPORTED; verification UNVERIFIED/RECONCILED/DISPUTED; coverage COMPLETE/PARTIAL/UNKNOWN và freshness FRESH/STALE theo watermark/source SLA. Đủ ba chiều mới được chọn làm final report; partner confirmation không tự là xác minh độc lập.
+### 3.0A. Tổng quan Cơ chế Hoạt động & Hành trình Người dùng của Module
 
-#### 3.15.3 Danh mục chức năng và truy vết
+#### 3.0A.1. Kiến trúc Luồng Xử lý & Cổng Nền tảng
 
-| ID | Chức năng, actor, input/output và guard | Pha | UC | Rule | Tests |
-| --- | --- | --- | --- | --- | --- |
-| M21-F01 | AM khai báo đối tác/shop/workspace, phạm vi báo cáo và chế độ; tạo profile có version | P0 | UC-P01 | BR-P01/02 | P-T01/02/03 |
-| M21-F02 | Owner duyệt scope/mục đích/thời hạn; grant tách khỏi credential; revoke kiểm hiện hành | P0 | UC-P01/08 | BR-P02/03 | P-T04/05/06 |
-| M21-F03 | AM dùng NONE, khai báo unavailable và phương án báo cáo; không fake zero | P0 | UC-P02 | BR-P04 | P-T01/07 |
-| M21-F04 | Partner/AM nhập tổng hợp kỳ/chỉ số/source evidence; submit rồi confirm/correct version | P0 | UC-P03 | BR-P05/06/07 | P-T08/09/10 |
-| M21-F05 | Analyst upload FILE; scan/dry-run/errors/approve; job lớn có kết quả và checkpoint | P0 | UC-P04 | BR-P08/09 | P-T11/12/13/14/15 |
-| M21-F06 | Integration operator đọc API theo quyền/capability, lưu durable source và recovery | P1 có điều kiện | UC-P05 | BR-P03/08/10 | P-T16/17/18/19/20 |
-| M21-F07 | Data steward version source namespace/shop/order mapping và raw→canonical status; không gộp mù | P0 khi nhận nguồn tương ứng | UC-P04/05 | BR-P08/11/12 | P-T13/14/21/22 |
-| M21-F08 | Analyst đối soát cùng grain/period/currency/status basis; chọn nguồn hoặc ghi dispute | P0 | UC-P06 | BR-P06/09/13 | P-T23/24/25 |
-| M21-F09 | Analyst liên kết campaign outcome có evidence/model version; giữ Unknown; không tự claim causality | P0 cơ bản | UC-P06 | BR-P14 | P-T26/27 |
-| M21-F10 | AM/Analytics phát hành snapshot có source versions và uncertainty; publish theo grant | P0 | UC-P07 | BR-P04/07/15 | P-T28/29/30 |
-| M21-F11 | Người có order-detail grant xem projection chỉ đọc; field minimization, không tạo lead/khách agency | P1 | UC-P05/07 | BR-P01/02/11 | P-T02/06/31 |
-| M21-F12 | AM xác nhận exception/action; M16 tạo task đúng scope và dedup business key | P0 khi rule bật | UC-P09 | BR-P16/17 | P-T32/33/34 |
-| M21-F13 | Privacy/Ops xử lý expiry, revoke, retention, purge/hold và transfer đúng authority | P0 | UC-P08 | BR-P03/18/19 | P-T05/35/36/37 |
-| M21-F14 | QA/Analytics đối soát export, coverage, logs và restore; owner xác nhận profile release | P0 | UC-P10 | BR-P15/19/20 | P-T30/38/39/40 |
-
-M21-F05 không bắt phải hỗ trợ mọi template XLSX; danh sách format/template version được bật có kiểm. FILE P0 có thể bắt đầu bằng CSV có schema rõ, XLSX bật sau cùng controls; UI công bố format thực hỗ trợ. Order-detail FILE không bắt buộc trước báo cáo summary FILE.
-
-#### 3.15.4 Quy tắc nghiệp vụ
-
-**BR-P01:** lead công ty, người mua/đơn đối tác và agency revenue là các grain khác nhau; không cộng đơn đối tác vào pipeline công ty hoặc thu phí agency bằng GMV trừ công thức hợp đồng được duyệt riêng.
-
-**BR-P02:** quyền data chia theo profile/workspace/shop/field/action và hiệu lực. Account team có quyền xem báo cáo không tự xem raw order/PII; partner portal chỉ thấy scope được publish. Profile và source mapping phải khớp account qua bridge được phép.
-
-**BR-P03:** ingestion, import commit, query/export và job queued kiểm current authority/purpose; expired/revoked dừng fetch/commit/publish mới. Job đã tải dở được quarantine/cancel theo policy, không commit bằng grant đã hết. Historical retention có cơ sở độc lập, revoke không tự delete mọi evidence.
-
-**BR-P04:** không dữ liệu là NULL/unavailable với reason và coverage, không là số 0. 0 chỉ hợp lệ khi nguồn xác nhận 0 trên phạm vi đầy đủ. Metric cần mẫu số thiếu/0 trả undefined, không 0% hoặc Infinity. NONE không làm hỏng module nghiệp vụ khác.
-
-**BR-P05:** mọi metric có metric_code/formula_version/unit/grain/currency/time basis/status basis/timezone/source. Kỳ [start,end), end>start; timestamp và date-only phải có basis rõ, không gộp ngày tạo đơn với ngày giao/settlement.
-
-**BR-P06:** cùng shop/kỳ/grain có thể nhiều observation, nhưng effective dataset/report chỉ chọn một source version theo precedence/coverage. Summary và detail không cộng nhau nếu cùng phạm vi; overlap một phần cần partition/dedup có chứng minh hoặc đánh dấu conflict, không chia tỷ lệ tùy ý.
-
-**BR-P07:** số liệu đã confirm/report phát hành bất biến. Correction tạo version mới có lý do/evidence/supersedes; không tự thay report đã gửi. Revoke hoặc purge có thể vô hiệu quyền truy cập; không vì immutable mà giữ PII vĩnh viễn.
-
-**BR-P08:** external IDs namespace theo provider/account/shop/object type; event ID và order ID không đồng nhất. Cùng source event/revision replay một effect; cùng key khác payload không im lặng overwrite. Pancake ID và marketplace order ID cần crosswalk có evidence, thiếu mapping giữ unresolved và không coi hai bản là hai đơn chắc chắn.
-
-**BR-P09:** import two-phase stage→validate→review→atomic publish dataset version; dataset chưa commit không vào report. Preview lỗi từng row; sửa file tạo batch mới. Cho phép PARTIAL chỉ khi owner chấp nhận rõ excluded rows/coverage; không bỏ dòng lỗi rồi báo complete.
-
-**BR-P10:** checkpoint advance sau durable processing page; webhook ACK sau durable raw event. Out-of-order dùng source revision/updated_at đáng tin và backfill reconciliation; thiếu ordering evidence giữ conflict, không chọn message đến cuối làm sự thật. Historical import không phát campaign automation hoặc task storm.
-
-**BR-P11:** raw order/payment/fulfillment/refund status giữ riêng, mapping versioned. Đơn giao không tự là thanh toán/settlement; return order enum không đồng nhất sales order enum. Tên/điện thoại bị che không là khóa merge người.
-
-**BR-P12:** amounts parse Decimal, finite/range/precision/quantum/currency allowlist theo Master 5.1. Refund/cancel và số âm theo metric schema; không blanket reject âm cho adjustment hợp lệ. Cấm sum đa currency hoặc tự FX khi chưa có policy và tỷ giá snapshot.
-
-**BR-P13:** reconciliation chỉ so metric tương thích và cùng scope/cutoff, nêu delta absolute/relative, tolerance có policy version; thiếu policy hiện ReviewRequired, không default chấp nhận. Không sửa chứng từ sàn/Pancake/ERP để khớp báo cáo CRM.
-
-**BR-P14:** attribution CONFIRMED/INFERRED/UNKNOWN có evidence/model/window/version. Tổng credit mỗi order/outcome/model không vượt 1; Unknown nhận phần thiếu. Trùng tên/cùng kỳ không chứng minh campaign tạo đơn. Gross sales/spend có thể là blended efficiency theo định nghĩa; không gọi ROAS attributable nếu thiếu numerator được quy thuộc đúng.
-
-**BR-P15:** published report snapshot giữ selected dataset version, metric version, as_of, coverage/freshness/dispute/attestation và audience. Partial/stale có thể phát hành bằng explicit approval kèm nhãn; critical dispute không được ghi verified. Export áp cùng ACL, grant và watermark; không leak title/count/file qua share link.
-
-**BR-P16:** task chỉ tạo cho exception có business owner/threshold/episode/rule version; unique effect theo source case/episode/action. Đơn bình thường không tạo task. Reopen exception mở episode rõ, không xóa history; thay mode không tự sinh lại mọi task lịch sử.
-
-**BR-P17:** task giữ scope tối thiểu, deep link kiểm quyền; recipient không đủ quyền thì không nhận snippet. Task Done không tự xác nhận số liệu, giải quyết dispute hoặc nghiệm thu dịch vụ; M21 quyết định closure bằng evidence riêng.
-
-**BR-P18:** API_READ mặc định read-only tại adapter/allowlisted operation và credential khi provider hỗ trợ; nếu token provider có quyền rộng hơn phải ghi risk, vault/egress/tool policy chặn write. Không tự dùng API create/refund/cancel/order update chỉ vì SDK có endpoint.
-
-**BR-P19:** retention theo loại raw/staged/aggregate/report/audit có policy/hold và deletion propagation. Profile switch/revoke giữ audit và ngăn quyền đọc trái grant; backup restore áp deletion ledger và không tái fetch bằng authorization cũ. Không có retention được duyệt thì chưa nhận dữ liệu live tương ứng; fixture không PII vẫn dùng.
-
-**BR-P20:** UI, API, job và export cùng feature/applicability gate. Test trạng thái trung thực; connector demo/mock pass không là proof quyền đối tác. Bộ core NONE/SUMMARY/FILE chạy được trước API, không yêu cầu account Pancake để vượt gate core.
-
-#### 3.15.5 Màn hình, field validation và thông báo
-
-| Màn hình | Fields/action chính | Validation và lỗi người dùng |
-| --- | --- | --- |
-| Partner Data Profile | Account, CLIENT workspace, shop IDs/channel, owner, mode, effective_from/to, purpose, allowed metrics/fields, recipients, review | Scope server verified; end>start; không có quyền: PARTNER_SCOPE_FORBIDDEN; hết hạn: SHARING_EXPIRED; mode NONE không yêu cầu token |
-| Data Availability | Mode, lần nhận mới nhất, covered period, missing periods, provenance/verification/freshness | Chưa có dữ liệu: “Đối tác chưa cung cấp số liệu kỳ này”; token lỗi khác “Đang lỗi kết nối”; không hiện 0 |
-| Summary Entry | metric/version, shop/channel, period, timezone, currency, value nullable, missing reason, evidence | Schema/grain tương thích; value missing cần reason; không duplicate active observation; METRIC_BASIS_MISMATCH |
-| Import Wizard | Template version, file hash, source shop, period/columns/mapping, preview/errors, approve | Malware/formula/macro không chạy; CSV/XLSX được bật; FILE_UNSUPPORTED, ROW_INVALID, DUPLICATE_SOURCE_KEY; lỗi giữ batch không publish |
-| Reconciliation | Left/right dataset version, common basis, delta, status, owner, decision/reason | Không so khác currency/grain; RECONCILIATION_INCOMPATIBLE; thiếu tolerance: “Cần duyệt tiêu chí đối soát” |
-| Client Performance | Chỉ số/denominator, source, as-of, selected source, uncertainty, exceptions | ACL count/drill-down; không đủ data: “Chưa đủ dữ liệu để tính”; stale hiển thị thời điểm |
-| Report Review/Publish | Frozen preview/hash, audience, coverage caveat, approval/correction version | expected_version; publish grant hiện hành; REPORT_VERSION_CONFLICT; không đổi nguồn sau approve |
-| Connection Health | Capability checked_at, mapping, errors/backlog/cursor metadata, pause/reconcile | Secret không plaintext; chỉ verified capability được bật; CONNECTOR_CAPABILITY_UNVERIFIED |
-
-Limits thiết kế đề xuất cho review: display name 1..255 ký tự, decision reason 1..1000, external ID <=255, evidence asset ID UUID, cursor page size 1..100 default50. File max20MiB/50.000 rows mỗi batch là profile test ban đầu, cần pin parser/format/limits trước enable; vượt giới hạn reject trước xử lý, không truncate im lặng. Chưa có form/DDL code nên chưa xác nhận latency/limit thực tế.
-
-#### 3.15.6 Sơ đồ context và xử lý
+- **`[MASTER]` (`Master 3.15.1#L1814-L1822`, `INV-17..21`) + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]`:** `M21` là lớp tích hợp và quản trị kết quả kinh doanh của đối tác (**Scope 4 — `Client Business Outcome`**, tách biệt hoàn toàn với Lead/Deal của chính Agency `M02` và Doanh thu/Công nợ Agency `M09` theo `INV-18`). Toàn bộ dữ liệu đối tác nằm trong **`CLIENT` workspace** riêng theo `account_id` và chỉ được công bố dưới dạng bản tóm tắt/snapshot đã phê duyệt về `AGENCY` workspace hoặc `PORTAL_CLIENT` qua bridge grant tường minh (`BR-P02`). `M21` vận hành hoàn toàn trên cụm **Single-Cluster PostgreSQL** dưới `6-GUC FORCE RLS` (`ADR-002`, `ADR-010`) và cô lập mọi xử lý import/sync/export/erasure nặng sang **`worker_lane3_pool`** (`ADR-005`, `ADR-010`) để lỗi hoặc backlog từ đối tác tuyệt đối không ảnh hưởng hàng đợi tiền/lead/SLA (`Lane 1`).
+- **`[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` Năm Cổng Nền tảng Bắt buộc của `M21`:**
+  1. **Quyền, Phạm vi & Bàn giao (`M14` + `M24-F06`):** Mọi thao tác đọc (`GET /v1/partner-results`, `C21-P01`) chạy `INTERACTIVE_READ` kèm khóa cache theo `permission_version` (`INV-25`); mọi lệnh kích hoạt, đổi mode, thu hồi, commit import, chốt đối soát, phát hành report và bàn giao `C21-P02` chạy `GUARDED_EXECUTION` đọc trực tiếp Primary DB của `M14` (`ADR-003`). `PORTAL_CLIENT` bị khóa cứng theo `O06 = AGGREGATE_ONLY` (`GAP-M08-03`) và trả `404` cho mọi tài nguyên ngoài grant.
+  2. **Kết nối Đọc-Chỉ-Đọc Ngoài (`M19` + `M20`):** Mọi kết nối `API_READ` (`M21-F06`, `P1`) ủy quyền credential, rate-limit và durable intake sang `M19` với cờ cưỡng chế `capability_profile = 'READ_ONLY_PARTNER_SYNC'` (chặn cứng mọi HTTP write bằng `422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN` theo `ADR-005`/`INV-21`), đi qua cổng thẩm định chuyển giao `C20-P02` (`feature_code = 'M21_PARTNER_SYNC'`) khi đã có `M20.Processing_Records = ACTIVE` và `M20.Vendor_Data_Flows = APPROVED` (`ADR-006`).
+  3. **Từ điển Chỉ số, Hiệu suất Chiến dịch & Health (`M18` + `M17` + `M15`):** `M21` tái sử dụng định nghĩa chỉ số từ `M18.KPI_Definitions` qua `C18-P01`, phát `M21.PartnerDatasetCommitted` (đúng `1` nguồn hiệu lực mỗi phân vùng theo `INV-20`) và `M21.PartnerDataCoverageChanged` (gắn `NOT_APPLICABLE_PARTNER_NONE` khi `NONE` theo `INV-17`) qua `M23-F12` (`Lane 2`) sang `M18`, `M17` (`C17-P05`) và `M15` (`C15-P06`).
+  4. **Task Ngoại lệ Có Kiểm Scope (`M16` + `M23-F04`):** `M21-F12` gọi `C16.CreateTaskByBusinessKey` (`source_module = 'M21'`, `target_resource_type = 'PARTNER_EXCEPTION_CASE' | 'PARTNER_REPORT'`) kèm `business_key` + `episode`; nếu người nhận không có grant đọc nguồn thì bắt buộc `allow_sanitized_fallback = true` + `sanitized_approval_ref` từ `M23-F04` (`BR-P17`). Hoàn thành task `M16.TaskCompleted` tuyệt đối không tự đóng `Partner_Reconciliation_Cases` hay `Partner_Exception_Cases` (`INV-05`).
+  5. **Quét Tệp, Chuỗi Xuất Duy nhất, Xóa PII Đa Chủ thể & DR Fence (`M20` + `M23` + `M24`):** File tải lên (`M21-F05`) và file xuất báo cáo (`M21-F14`) bắt buộc qua `M23` quét `ClamAV` (`scan_status = 'CLEAN'`), duyệt xuất 2 lớp `M23-F07` -> `M24-F08` (`Lane 3`, trung hòa CSV formula + watermark) -> `SEC03 Download Gateway` (`INV-24`); xóa PII theo `M20.SubjectErasureExecuted` áp dụng `INV-27` (`redacted_deletion_ledger_ids[]`, giữ nguyên `content_sha256` gốc, tính riêng `redacted_content_sha256`, che `REDACTED-SUBJECT-#<short_hash>`) trên `3` bảng bất biến; sau khôi phục DR khóa `503 MAINTENANCE_COMPLIANCE_LOCK_ACTIVE` theo `DR Startup Fence` `5` bước (`ADR-007`).
 
 ```mermaid
 flowchart LR
-  Own[Lead công ty / AGENCY] --> Sales[M02 sales pipeline]
-  Partner[Đối tác và shop / CLIENT] --> Profile[M21 sharing profile]
-  Profile --> None[NONE: unavailable]
-  Profile --> Summary[SUMMARY: xác nhận tổng hợp]
-  Profile --> File[FILE: stage và validate]
-  Profile --> API[M19 API_READ verified]
-  Summary --> Data[M21 dataset version]
-  File --> Data
-  API --> Data
-  Data --> Reconcile[Đối soát và attribution evidence]
-  Reconcile --> Report[M18 metric và M21 report snapshot]
-  Reconcile --> Case[Exception cần quyết định]
-  Case --> Task[M16 task có ACL]
-  Rights[M14 grants / M20 purpose] -.-> Profile
-  Rights -.-> Data
-  Rights -.-> Report
+  subgraph SG_EXT["Nguồn Dữ liệu Đối tác (CLIENT Scope 4)"]
+    P_NONE["Chế độ NONE (Không cấp dữ liệu)"]
+    P_SUM["Chế độ SUMMARY (Nhập tổng hợp + Bằng chứng)"]
+    P_FILE["Chế độ FILE (CSV/XLSX qua M23 Scan CLEAN)"]
+    P_API["Chế độ API_READ P1 (M19 READ_ONLY_PARTNER_SYNC + C20-P02)"]
+  end
+  subgraph SG_M21["Module M21 (Single-Cluster PG + 6-GUC RLS + worker_lane3_pool)"]
+    F01["M21-F01/02/03: Partner_Data_Profiles & NONE Availability"]
+    F04["M21-F04/05/06/07: Intake, Validation, Namespace & Status Mapping"]
+    F08["M21-F08/09: Reconciliation (1 Nguồn Hiệu lực INV-20) & Attribution"]
+    F10["M21-F10/11: Partner_Report_Snapshots (INV-27) & Drill-down P1"]
+    F12["M21-F12/13/14: Exception Cases, Revoke/Hold/Erasure & Export Audit"]
+  end
+  subgraph SG_CORE["Cổng Nền tảng & Consumers"]
+    G14["M14 (C14 ACL/BOPLA/Offboarding C21-P02) & M24-F06 Cache"]
+    G18["M18 (C18-P01/P03/P04) + M17 (C17-P05 INV-17) + M15 (C15-P06)"]
+    G16["M16 (C16 CreateTaskByBusinessKey + Sanitized Approval M23-F04)"]
+    G23["M23-F12 Internal Outbox Lane 2 + M23-F07/M24-F08/SEC03 + M20 INV-27"]
+  end
+  P_NONE --> F01
+  P_SUM --> F04
+  P_FILE --> F04
+  P_API --> F04
+  F01 --> F04
+  F04 --> F08
+  F08 --> F10
+  F08 --> F12
+  F10 --> F12
+  F01 <--> G14
+  F10 --> G18
+  F08 --> G18
+  F12 --> G16
+  F12 <--> G23
+  F10 --> G23
 ```
+
+#### 3.0A.2. Hành trình Người dùng Tổng quan (`Tầng 1 — UF-M21-01`) & Bảng Truy vết
+
+Sơ đồ `UF-M21-01` dưới đây mô tả hành trình người dùng đầu-cuối trên `/app/reports` (`SL08`) và `/portal/*` (`Tab Kết quả Đối tác SL08`), làm rõ phân vai, cổng Non-Disclosure/Masking (`404/403`), nhánh `NONE` hợp lệ (`Unavailable` không giả `0`), giữ nguyên `Draft` khi xung đột `409` và điểm bàn giao sang `M18`/`M17`/`M16`:
+
+```mermaid
+flowchart TD
+  subgraph SG_AGENCY["Vai trò: AM, Analyst, Reviewer & Privacy Owner (AGENCY /app/reports)"]
+    S00(["Bắt đầu: Account B2B đã có CLIENT workspace hợp lệ"]) --> S01["S01: AM khai báo Partner_Data_Profiles và chọn mode NONE, SUMMARY, FILE hoặc API_READ"]
+    S03["S03: AM vận hành dịch vụ và báo cáo tiến độ với nhãn Unavailable hợp lệ"]
+    S05["S05: Analyst chạy đối soát nguồn, gắn attribution và lập Draft Partner_Report_Snapshots"]
+    S07["S07: Report Approver duyệt phát hành snapshot bất biến kèm caveats và xuất file qua M23-F07"]
+  end
+  subgraph SG_PARTNER["Vai trò: Partner Reporter và Approver (PORTAL_CLIENT /portal)"]
+    P01["P01: Đối tác nhập hoặc xác nhận SUMMARY, tải tệp FILE hoặc xem bản PUBLISHED trong scope"]
+  end
+  subgraph SG_SYS["Hệ thống: M21 và Cổng Nền tảng C14, C18, C19, C20, C23, C24"]
+    G01{"G01: Đủ quyền C14, khớp account bridge và chủ sở hữu duyệt profile?"}
+    B01[["B01: Từ chối Non-Disclosure 404 hoặc 403, giữ nguyên bản profile cũ"]]
+    G02{"G02: Chế độ chia sẻ đang ACTIVE là gì?"}
+    S04["S04: Thu nhận dữ liệu theo mode trên Lane 3 qua UF-M21-02 hoặc M19 API_READ"]
+    G03{"G03: Có xung đột expected_version 409 hoặc lỗi dữ liệu 422?"}
+    S06["S06: Giữ nguyên Draft đang soạn, hiển thị mã lỗi và hướng dẫn người gỡ kẹt"]
+    W01{{"W01: Kiểm tra thu hồi quyền, ngoại lệ M16 và xóa PII qua UF-M21-03"}}
+  end
+  S01 --> G01
+  G01 -- "Sai bridge hoặc thiếu authority" --> B01
+  G01 -- "Hợp lệ và đã kích hoạt" --> G02
+  G02 -- "NONE" --> S03
+  G02 -- "SUMMARY, FILE hoặc API_READ" --> P01
+  P01 --> S04
+  S04 --> G03
+  G03 -- "Lỗi 409 hoặc 422" --> S06
+  S06 --> S04
+  G03 -- "Dataset committed thành công" --> S05
+  S05 --> S07
+  S07 --> W01
+  S03 -. "Bàn giao C21-P01: NOT_APPLICABLE_PARTNER_NONE sang M17, M18, M15" .-> S99(["Kết thúc: Báo cáo hiển thị trung thực theo grant và tải qua SEC03"])
+  W01 -. "Bàn giao M21.PartnerReportPublished và M21.PartnerExceptionOpened qua M23-F12" .-> S99
+```
+
+| Flow / Bước | Vai trò & Bề mặt | M21-Fyy / UC / Rule / Contract | Nhãn nguồn & decision_ref | Ca nghiệm thu |
+|---|---|---|---|---|
+| `UF-M21-01 / S00..S01, G01, B01` | `AM`, `Data Owner` (`/app/reports`) + `M14` | `M21-F01`, `M21-F02`, `UC-P01`, `BR-P01`, `BR-P02`, `C21-P01` | `[MASTER]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` | `P-T01`, `P-T02`, `P-T03`, `P-T04`, `P-T06` |
+| `UF-M21-01 / G02, S03` | `AM` (`/app/reports`) + `M17`, `M18`, `M15` | `M21-F03`, `UC-P02`, `BR-P04`, `INV-17`, `C21-P01` | `[MASTER]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` | `P-T01`, `P-T07`, `P-T40` |
+| `UF-M21-01 / P01, S04` | `Partner Reporter` (`/portal/*`), `Analyst`, `Integration Operator` (`/app/reports`) | `M21-F04`, `M21-F05`, `M21-F06`, `M21-F07`, `UC-P03`, `UC-P04`, `UC-P05`, `BR-P05..12`, `C19`, `C20-P02` | `[MASTER]` + `[OPEN-GAP: P-O03]` + `[OPEN-GAP: P-O04]` | `P-T08`, `P-T09`, `P-T10`, `P-T16`, `P-T17`, `P-T18`, `P-T19`, `P-T20`, `P-T21`, `P-T22` |
+| `UF-M21-01 / S05, S06, S07, S99` | `Analyst`, `Report Approver`, `QA`, `PORTAL_CLIENT` (`/app/reports`, `/portal/*`) | `M21-F08`, `M21-F09`, `M21-F10`, `M21-F11`, `M21-F14`, `UC-P06`, `UC-P07`, `UC-P10`, `BR-P13..15`, `BR-P20`, `C21`, `M23-F07`, `M24-F08` | `[MASTER]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` | `P-T26`, `P-T27`, `P-T28`, `P-T29`, `P-T30`, `P-T31`, `P-T36`, `P-T38`, `P-T39`, `P-T40` |
+| `UF-M21-02 / F01..F09` | `Analyst`, `Data Steward`, `Dataset Reviewer` (`/app/reports` Import Wizard & Reconciliation) + `Lane 3` | `M21-F05`, `M21-F07`, `M21-F08`, `UC-P04`, `UC-P06`, `BR-P06`, `BR-P08`, `BR-P09`, `BR-P12`, `BR-P13`, `INV-20`, `INV-28` | `[MASTER]` + `[OPEN-GAP: P-O05]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` | `P-T11`, `P-T12`, `P-T13`, `P-T14`, `P-T15`, `P-T23`, `P-T24`, `P-T25` |
+| `UF-M21-03 / R01..R09` | `Privacy Owner`, `AM`, `Ops` (`/app/reports` & `/ops/*`) + `M14`, `M16`, `M20`, `M23` | `M21-F02`, `M21-F12`, `M21-F13`, `UC-P08`, `UC-P09`, `BR-P03`, `BR-P16`, `BR-P17`, `BR-P18`, `BR-P19`, `INV-05`, `INV-27`, `C21-P02` | `[MASTER]` + `[OPEN-GAP: P-O06]` + `[OPEN-GAP: P-O08]` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` | `P-T05`, `P-T32`, `P-T33`, `P-T34`, `P-T35`, `P-T37`, `P-T41`, `P-T42` |
+
+### 3.0B. Mô hình Máy trạng thái Cốt lõi
+
+`M21` tách bạch hoàn toàn vòng đời của Hồ sơ chia sẻ (`Partner_Data_Profiles`), Lô nhập dữ liệu (`Partner_Import_Batches`) và các thực thể đối soát/báo cáo/ngoại lệ khỏi trạng thái sức khỏe kết nối (`M19`) và `3` chiều chất lượng (`provenance × verification × coverage/freshness` theo `Master 3.15.2#L1835`).
+
+**1. Máy trạng thái `Partner_Data_Profiles`:**
+
+```mermaid
+stateDiagram-v2
+  [*] --> DRAFT
+  DRAFT --> REVIEWED: AM nộp duyệt đủ account-workspace bridge
+  REVIEWED --> ACTIVE: Data Owner kích hoạt theo authority hiện hành (NONE hợp lệ)
+  REVIEWED --> DRAFT: Yêu cầu chỉnh sửa phạm vi hoặc mục đích
+  ACTIVE --> SUSPENDED: Tạm dừng khi mất quyền kết nối hoặc sự cố dữ liệu
+  SUSPENDED --> ACTIVE: Re-verify authority và kết nối hợp lệ
+  ACTIVE --> REVOKED: Data Owner hoặc Privacy Owner thu hồi ngay lập tức
+  SUSPENDED --> REVOKED: Thu hồi chính thức không khôi phục
+  ACTIVE --> CLOSED: Hết hạn effective_to hoặc kết thúc hợp đồng dịch vụ
+  REVOKED --> CLOSED: Hoàn tất retention và đóng vòng đời
+  CLOSED --> [*]
+```
+
+**2. Máy trạng thái `Partner_Import_Batches`:**
 
 ```mermaid
 stateDiagram-v2
   [*] --> STAGED
-  STAGED --> VALIDATING
-  VALIDATING --> REJECTED: Lỗi critical
-  VALIDATING --> REVIEW_REQUIRED: Đủ schema hoặc partial cần duyệt
-  REVIEW_REQUIRED --> COMMITTED: Quyền hiện hành và CAS
-  REVIEW_REQUIRED --> REJECTED: Từ chối
-  STAGED --> CANCELED: Revoke hoặc hủy
-  REVIEW_REQUIRED --> CANCELED: Quyền hết hiệu lực
-  COMMITTED --> SUPERSEDED: Dataset mới có correction
+  STAGED --> VALIDATING: M23.AssetScanStatusUpdated xác nhận scan_status CLEAN
+  STAGED --> REJECTED: Tệp lỗi định dạng, vượt trần 20MiB/50k dòng hoặc scan INFECTED
+  STAGED --> CANCELED: Thu hồi profile hoặc hết quyền trước xử lý
+  VALIDATING --> REJECTED: Lỗi schema nghiêm trọng hoặc crash vượt ngưỡng
+  VALIDATING --> REVIEW_REQUIRED: Đủ schema hoặc có dòng loại trừ cần duyệt PARTIAL
+  REVIEW_REQUIRED --> COMMITTED: Dataset Reviewer duyệt CAS và còn quyền hiện hành
+  REVIEW_REQUIRED --> REJECTED: Reviewer từ chối lô dữ liệu
+  REVIEW_REQUIRED --> CANCELED: Quyền bị thu hồi trước lúc commit
+  COMMITTED --> SUPERSEDED: Có phiên bản dataset mới hơn thay thế có lý do
   REJECTED --> [*]
+  CANCELED --> [*]
 ```
+
+**3. Tóm tắt các Máy trạng thái Độc lập khác trong `M21`:**
+
+| Thực thể | Trạng thái Hợp lệ | Chuyển trạng thái Bị cấm (`409/422`) | Tác nhân Có thẩm quyền |
+|---|---|---|---|
+| `Partner_Dataset_Versions` | `PROPOSED -> COMMITTED -> SUPERSEDED` *(hoặc `QUARANTINED` khi bị thu hồi trước commit)* | Cấm sửa đè số liệu bản `COMMITTED`; cấm biến `PARTIAL` thành `COMPLETE` nếu thiếu dữ liệu bù (`BR-P09`) | `Dataset Reviewer` (`COMMIT`), hệ thống atomic khi có bản thay thế (`SUPERSEDED`) |
+| `Partner_Order_Identity_Links` | `PROPOSED -> VERIFIED \| REJECTED` | Cấm tự động `VERIFIED` chỉ dựa trên tên/SĐT bị che hoặc gần đúng số tiền (`BR-P08`, `BR-P11`) | `Data Steward` có bằng chứng crosswalk |
+| `Partner_Reconciliation_Cases` | `OPEN -> REVIEW_REQUIRED -> RESOLVED \| DISPUTED` *(reopen mở episode mới)* | Cấm tự chuyển `RESOLVED` khi `M16.TaskCompleted` (`INV-05`, `BR-P17`); cấm tự bỏ qua khi thiếu tolerance policy (`BR-P13`) | `Analyst` (mở/đối chiếu), `Dataset Reviewer` (`RESOLVED/DISPUTED` qua CAS) |
+| `Partner_Attribution_Links` | `CONFIRMED \| INFERRED \| UNKNOWN` *(phân loại bất biến theo `model_version`)* | Cấm tổng `credit > 1.0` trên cùng `(outcome, model)`; cấm tự gán `CONFIRMED` khi thiếu bằng chứng (`BR-P14`) | `Analyst` theo `model_version` đã duyệt |
+| `Partner_Report_Snapshots` | `DRAFT -> REVIEWED -> PUBLISHED -> SUPERSEDED \| WITHDRAWN` | Cấm sửa nội dung/nguồn của bản `PUBLISHED`; mọi chỉnh sửa bắt buộc tạo bản mới qua `POST /corrections` (`BR-P07`, `MDQ-24`) | `AM` (`DRAFT`), `Report Approver` (`REVIEWED/PUBLISHED/WITHDRAWN`) |
+| `Partner_Exception_Cases` | `OPEN -> RESOLVED \| SUPPRESSED` *(mở lại tăng `episode + 1`)* | Cấm tự đóng `RESOLVED` chỉ vì `M16.TaskCompleted` không có bằng chứng nghiệp vụ (`BR-P17`) | `Service Owner` / `AM` (`owner_id`) |
+
+---
+
+### 3.1. `M21-F01` — Khai báo hồ sơ chia sẻ dữ liệu đối tác (`P0`)
+
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1841`, `UC-P01`) Cho phép AM khai báo hồ sơ chia sẻ dữ liệu đối tác (`Partner_Data_Profiles`) gắn đúng `account_id` và `CLIENT` workspace, liệt kê danh mục shop/kênh, chế độ chia sẻ tối đa (`NONE | SUMMARY | FILE | API_READ`), phạm vi chỉ số/trường được phép và mục đích xử lý có phiên bản. Thuộc `P0` lõi; chỉ tạo bản `DRAFT`, không tự kích hoạt hay tự mở workspace mới.
+- **Tác nhân & Kích hoạt:** `AM / Account Owner` kích hoạt qua `POST /v1/partner-data-profiles` (`CONTRACT-L2991`) khi bắt đầu dự án dịch vụ hoặc mở thêm shop cho đối tác hiện hữu; hỗ trợ bàn giao chủ sở hữu qua `C21-P02`.
+- **Tiền điều kiện & Đầu vào bắt buộc:** Principal có quyền `PARTNER_PROFILE_CREATE` trong `AGENCY` workspace (`C14.EvaluateAccessDecision` dưới `GUARDED_EXECUTION`); tồn tại liên kết hợp lệ giữa `account_id` và `client_workspace_id` (`M14.Contract_Workspace_Grants` / `M08`); đầu vào bắt buộc gồm `account_id`, `client_workspace_id`, `mode` (`NONE | SUMMARY | FILE | API_READ`), `owner_id`, `purpose_ref`, `purpose_version`, `effective_from`, `effective_to?` (`effective_to > effective_from`), `policy_version`, `allowed_metric_codes[]`, `idempotency_key`, `request_hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Hệ thống xác minh `6-GUC` và cầu nối `account_id <-> client_workspace_id` từ server (`BR-P02`, không tin ID từ client payload nếu lệch scope); (2) Kiểm tra không có `Partner_Data_Profiles` đang `ACTIVE` chồng lấn cùng `(account_id, reporting_scope, effective_range)` (`ENTITY-L2968`); (3) Nếu `mode = NONE`, không yêu cầu `Partner_Source_Bindings` hay credential `M19`; nếu `mode = FILE/API_READ`, gắn danh sách shop dự kiến ở trạng thái chưa xác minh; (4) Lưu `Partner_Data_Profiles` với `status = DRAFT`, `revision = 1`, `row_version = 1` và ghi `M23.Audit_Logs`. Ví dụ: AM tạo hồ sơ cho đối tác thời trang có `2` shop TikTok/Shopee ở chế độ `FILE` với `effective_from = 2026-12-01` để trình `Data Owner` xem preview quyền.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Khóa idempotency theo `(tenant_id, workspace_id, idempotency_key)` + `request_hash` (lặp đúng payload trả `201/200 idempotent_replay`, khác payload trả `409 IDEMPOTENCY_PAYLOAD_CONFLICT`); kiểm chống overlap phạm vi bằng exclusion/unique constraint kết hợp khóa giao dịch. Ghi `M23.Audit_Logs` nguyên tử trong giao dịch; chưa phát sự kiện kích hoạt ra `M18/M17` khi còn ở `DRAFT`.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi tạo hoặc cập nhật `Partner_Data_Profiles` mà `account_id` và `client_workspace_id` không có bridge hợp lệ trên `M14`/`M08`, `M21` phải từ chối với mã `403 PARTNER_SCOPE_FORBIDDEN` và không tự khởi tạo workspace mới (`R-M21-F01-01`, `BR-P02`, Test: `P-T03`).
+  - `[MASTER]` Khi người dùng thuộc khách hàng A gửi yêu cầu đọc hoặc tham chiếu `profile_id` / `shop_id` của khách hàng B, `M21` phải từ chối fail-closed với `404 RESOURCE_NOT_FOUND_OR_DENIED` và không tiết lộ sự tồn tại tài nguyên (`R-M21-F01-02`, `BR-P01`, `BR-P02`, Test: `P-T02`).
+  - `[MASTER]` Khi AM tạo hồ sơ với `mode = NONE`, `M21` phải cho phép lưu và trình duyệt mà không yêu cầu token `M19` hay định nghĩa nguồn kết nối (`R-M21-F01-03`, `INV-17`, Test: `P-T01`).
+  - `[OPEN-GAP: P-O02]` Nếu chưa xác định người có thẩm quyền chia sẻ phía đối tác và phạm vi trường/shop được phép, `M21` phải giữ hồ sơ ở trạng thái `DRAFT` hoặc chỉ cho phép kích hoạt `NONE`, tuyệt đối không mở intake live trái quyền (`R-M21-F01-04`, Test: `P-T04`).
+
+### 3.2. `M21-F02` — Phê duyệt phạm vi, grant và thu hồi chia sẻ (`P0`)
+
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1842`, `UC-P01`, `UC-P08`) Quản trị vòng đời phê duyệt kích hoạt (`REVIEWED -> ACTIVE`), thay đổi chế độ chia sẻ (`change-mode`) và tách biệt tuyệt đối giữa quyền nghiệp vụ (`grant/purpose/effectivity`) với credential kỹ thuật (`M19`). Đảm bảo kiểm quyền hiện hành tại mọi điểm đọc, commit và phát hành.
+- **Tác nhân & Kích hoạt:** `Data Owner / Privacy Owner` (hoặc `Accountable Approver` qua `M23-F04`) kích hoạt qua `POST /v1/partner-data-profiles/{id}/activate` (`CONTRACT-L2992`) và `POST /v1/partner-data-profiles/{id}/change-mode` (`CONTRACT-L2993`).
+- **Tiền điều kiện & Đầu vào bắt buộc:** Hồ sơ ở `REVIEWED` (cho `activate`) hoặc `ACTIVE` (cho `change-mode`); chạy `GUARDED_EXECUTION` đọc trực tiếp Primary DB của `M14` (`ADR-003`); ở chế độ `TEAM`, bắt buộc `Maker != Checker` qua `M23-F04` khi mở trường nhạy cảm hoặc đổi từ `NONE` lên `FILE`/`API_READ` (`INV-22`); đầu vào gồm `expected_row_version`, `expected_permission_version`, `purpose_ref`, `effective_from/to`, `proposed_mode`, `source_precedence_impact`, `reason`, `idempotency_key`, `request_hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Xác minh thẩm quyền duyệt hiện hành của actor trên `M14` và `M23-F04`; (2) Kiểm tra cấu hình điều kiện theo mode (`NONE`: không cần binding; `SUMMARY/FILE`: có `metric_codes` & `policy_version` hợp lệ; `API_READ`: bắt buộc `ENABLE_M21_API_READ_P1 = ON`, `M19` connection verified `READ_ONLY_PARTNER_SYNC` và `C20-P02 = ALLOWED` với `M21_PARTNER_SYNC`); (3) Chuyển trạng thái sang `ACTIVE` hoặc sinh phiên bản `revision + 1` khi `change-mode` mà **không xóa lịch sử hay tự hồi phục grant cũ**; (4) Đồng bộ xuất `M21.PartnerDataCoverageChanged` qua `M23-F12` (`Lane 2`) và ghi `M23.Audit_Logs`. Ví dụ: Đối tác đổi từ `API_READ` xuống `FILE` do bảo trì tài khoản POS; hệ thống khóa intake API mới, kích hoạt `source_precedence` cho `FILE` ở kỳ mới và giữ nguyên toàn bộ snapshot lịch sử.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Áp `CAS` theo `expected_row_version` (đua kích hoạt/đổi mode trả `409 STALE_ROW_VERSION`); idempotency key kiểm quyền hiện hành trước cả replay response (`BR-P03`). Ghi nguyên tử bảng `Partner_Data_Profiles` + `M23.Audit_Logs` + `M23-F12.Internal_Outbox_Events` (`M21.PartnerDataCoverageChanged`, `Lane 2`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi người dùng không có `Data Owner` authority cố tự kích hoạt hồ sơ hoặc mở trường PII người mua, `M21` phải từ chối `403 PARTNER_SCOPE_FORBIDDEN` và giữ nguyên `revision`/grant cũ không đổi (`R-M21-F02-01`, `BR-P02`, Test: `P-T04`).
+  - `[MASTER]` Khi hồ sơ bị thu hồi hoặc hết hạn trong khoảng giữa lúc xếp hàng job và lúc thực thi commit/fetch/publish, `M21` phải kiểm tra lại quyền hiện hành, dừng hoặc quarantine job và từ chối mọi ghi mới (`R-M21-F02-02`, `BR-P03`, Test: `P-T05`).
+  - `[MASTER]` Khi người dùng chỉ có quyền đọc summary/report gọi trực tiếp API đọc raw order hoặc tệp nguồn, `M21` phải từ chối `403/404` và tuyệt đối không tự suy diễn quyền từ `account membership` (`R-M21-F02-03`, `BR-P02`, Test: `P-T06`).
+  - `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` Trong chế độ vận hành `TEAM`, khi người tạo nháp cố tự duyệt kích hoạt hồ sơ có phạm vi nhạy cảm, `M21` phải chặn qua `M23-F04` với mã `403 SELF_APPROVAL_FORBIDDEN_IN_TEAM_MODE` (`INV-22`, `R-M21-F02-04`, Test: `P-T04`).
+
+### 3.3. `M21-F03` — Vận hành chế độ không chia sẻ dữ liệu `NONE` (`P0`)
+
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1843`, `UC-P02`, `INV-17`, `MDQ-17`) Bảo đảm chế độ `NONE` là trạng thái nghiệp vụ hợp lệ hạng nhất: đối tác không cấp số liệu bán hàng vẫn được quản lý hợp đồng (`M08`), giao việc (`M16`), chiến dịch (`M15`), ngân sách/sức khỏe (`M17`) và báo cáo tiến độ dịch vụ bình thường; mọi thẻ kết quả bán hàng hiển thị `Unavailable` (`NOT_APPLICABLE_PARTNER_NONE`), tuyệt đối không hiển thị `0` hay `0%`.
+- **Tác nhân & Kích hoạt:** `AM` mở màn hình `Data Availability` / `Client Performance` (`/app/reports`), hoặc các module `M08`, `M15`, `M17`, `M18` gọi `GET /v1/partner-data-profiles/{id}/availability` (`CONTRACT-L2995`) / `C21-P01`.
+- **Tiền điều kiện & Đầu vào bắt buộc:** Hồ sơ ở `mode = NONE`, `status = ACTIVE` (hoặc chưa có dataset committed cho kỳ lọc); caller có quyền đọc trong scope hợp lệ; khoảng kỳ `[period_start_utc, period_end_utc)` hợp lệ.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) `C21-P01` đánh giá trạng thái hồ sơ trong `CLIENT` workspace mà không gọi mạng ra provider ngoài (`P-NFR01`); (2) Trả `partner_sharing_mode = NONE`, `coverage_status = NOT_APPLICABLE_PARTNER_NONE`, `freshness_status = NOT_APPLICABLE`, `effective_dataset_version_id = null`, `unavailable_reason_code = PARTNER_MODE_NONE`; (3) Cho phép AM ghi nhận phương án báo cáo thay thế (tiến độ công việc `M16`, chi tiêu media `M15`/`M17`) hoặc tạo đề nghị bổ sung dữ liệu nếu hợp đồng quy định; (4) Tắt hoàn toàn cảnh báo lỗi kết nối connector cho hồ sơ `NONE` (`P-NFR08`). Ví dụ: Đối tác mỹ phẩm bảo mật số liệu POS chọn `NONE`; thẻ `Doanh số đối tác` hiển thị `"Chưa có dữ liệu (Đối tác không chia sẻ — NONE)"`, `M17-F06` vẫn đánh giá `HEALTHY` trên `3` chiều còn lại.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Cổng thuần chỉ đọc (`INTERACTIVE_READ`), gắn `permission_version` vào cache `M24-F06` (`INV-25`), không sinh side-effect ghi DB hay cảnh báo connector ngoài ý muốn. Khi kích hoạt `NONE` lần đầu, phát `M21.PartnerDataCoverageChanged` (`coverage_status = NOT_APPLICABLE_PARTNER_NONE`) qua `M23-F12` (`Lane 2`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi đối tác ở chế độ `NONE` và không cung cấp token API, `M21` phải trả `coverage_status = NOT_APPLICABLE_PARTNER_NONE`, `unavailable_reason_code = PARTNER_MODE_NONE`, không báo lỗi kết nối và không chặn bất kỳ luồng Lead/Hợp đồng/Task/Thu phí nào của công ty (`R-M21-F03-01`, `BR-P04`, `INV-17`, Test: `P-T01`).
+  - `[MASTER]` Khi kỳ báo cáo thiếu dữ liệu hoặc mẫu số tính tỷ lệ bằng `0`, `M21` phải trả giá trị `NULL` kèm `missing_reason`/`undefined`, tuyệt đối không trả `0`, `0%` hay `Infinity` (`R-M21-F03-02`, `BR-P04`, Test: `P-T07`).
+
+### 3.4. `M21-F04` — Nhập và xác nhận số liệu tổng hợp `SUMMARY` (`P0`)
+
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1844`, `UC-P03`) Cho phép đối tác (`PORTAL_CLIENT`) hoặc AM nhập số liệu tổng hợp theo kỳ (`Partner_Metric_Observations` `Nhóm C Append-Only`) kèm bằng chứng nguồn, trải qua bước xác nhận (attestation) có thẩm quyền và phát hành phiên bản chỉnh sửa mà không ghi đè dữ liệu lịch sử. Không suy diễn chi tiết đơn hàng hay attribution từ số liệu `SUMMARY`.
+- **Tác nhân & Kích hoạt:** `Partner Reporter / Approver` (`/portal/*` qua Write Port `SECURITY DEFINER` `ADR-002`) hoặc `AM` (`/app/reports`) gửi `POST /v1/partner-observations` (`CONTRACT-L2996`) và `POST /v1/partner-observations/{id}/confirm` (`CONTRACT-L2997`).
+- **Tiền điều kiện & Đầu vào bắt buộc:** Hồ sơ `ACTIVE` cho phép `SUMMARY` (hoặc `FILE/API_READ` có chính sách fallback `SUMMARY` được duyệt); `metric_definition_version` đang `ACTIVE` trên `M18.KPI_Definitions` (`C18-P01`); đầu vào gồm `metric_code`, `metric_definition_version`, `dimensions` (đúng schema, không freeform PII), `period_start`, `period_end` (`end > start`), `timezone`, `time_basis`, `status_basis`, `currency?`, `value?` (`Decimal` hữu hạn), `missing_reason?` (bắt buộc nếu `value IS NULL`), `evidence_ref?`, `idempotency_key`, `request_hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Kiểm tra tính tương thích grain, currency, time basis và status basis với `M18.KPI_Definitions` (sai lệch trả `422 METRIC_BASIS_MISMATCH`); (2) Ghi bản ghi `Partner_Metric_Observations` (`Nhóm C Append-Only`, `Redact-Before-Insert`) với `provenance = PARTNER_REPORTED`, `verification = UNVERIFIED`; (3) Khi `Partner Approver` gọi `/confirm` với đúng `version/hash` và bằng chứng, ghi bản ghi xác nhận bất biến chứa `actor`, `authority`, `time`, `evidence_hash` (tách rõ trạng thái `partner-confirmed` khỏi xác minh độc lập `RECONCILED`); (4) Nếu cần sửa số liệu sau xác nhận, tạo observation/dataset revision mới (`supersedes_id`) giữ nguyên toàn bộ lịch sử và báo cáo đã gửi (`BR-P07`). Ví dụ: Đối tác xác nhận `1.200` đơn hoàn tất tháng `11/2026` kèm ảnh chụp báo cáo sàn (`evidence_ref`); hệ thống đánh dấu `PARTNER_REPORTED / UNVERIFIED (Partner-Confirmed)`, chờ Analyst chọn vào `Partner_Dataset_Versions`.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Chống trùng observation active trên cùng `(dataset_version_id, metric_definition_version, dimension_hash, period_start, period_end, basis, normalized_currency)` và khóa idempotency theo `(idempotency_key, request_hash)`. Bản ghi `Partner_Metric_Observations` thuộc `Nhóm C` cấm `UPDATE/DELETE`; khi được chọn vào `Partner_Dataset_Versions (COMMITTED)` sẽ phát `M21.PartnerDatasetCommitted` qua `M23-F12` (`Lane 2`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi dữ liệu `SUMMARY` có `period_end <= period_start`, sai `timezone`, lệch `currency` hoặc không khớp `basis` của `M18.KPI_Definitions`, `M21` phải từ chối với mã `422 METRIC_BASIS_MISMATCH` và không lưu vào dataset (`R-M21-F04-01`, `BR-P05`, Test: `P-T08`).
+  - `[MASTER]` Khi đối tác xác nhận số liệu tự khai báo qua `/confirm`, `M21` phải lưu nhãn `provenance = PARTNER_REPORTED` kèm bằng chứng attestation, tuyệt đối không tự gắn nhãn xác minh độc lập `RECONCILED` (`R-M21-F04-02`, `INV-19`, Test: `P-T09`).
+  - `[MASTER]` Khi có yêu cầu chỉnh sửa observation đã xác nhận, `M21` phải tạo phiên bản chỉnh sửa mới có `supersedes_id`, lý do và bằng chứng, giữ nguyên toàn vẹn lịch sử cũ và báo cáo đã phát hành (`R-M21-F04-03`, `BR-P07`, Test: `P-T10`).
+  - `[OPEN-GAP: P-O04]` Nếu từ điển chỉ số, cơ sở tính thuế/ship/hoàn hoặc đơn vị tiền tệ chưa được cấu hình `ACTIVE` cho cặp đối tác-kỳ đo, `M21` phải chặn xuất bản số liệu tính toán và giữ trạng thái `Unavailable` (`R-M21-F04-04`, Test: `P-T08`).
+
+### 3.5. `M21-F05` — Nhập tệp báo cáo đối tác `FILE` (`P0`)
+
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1845`, `UC-P04`) Cho phép Analyst nhập dữ liệu đối tác qua tệp CSV (mặc định `P0`) hoặc XLSX (bật có kiểm soát qua `ENABLE_M21_FILE_XLSX_P0`) theo quy trình `2` pha `STAGED -> VALIDATING -> REVIEW_REQUIRED -> COMMITTED` bất đồng bộ trên `worker_lane3_pool` (`ADR-010`), đảm bảo quét malware `M23`, dry-run báo lỗi từng dòng và công bố dataset nguyên tử.
+- **Tác nhân & Kích hoạt:** `Analyst / Importer` gửi `POST /v1/partner-imports` (`CONTRACT-L2998`), theo dõi `GET /v1/partner-imports/{id}` (`CONTRACT-L2999`); `Dataset Reviewer` phê duyệt qua `POST /v1/partner-imports/{id}/commit` (`CONTRACT-L3000`).
+- **Tiền điều kiện & Đầu vào bắt buộc:** Hồ sơ `ACTIVE` cho phép `FILE` và `ENABLE_M21_FILE_IMPORT_P0 = ON`; tệp đã tải vào `M23.Assets` private storage kèm `file_asset_id`, `file_sha256` và nhận sự kiện `M23.AssetScanStatusUpdated (scan_status = 'CLEAN')`; kích thước `<= 20 MiB` và `<= 50.000` dòng mỗi batch (giới hạn profile test `Master 3.15.5#L1913`); khai báo rõ `source_binding_id`, `template_version`, `mapping_version`, `schema_version`, `expected_coverage`, `operation_key/hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) `POST /v1/partner-imports` kiểm quyền hiện hành (`BR-P03`), tạo `Partner_Import_Batches` ở `STAGED` và trả `202 Accepted` kèm status URL (chưa đưa vào báo cáo); (2) Khi `M23` xác nhận `scan_status = 'CLEAN'`, worker `Lane 3` lấy lease (`lease_token` CAS `INV-26`), kiểm tra lại quyền hiện hành, parse stream từng chunk bằng `Decimal` hữu hạn (chặn macro/zip bomb/công thức, chặn `NaN/±Infinity`, kiểm `currency`/`date`/`external_id`), ghi lỗi từng dòng đã redact PII vào `Partner_Import_Row_Errors` (`Nhóm C Append-Only`); (3) Chuyển lô sang `REVIEW_REQUIRED` kèm thống kê `total/valid/error` và coverage dự kiến; (4) `Dataset Reviewer` kiểm tra preview (nếu chấp nhận `PARTIAL` phải ghi tường minh danh sách dòng bị loại trừ và lý do) rồi gọi `/commit` với `expected_row_version` và `file_sha256`; (5) Giao dịch DB kiểm tra lại quyền hiện hành, tạo `Partner_Dataset_Versions (COMMITTED)` nguyên tử cùng observations/snapshots tương ứng và phát `M21.PartnerDatasetCommitted`.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Scoped idempotency trên `(tenant_id, workspace_id, source_binding_id, operation_key)` + `operation_hash` (`10` lần retry cùng key tạo đúng `1` dataset, khác body trả `409 IDEMPOTENCY_PAYLOAD_CONFLICT`); worker dùng `lease_token` CAS + checkpoint theo chunk để crash giữa chừng vẫn resume chính xác không nhân đôi dòng hay partial publication (`INV-26`, `P-T15`); `commit` dùng CAS `expected_row_version` (`P-T25`) và ghi nguyên tử `M21.PartnerDatasetCommitted` vào `M23-F12` (`Lane 2`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi tệp tải lên có định dạng chưa bật, chứa macro, bị `ClamAV` gắn `INFECTED` hoặc vượt trần kích thước/zip bomb (`> 20 MiB` / `> 50.000` dòng), `M21` phải từ chối/quarantine lô ở `REJECTED` trước khi parse và không thực thi nội dung tệp (`R-M21-F05-01`, `BR-P09`, `P-NFR06`, Test: `P-T11`).
+  - `[MASTER]` Khi dòng dữ liệu trong tệp chứa `NaN`, `±Infinity`, tiền tệ ngoài allowlist, mã định danh hoặc ngày không hợp lệ, `M21` phải ghi nhận lỗi cụ thể `(row_number, field, code, redacted_reason)` vào `Partner_Import_Row_Errors` và cấm âm thầm làm tròn hoặc bỏ qua dòng lỗi (`R-M21-F05-02`, `BR-P09`, `BR-P12`, Test: `P-T12`).
+  - `[MASTER]` Khi gọi lặp `POST /v1/partner-imports` hoặc `/commit` với cùng `operation_key` đến `10` lần, `M21` chỉ được tạo đúng `1` `Partner_Dataset_Versions` đã commit; nếu cùng key nhưng khác nội dung/hash thì phải trả `409 IDEMPOTENCY_PAYLOAD_CONFLICT` (`R-M21-F05-03`, `BR-P08`, `P-NFR03`, Test: `P-T13`).
+  - `[MASTER]` Khi worker bị crash giữa pha validate và pha commit, `M21` tuyệt đối không được công bố một phần dataset vào báo cáo và phải khôi phục theo checkpoint `lease_token` đảm bảo tổng số dòng chính xác (`R-M21-F05-04`, `BR-P09`, `INV-26`, Test: `P-T15`).
+  - `[OPEN-GAP: P-O05]` Nếu template, schema hoặc `mapping_version` chưa được `Data Steward` phê duyệt cho nguồn tệp tương ứng, `M21` phải giữ lô ở trạng thái quarantine/dry-run và chặn lệnh `/commit` (`R-M21-F05-05`, Test: `P-T14`).
+
+#### Luồng chi tiết `UF-M21-02` — Upload, Quét, Validate, Commit Import `FILE` & Đối soát Tranh chấp `409`
 
 ```mermaid
-sequenceDiagram
-  actor Analyst
-  participant API as M21 API
-  participant DB as PostgreSQL
-  participant Worker as M19 Worker
-  actor Reviewer
-  Analyst->>API: Upload metadata và source scope
-  API->>DB: Kiểm profile/grant, stage batch
-  Worker->>DB: Lease batch, kiểm quyền, validate rows
-  Worker->>DB: Lưu preview/errors và proposed dataset
-  Reviewer->>API: Commit(batch, hash, expected_version)
-  API->>DB: Recheck current authority và transaction
-  alt Valid và không conflict
-    API->>DB: Dataset version + audit/outbox nguyên tử
-    API-->>Reviewer: Committed; chưa tự publish report
-  else Revoked hoặc stale
-    API-->>Reviewer: 403/409; giữ dữ liệu khỏi report
+flowchart TD
+  subgraph SG_IMP["Analyst và Data Steward (/app/reports Import Wizard)"]
+    F01(["Bắt đầu: Tải tệp CSV hoặc XLSX vào M23.Assets"]) --> F02["F02: Gọi POST /v1/partner-imports kèm file_sha256 và operation_key"]
+    F05["F05: Xem bảng lỗi Partner_Import_Row_Errors sạch PII và preview coverage"]
   end
+  subgraph SG_WK["Worker Lane 3 và M23 Security"]
+    G10{"G10: M23.AssetScanStatusUpdated CLEAN và trong giới hạn 20MiB/50k dòng?"}
+    B10[["B10: Quarantine REJECTED 422 FILE_UNSUPPORTED hoặc INFECTED"]]
+    F03["F03: Lease CAS parse Decimal hữu hạn và map status theo M21-F07"]
+    G11{"G11: Toàn bộ dòng hợp lệ hoặc có lỗi từng dòng?"}
+    F04["F04: Chuyển REVIEW_REQUIRED, lưu thống kê lỗi và chờ duyệt"]
+  end
+  subgraph SG_REV["Dataset Reviewer (/app/reports Reconciliation)"]
+    F06["F06: Reviewer bấm Commit kèm expected_row_version hoặc chọn duyệt PARTIAL"]
+    G12{"G12: Còn quyền hiện hành C14, khớp expected_row_version và không trùng nguồn?"}
+    F07["F07: Lỗi 409 STALE_ROW_VERSION hoặc 422, giữ nguyên Draft ghi chú loại trừ và tải bản mới"]
+    F08["F08: Commit nguyên tử Partner_Dataset_Versions và mở đối soát M21-F08 nếu overlap"]
+    F09(["Kết thúc: Phát M21.PartnerDatasetCommitted qua M23-F12 Lane 2"])
+  end
+  F02 --> G10
+  G10 -- "Không đạt hoặc nhiễm độc" --> B10
+  G10 -- "CLEAN và hợp lệ" --> F03
+  F03 --> G11
+  G11 -- "Lỗi schema nghiêm trọng" --> B10
+  G11 -- "Đạt schema hoặc có dòng lỗi cần duyệt" --> F04
+  F04 --> F05
+  F05 --> F06
+  F06 --> G12
+  G12 -- "Thu hồi quyền 403 hoặc đua 409" --> F07
+  F07 --> F05
+  G12 -- "Hợp lệ và thắng CAS" --> F08
+  F08 --> F09
 ```
 
-<!-- MASTER:4.24 -->
-### 4.24 UC-P01–10 — Kết quả kinh doanh đối tác
+### 3.6. `M21-F06` — Đọc API đối tác có kiểm soát `API_READ` (`P1` có điều kiện)
 
-| ID | Actor / trigger / precondition | Main flow và postcondition | Alternative / exception |
-| --- | --- | --- | --- |
-| UC-P01 | AM + data owner; bắt đầu dịch vụ; có account/workspace bridge | Khai báo shop/mode/purpose/metric/hiệu lực → preview quyền → owner review → activate profile version; audit | Đối tác không cấp quyền chọn NONE; account/shop mismatch reject; API scope chưa verified giữ pending |
-| UC-P02 | AM mở báo cáo; profile NONE hoặc kỳ chưa có data | Hiện dịch vụ/công việc và outcome unavailable/reason → ghi đề nghị bổ sung nếu hợp đồng yêu cầu | Không chặn lead/hợp đồng/thu phí; thiếu data không tự kết luận dịch vụ kém hoặc 0 đơn |
-| UC-P03 | Partner reporter/AM; SUMMARY được phép | Nhập kỳ/basis/value/evidence → validate → submit → người có quyền confirm → observation version; sau đó analyst chọn vào dataset | Partner confirmation không tự independent verification; sửa sau confirm tạo correction; grant hết hạn reject |
-| UC-P04 | Analyst; FILE được phép và source thuộc profile | Upload → scan/hash → mapping/version → dry-run → xem lỗi/coverage → reviewer commit dataset nguyên tử → reconciliation | Exact replay không double effect; file mới sửa lỗi tạo batch mới; partial cần approve exclusions; parser crash resume không duplicate |
-| UC-P05 | Integration operator/worker; API_READ verified | Resolve shop mapping → fetch/poll hoặc event verified → durable intake → validate/dedup/reduce → commit data/checkpoint → coverage/health | 401/403 suspend fetch; 429 backoff; status lạ quarantine; cursor advance không được bỏ page; read-only guard chặn write |
-| UC-P06 | Analyst + reviewer; có dataset phiên bản | Chọn scope/basis đồng nhất → so tổng/line/source → kiểm overlap/attribution evidence → accept source hoặc dispute → audit decision | Khác kỳ/currency reject compare; thiếu match giữ Unknown; dispute không sửa nguồn, task xử lý có thể mở |
-| UC-P07 | AM + report approver; metric/dataset có quyền | Chọn frozen dataset/metric version → preview caveat/audience → CAS approve/publish → snapshot và share grant | Partial/stale cần explicit approval/nhãn; missing numerator không tính ROAS; source mới không âm thầm sửa bản cũ; correction tạo report mới |
-| UC-P08 | Privacy/data owner; expiry/revoke/offboarding | Preview phạm vi ảnh hưởng → revoke grants/disable jobs/mapping hiện hành → queued jobs recheck → retention/hold xử lý → audit | Switch API→FILE không reset grant hoặc tự chọn nguồn trùng; NONE chỉ dừng intake, không tự xóa lawful history; nguồn khôi phục không hồi quyền cũ |
-| UC-P09 | AM/Ops/rule worker; exception có owner/rule | Upsert case theo episode → kiểm scope recipient → M16 create/link bằng business key → theo dõi evidence → M21 close/reopen case | Trùng event một task; historical không tạo storm; Task Done chưa chứng minh reconciliation resolved; người thiếu quyền không nhận snippet |
-| UC-P10 | QA/Analytics/Ops; publish/export/restore | Đối chiếu fixture/source/version → kiểm ACL/count/export → export snapshot có manifest/hash → restore drill và reconcile → giữ evidence | Revoked user không tải mới; export file sạch formula injection; restore áp deletion/suppression và feature gates, không tự replay mọi send/fetch |
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1846`, `UC-P05`, `INV-21`) Cung cấp luồng đồng bộ chỉ đọc từ hệ thống POS/Sàn của đối tác (như Pancake POS) thông qua nền tảng `M19` sau khi hoàn tất PoC tài khoản thật (`P-O03`, `GAP-M19-10`). Khóa `OFF` mặc định ở `SL08 P0` (`ENABLE_M21_API_READ_P1 = OFF`) và chỉ kích hoạt từng đối tác khi đủ xác minh năng lực và pháp lý.
+- **Tác nhân & Kích hoạt:** `Integration Operator` kích hoạt đồng bộ thủ công có kiểm soát qua `POST /v1/partner-source-bindings/{id}/sync` (`CONTRACT-L3001`), hoặc worker định kỳ/webhook thông qua `M19.InboundEventPersisted`.
+- **Tiền điều kiện & Đầu vào bắt buộc:** `ENABLE_M21_API_READ_P1 = ON`; hồ sơ ở `ACTIVE` với `mode = API_READ`; kết nối `M19.Channel_Connections` đã hoàn tất `Authorization binding` (`Master 2.6#L274`), xác minh external `shop_id/account_id/scopes`, gắn cứng `capability_profile = 'READ_ONLY_PARTNER_SYNC'` (`ADR-005`), và vượt cổng `C20-P02` (`feature_code = 'M21_PARTNER_SYNC'`, `M20.Processing_Records = ACTIVE`, `M20.Vendor_Data_Flows = APPROVED` theo `ADR-006`); đầu vào gồm `source_binding_id`, `sync_range_from/to` (có trần phạm vi), `checkpoint_cursor?`, `idempotency_key`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Kiểm tra lại quyền hiện hành (`BR-P03`), cờ `ENABLE_M21_API_READ_P1`, kết nối `M19` và `C20-P02`; (2) Ghi nhận durable raw event/page trước khi ACK webhook hoặc trước khi tiến con trỏ checkpoint (`BR-P10`); (3) Chạy giảm trừ trên `worker_lane3_pool` sử dụng `lease_token` CAS `3` pha (`INV-26`), đối chiếu `source_revision` / `source_updated_at` để chống lùi trạng thái khi event đến sai thứ tự; (4) Nếu gặp HTTP `401/403` từ provider thì tạm ngưng fetch, phát `M19.ConnectionHealthChanged -> REAUTHORIZATION_REQUIRED`; nếu gặp `429`/outage thì áp backoff và ghi `M19.SyncCoverageGapReported` đánh dấu `PARTIAL/STALE` (không làm gián đoạn Lead/Finance công ty); (5) Chốt `Partner_Dataset_Versions` và `Partner_Order_Snapshots` nguyên tử, phát `M21.PartnerDatasetCommitted`.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Webhook/poll dedup theo `(tenant_id, source_binding_id, provider, external_account_id, shop_id, object_type, source_object_id, source_revision)` (`BR-P08`); cursor chỉ advance sau khi transaction ghi bền trang dữ liệu đã commit (`P-T19`); mọi yêu cầu gọi ra ngoài đi qua `M19` kế thừa `lease_token` CAS & Reaper `8` nhánh (`INV-26`) và cưỡng chế chặn mọi HTTP write ở lớp Adapter (`422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN`, `ADR-005`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi sản phẩm Pancake, tài khoản hoặc scopes API chưa được xác minh thực tế (`P-O03`) hoặc cờ `ENABLE_M21_API_READ_P1 = OFF`, `M21` phải chặn kích hoạt `API_READ` (`422 CONNECTOR_CAPABILITY_UNVERIFIED` / `422 CAPABILITY_DISABLED`) trong khi vẫn giữ hoạt động `NONE/SUMMARY/FILE` (`R-M21-F06-01`, `BR-P03`, `BR-P20`, Test: `P-T16`).
+  - `[MASTER]` Khi token API đối tác có quyền ghi rộng hơn nhưng connection gắn `READ_ONLY_PARTNER_SYNC`, mọi nỗ lực gọi `create/refund/cancel/update` ngược về POS phải bị chặn cứng tại adapter với `422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN` và ghi cảnh báo rủi ro bảo mật (`R-M21-F06-02`, `BR-P18`, `INV-21`, `ADR-005`, Test: `P-T17`).
+  - `[MASTER]` Khi webhook đối tác gửi trùng lặp, đến sai thứ tự hoặc trùng mã đơn giữa hai shop khác nhau, `M21` phải khử trùng đúng namespace và áp ordering guard `source_revision/source_updated_at`, tuyệt đối không lùi trạng thái hay va chạm giữa hai shop (`R-M21-F06-03`, `BR-P08`, `BR-P10`, Test: `P-T18`).
+  - `[MASTER]` Khi quá trình tải trang API bị lỗi commit DB và khởi động lại, `M21` tuyệt đối không được nâng checkpoint vượt qua trang chưa ghi bền vững (`R-M21-F06-04`, `BR-P10`, Test: `P-T19`).
+  - `[MASTER]` Khi provider trả `401`, `429` hoặc mất kết nối, `M21` phải chuyển trạng thái yêu cầu re-auth/backoff và ghi nhận coverage gap rõ ràng mà không ảnh hưởng tới các phân hệ Lead/Hợp đồng/Tài chính của công ty (`R-M21-F06-05`, `P-NFR05`, Test: `P-T20`).
+  - `[OPEN-GAP: P-O03]` `[OPEN-GAP: GAP-M19-10]` Khi chưa hoàn tất PoC năng lực thực tế của sản phẩm Pancake/POS và chưa có `M20.Processing_Records = ACTIVE` + `M20.Vendor_Data_Flows = APPROVED`, `M21` phải giữ tắt `ENABLE_M21_API_READ_P1 = OFF` (`R-M21-F06-06`, Test: `P-T16`).
 
-Postcondition chung: command thất bại không phát side effect thành công; mutation/audit/outbox commit cùng transaction khi cần publish; bất đồng bộ trả job/status rõ. Không dùng source payload/CSV cell để tự quyết tenant/workspace. Flow success ở đây là expected, chưa thực thi.
+### 3.7. `M21-F07` — Chuẩn hóa danh mục nguồn và ánh xạ trạng thái (`P0`)
 
-<!-- MASTER:5.21 -->
-### 5.21 Dữ liệu, API và migration M21
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1847`, `UC-P04`, `UC-P05`) Quản trị phiên bản `Partner_Source_Bindings` (namespace `provider/account/shop/object_type`), bảng ánh xạ trạng thái `raw_status -> canonical_status` tách riêng cho từng loại chứng từ (`sales_order` vs `return_order` vs `payment` vs `fulfillment`) và liên kết định danh chéo nguồn `Partner_Order_Identity_Links` chống gộp mù hai nguồn dữ liệu.
+- **Tác nhân & Kích hoạt:** `Data Steward` cấu hình `Partner_Source_Bindings`, cập nhật `mapping_version` / `status_mapping_version` và xác minh crosswalk `Partner_Order_Identity_Links` (`Proposed -> Verified | Rejected`).
+- **Tiền điều kiện & Đầu vào bắt buộc:** Có quyền `PARTNER_MAPPING_STEWARD` trên scope hợp lệ; tồn tại `Partner_Data_Profiles` hợp lệ; mọi thay đổi bảng ánh xạ bắt buộc tăng `mapping_version` mới (không sửa đè bản đang gắn với dataset lịch sử).
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Đăng ký `Partner_Source_Bindings` gắn cứng `scope_fingerprint`, `external_account_id/shop_id` duy nhất không cho phép clone scope sang đối tác khác (`ENTITY-L2969`); (2) Định nghĩa bảng ánh xạ trạng thái theo bộ ba `(provider, entity_type [SALES_ORDER | RETURN_ORDER], raw_status_code) -> canonical_status` (giữ nguyên `raw_status` và `raw_status_name` trên `Partner_Order_Snapshots` theo tài liệu Pancake `Phụ lục I`); (3) Khi phát hiện cùng đơn hàng nghi ngờ xuất hiện ở cả Pancake và file sàn (TikTok Shop/Shopee), chỉ tạo `Partner_Order_Identity_Links` ở `PROPOSED` nếu thiếu khóa đối chiếu xác thực (`marketplace_order_id`), yêu cầu `Data Steward` xác minh bằng chứng trước khi chuyển `VERIFIED`; (4) Tuyệt đối cấm gom nhóm người mua thành một thực thể hay sinh `Contact` Agency dựa trên tên hoặc số điện thoại bị che (`BR-P11`).
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Ràng buộc `UNIQUE` trên `(tenant_id, workspace_id, left_binding_id, left_source_order_key, right_binding_id, right_source_order_key)` và CAS `expected_row_version` khi Steward chuyển `PROPOSED -> VERIFIED | REJECTED`; cập nhật bảng ánh xạ tạo version mới không làm biến đổi snapshot cũ.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi đơn bán hàng (`sales_order`) và đơn hoàn hàng (`return_order`) có cùng mã trạng thái số (`numeric status`), `M21` phải ánh xạ theo cặp `(entity_type, status_mapping_version)` riêng biệt và cấm dùng chung một enum mù (`R-M21-F07-01`, `BR-P11`, Test: `P-T21`).
+  - `[MASTER]` Khi nhiều bản ghi đơn hàng có cùng tên hoặc số điện thoại bị che (masked phone), `M21` tuyệt đối không được tự động gộp thành một người mua hay tạo bản ghi khách hàng Agency mới (`R-M21-F07-02`, `BR-P11`, `INV-18`, Test: `P-T22`).
+  - `[MASTER]` Khi một đơn hàng đi qua cả Pancake và tệp báo cáo sàn nhưng thiếu crosswalk đã `VERIFIED`, `M21` phải đánh dấu `unresolved identity/conflict` và cấm cộng gộp thành hai đơn chắc chắn (`R-M21-F07-03`, `BR-P08`, Test: `P-T14`).
+  - `[MASTER]` Khi xuất hiện mã trạng thái lạ chưa có trong `status_mapping_version` hiện hành, `M21` phải đẩy bản ghi vào hàng đợi quarantine để `Data Steward` bổ sung mapping, cấm tự đoán trạng thái hoàn tất (`R-M21-F07-04`, `BR-P11`, Test: `P-T21`).
 
-Tất cả entity scoped theo 5.1 có id UUID, tenant_id/workspace_id NN, created_at/actor; mutable dùng row_version bigint>0. Đây là dictionary thiết kế để chuyển thành DDL/OpenAPI; không là migration đã chạy. Existing M14 grants, M19 connection/jobs/audit/outbox và M18 metric definitions được tái sử dụng qua public contracts, không tạo bảng alias thay thế.
+### 3.8. `M21-F08` — Đối soát nguồn trùng lặp và chuẩn hóa cơ sở đo (`P0`)
 
-| Bảng logic | Trường chính / kiểu / nullability | Keys, constraints và lifecycle |
-| --- | --- | --- |
-| Partner_Data_Profiles | account_id uuid NN via bridge; mode enum NN; status enum NN; owner_id uuid NN; purpose_ref/version text NN; effective_from timestamptz NN; effective_to timestamptz NULL; policy_version uuid NN; revision int NN | UNIQUE(scope,id), active version selection theo hiệu lực; không overlap active profile cho cùng reporting scope; account/workspace relation authorized; NONE không cần connection |
-| Partner_Source_Bindings | profile_id uuid NN; provider/product text NN; external_account_id/shop_id text NN; connection_id uuid NULL; source_kind enum NN; scope_fingerprint text NN; mapping_version uuid NN; allowed_fields/metrics versioned schema; precedence_policy_ref uuid NN | Scoped FK profile/connection; verified external ownership qua M19; grant/expiry không chứa token plaintext; UNIQUE active source namespace-owner policy, không clone scope sang đối tác khác |
-| Partner_Metric_Observations | dataset_version_id uuid NN; metric_definition_version uuid NN; grain/dimension_hash text NN; period_start/end timestamptz NN; timezone/basis/status_basis text NN; currency char(3) NULL theo metric; value numeric NULL; missing_reason text NULL; provenance enum NN; verification enum NN; evidence_ref uuid NULL | UNIQUE(dataset_version,metric,dimensions,period,basis,currency normalized); NULL currency cho counts cần unique semantics rõ khi ra DDL; finite/quantum/range; value NULL cần reason; dimension có schema, không freeform JSON chứa PII |
-| Partner_Import_Batches | source_binding_id uuid NN; file_asset_id uuid NN; file_sha256 char(64) NN; template/mapping/schema versions NN; status enum NN; total/valid/error int NN; expected_coverage json schema NN; approved_by/at NULL trước commit; dataset_version_id uuid NULL; operation_key/hash text NN | Scoped idempotency; file hash là evidence, không duy nhất thay source key; exact duplicate job theo operation/source scope; approval CAS; batch partial publish ghi excluded rows rõ |
-| Partner_Import_Row_Errors | batch_id uuid NN; row_number int NN; field/code text NN; redacted_reason text NN; row_key_hash text NULL | UNIQUE(batch,row,field,code); không lưu full PII row trong lỗi; retention stage riêng |
-| Partner_Dataset_Versions | binding_id uuid NN; revision int NN; source_run_ref uuid NULL; coverage_from/to timestamptz NN; coverage enum NN; source_as_of/ingested_at timestamptz NN; status enum NN; supersedes_id uuid NULL; hash char(64) NN; selected_basis/version NN; verified_by/at NULL | UNIQUE(binding,revision); revision/hash bất biến sau commit; partial/rejected không thành complete; active selection publish atomic; source/definition fingerprint cố định |
-| Partner_Order_Snapshots | binding_id/dataset_version_id uuid NN; source_object_id text NN; source_revision text NULL; source_updated_at timestamptz NULL; marketplace_order_id text NULL; raw_status/name text NN; canonical_status text NN; status_mapping_version uuid NN; order_created_at timestamptz NN; amount/currency NULL theo quyền; snapshot_hash NN | Projection chỉ đọc; UNIQUE(binding,source_object,source_revision/hash) theo adapter; current pointer update có ordering guard; absence trong page không tự delete; buyer PII không bắt buộc |
-| Partner_Order_Identity_Links | left/right_binding/source_order keys NN; match_basis/evidence/version NN; status Proposed/Verified/Rejected NN; authority actor/time NULL trước Verified | Chỉ verified crosswalk dùng dedup cross-source; conflict giữ unresolved; scoped FK snapshots/keys; không merge theo tên/amount gần nhau |
-| Partner_Reconciliation_Cases | left/right_dataset_id uuid NN; metric/basis/grain fingerprint NN; delta numeric NULL; currency NULL; tolerance_policy_version uuid NULL; status Open/ReviewRequired/Resolved/Disputed NN; decision_reason/evidence/actor/time conditional NN | Không compare khác basis/currency; quyết định CAS; không tự sửa source; resolved evidence bất biến, reopen episode mới |
-| Partner_Attribution_Links | dataset/order_outcome_ref NN; campaign_ref uuid NULL; evidence_ref uuid NULL; model/window/version NN; class CONFIRMED/INFERRED/UNKNOWN NN; credit numeric NN finite 0..1 | Campaign link qua scoped bridge; sum credit<=1 theo outcome/model bằng transaction lock/constraint design; NULL campaign cho Unknown; không FK tenant-only để bypass workspace |
-| Partner_Report_Snapshots | profile/version/report_revision NN; selected_dataset/metric-version manifest NN; as_of/cutoff/timezone NN; status Draft/Reviewed/Published/Superseded/Withdrawn NN; hash NN; approved_by/at NULL trước review; published_by/at NULL trước publish; audience_grant_ref uuid NN; supersedes_id uuid NULL | Snapshot published immutable; freeze selection; không join live values làm thay bản cũ; revoked share không truy cập mới; artifact sạch PII theo audience |
-| Partner_Exception_Cases | binding/scope NN; rule_version NN; business_key text NN; episode int NN; state Open/Resolved/Suppressed NN; owner_id uuid NN; linked_task_id uuid NULL; reason/evidence NN | UNIQUE(scope,business_key,episode); create task qua M16 contract/outbox idempotent; không FK tùy tiện cross-scope; task done không tự close case |
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1848`, `UC-P06`, `INV-20`) Cho phép Analyst đối chiếu hai `Partner_Dataset_Versions` có cùng `grain`, kỳ đo, tiền tệ và cơ sở đo (`time_basis`, `status_basis`), tính chênh lệch tuyệt đối/tương đối theo `tolerance_policy_version`, chọn duy nhất **`1` nguồn hiệu lực (`effective_dataset_version_id`)** cho mỗi phân vùng báo cáo (chống cộng trùng `FILE + API_READ + SUMMARY`) hoặc ghi nhận trạng thái tranh chấp `DISPUTED`.
+- **Tác nhân & Kích hoạt:** `Analyst` mở hồ sơ đối soát qua `POST /v1/partner-reconciliation-cases` (`CONTRACT-L3002`); `Dataset Reviewer` chốt quyết định qua `POST /v1/partner-reconciliation-cases/{id}/decisions` (`CONTRACT-L3003`); bàn giao chủ sở hữu khi offboarding qua `C21-P02`.
+- **Tiền điều kiện & Đầu vào bắt buộc:** Cả `left_dataset_id` và `right_dataset_id` thuộc cùng `CLIENT` workspace/profile hợp lệ; trùng `metric_code`, `grain`, `currency`, `time_basis`, `status_basis`, `cutoff`; khi ra quyết định bắt buộc có `expected_row_version`, `expected_permission_version`, `decision`, `decision_reason` (`1..1000` ký tự), `evidence_ref`, `idempotency_key`, `request_hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Kiểm tra tính tương thích `metric/grain/currency/basis` giữa hai dataset (nếu khác loại trả `422 RECONCILIATION_INCOMPATIBLE`); (2) Tính `delta_absolute` và `delta_relative` bằng `Decimal` hữu hạn, đối chiếu với `tolerance_policy_version` từ `M23.Policy_Versions` (nếu thiếu policy thì bắt buộc đặt `status = REVIEW_REQUIRED`, cấm tự chấp nhận `BR-P13`); (3) Nếu hai nguồn chồng lấn toàn phần hoặc bán phần (`SUMMARY` vs `FILE` hay `FILE` vs `API_READ`), áp `source_precedence_policy_ref` hoặc phân vùng sạch có chứng minh để chọn đúng `1` `effective_dataset_version_id` cho mỗi `(shop, period, grain)` (`INV-20`); (4) Khi `Dataset Reviewer` chốt `RESOLVED` hoặc `DISPUTED` qua CAS, lưu quyết định và bằng chứng bất biến, tuyệt đối không chỉnh sửa nguồn gốc Pancake/sàn/ERP; (5) Phát `M21.PartnerDataCoverageChanged` cập nhật nguồn hiệu lực sang `M18`/`M17`/`M15`.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Chốt quyết định áp khóa lạc quan `expected_row_version` (`CAS`): khi hai reviewer cùng gửi quyết định đồng thời, chỉ `1` giao dịch thắng (`200 OK`) và giao dịch còn lại nhận `409 STALE_ROW_VERSION` bảo toàn bản nháp nhập lý do (`P-T25`, `INV-28`). Ghi nguyên tử `Partner_Reconciliation_Cases` + cập nhật effective source + `M23-F12.Internal_Outbox_Events` (`M21.PartnerDataCoverageChanged`, `Lane 2`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi tồn tại cả nguồn `SUMMARY` và nguồn chi tiết (`FILE`/`API_READ`) trùng toàn phần hoặc một phần trên cùng phân vùng báo cáo, `M21` phải chọn duy nhất một `effective_dataset_version_id` theo `source_precedence_policy_ref` hoặc phân vùng có chứng minh, tuyệt đối không cộng tổng hai nguồn (`R-M21-F08-01`, `BR-P06`, `INV-20`, Test: `P-T23`).
+  - `[MASTER]` Khi hai dataset khác đơn vị tiền tệ hoặc khác cơ sở đo (`basis`), `M21` phải từ chối so sánh với mã `422 RECONCILIATION_INCOMPATIBLE`; khi thiếu `tolerance_policy_version` đang `ACTIVE`, `M21` phải giữ case ở `REVIEW_REQUIRED` và cấm tự động chốt khớp (`R-M21-F08-02`, `BR-P13`, Test: `P-T24`).
+  - `[MASTER]` Khi hai reviewer đồng thời gửi lệnh commit hoặc quyết định đối soát với cùng `expected_row_version`, `M21` chỉ cho phép `1` giao dịch thành công (`200 OK`) và trả `409 STALE_ROW_VERSION` cho giao dịch còn lại với đúng `1` hiệu ứng nghiệp vụ (`R-M21-F08-03`, `INV-09`, `INV-28`, Test: `P-T25`).
+  - `[OPEN-GAP: P-O04]` `[OPEN-GAP: P-O05]` Nếu chưa ban hành chính sách ngưỡng tolerance và thứ tự ưu tiên nguồn (`source_precedence`), `M21` giữ fail-closed ở `REVIEW_REQUIRED` và không tự cộng hợp các nguồn chồng lấn (`R-M21-F08-04`, Test: `P-T24`).
 
-Retention theo loại được cấu hình qua M20, không lập bảng legal basis song song. Partner confirmation dùng immutable decision/audit record có actor, authority, time, evidence hash, dataset/observation version; không lấy checkbox đơn giản làm bằng chứng đối tác ký. Báo cáo chỉ aggregate được cấp có thể publish bridge về AGENCY nhưng raw CLIENT rows vẫn bị chặn.
+### 3.9. `M21-F09` — Liên kết kết quả chiến dịch (`Attribution` `P0` cơ bản)
 
-Index dự kiến: (tenant,workspace,profile,status,effective_from), binding/provider/shop ownership; observations(scope,metric,period,dimension_hash,dataset), order(scope,binding,external_key), batches(scope,status,created_at,id), cases(scope,owner,status,opened_at,id), reports(scope,profile,cutoff,revision). Chốt composite FK, unique NULL semantics, exclusion/locks chống overlap và query plans trong physical review. Raw source payload vào object storage encrypted/quarantined qua asset policy; content access grant riêng, không trả URL public.
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1849`, `UC-P06`, `BR-P14`) Liên kết kết quả đơn hàng/doanh số đối tác với chiến dịch (`M15`) trên cơ sở bằng chứng xác thực và `model/window/version` cố định (`Partner_Attribution_Links` `Nhóm C Append-Only`), phân tách rạch ròi `CONFIRMED`, `INFERRED` và `UNKNOWN`, bảo đảm tổng credit mỗi đơn/kết quả không vượt quá `1.0` và không tự quy toàn bộ đơn shop cho Agency.
+- **Tác nhân & Kích hoạt:** `Analyst` chạy phân bổ dựa trên `Partner_Dataset_Versions (COMMITTED)` và bằng chứng chiến dịch (UTM/voucher/link/campaign_ref đã xác minh từ `M15`), hoặc kích hoạt lại khi có `model_version` mới.
+- **Tiền điều kiện & Đầu vào bắt buộc:** Có `Partner_Dataset_Versions` đã `COMMITTED`; có `model_version` và `window` hợp lệ; liên kết `campaign_ref` phải đi qua scoped bridge xác minh đúng `account_id`/`workspace_id` của đối tác (cấm FK tenant-only vượt workspace `ENTITY-L2977`).
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Đánh giá từng `dataset/order_outcome_ref`: nếu có mã theo dõi/voucher xác thực khớp chiến dịch `M15` trong cửa sổ quy thuộc thì phân loại `CONFIRMED`; nếu có căn cứ gián tiếp theo quy tắc đã duyệt thì phân loại `INFERRED`; nếu chỉ trùng ngày hoặc chung nguồn không có bằng chứng thì bắt buộc gán `class = UNKNOWN` với `campaign_ref = NULL` (`BR-P14`); (2) Lấy khóa giao dịch `pg_advisory_xact_lock` trên `(tenant_id, outcome_ref, model_version)` để xác minh `SUM(credit) <= 1.0000` (giá trị hữu hạn `0..1`), phần thiếu hụt thuộc về `UNKNOWN`; (3) Ghi bản ghi `Partner_Attribution_Links` (`Nhóm C Append-Only`, `Redact-Before-Insert`); (4) Khi hiển thị trên `GET /v1/partner-results`, tách rõ **`Attributable ROAS`** (chỉ dùng tử số được quy thuộc hợp lệ, nếu tử số thiếu hoặc chi tiêu `= 0` thì trả `undefined`) khỏi **`Blended Ratio`** (đặt tên riêng theo `Master 8.6#L3465`).
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Khóa giao dịch theo `(tenant_id, outcome_ref, model_version)` chống đua chèn vượt trần `SUM(credit) > 1.0`; bản ghi thuộc `Nhóm C` bất biến, đổi model tạo tập bản ghi mới gắn `model_version` mới mà không sửa dữ liệu cũ.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi đơn hàng đối tác không có bằng chứng liên kết chiến dịch mà chỉ trùng ngày hoặc cùng kênh chung, `M21` phải gắn `class = UNKNOWN`, `campaign_ref = NULL` và tuyệt đối không quy toàn bộ doanh số shop là do chiến dịch Agency tạo ra (`R-M21-F09-01`, `BR-P14`, Test: `P-T26`).
+  - `[MASTER]` Khi tổng phân bổ `credit` từ nhiều chiến dịch cho cùng một `(outcome, model_version)` vượt quá `1.0`, `M21` phải từ chối giao dịch (`422 ATTRIBUTION_CREDIT_SUM_EXCEEDED`) hoặc chuẩn hóa theo đúng công thức model đã được duyệt để tuyệt đối không nhân đôi doanh thu (`R-M21-F09-02`, `BR-P14`, Test: `P-T27`).
 
-#### API contract M21
+### 3.10. `M21-F10` — Phát hành snapshot báo cáo dịch vụ đối tác (`P0`)
 
-Mọi mutation nhận operation/idempotency key và expected_version theo loại; recheck grants trước cả replay response. Error envelope {code,message,field_errors,correlation_id}; không raw SQL/detail ngoài quyền. 403/404 theo non-disclosure policy, 409 key/version/source conflict, 422 schema/business invalid, 202 job bất đồng bộ, 429 limit. Filter scope luôn xác minh server.
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1850`, `UC-P07`, `MDQ-24`) Cho phép AM và `Report Approver` tạo, duyệt và phát hành `Partner_Report_Snapshots` bất biến (`Nhóm A Content-Immutable / Scrubbable INV-27`), đóng băng danh sách `selected_dataset_versions` và `metric_versions`, công khai đầy đủ caveats về `coverage/freshness/dispute`, và thực hiện đính chính bằng phiên bản mới (`corrections`) mà không ghi đè báo cáo đã gửi.
+- **Tác nhân & Kích hoạt:** `AM / Analytics` tạo nháp qua `POST /v1/partner-reports` (`CONTRACT-L3006`) và đọc kết quả qua `GET /v1/partner-results` (`CONTRACT-L3004`); `Report Approver` xuất bản qua `POST /v1/partner-reports/{id}/publish` (`CONTRACT-L3007`) hoặc tạo bản đính chính qua `POST /v1/partner-reports/{id}/corrections` (`CONTRACT-L3008`).
+- **Tiền điều kiện & Đầu vào bắt buộc:** Mọi dataset được chọn đều ở trạng thái `COMMITTED` (chưa commit không vào báo cáo `BR-P09`); kiểm tra `GUARDED_EXECUTION` quyền `REPORT_APPROVE_PUBLISH` và `audience_grant_ref` hiện hành (`BR-P03`); đầu vào gồm `profile_id`, `selected_dataset_manifest`, `metric_versions_manifest`, `as_of`, `cutoff`, `timezone`, `audience_grant_ref`, `expected_row_version`, `caveat_acceptance_flag`, `idempotency_key`, `request_hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) `POST /v1/partner-reports` đóng băng bản manifest (`selected_dataset_versions`, `metric_versions`, giá trị tổng hợp, `as_of`, `cutoff`, `timezone`), tính `content_sha256` và lưu `Partner_Report_Snapshots` ở `DRAFT`; (2) Preview hiển thị đầy đủ nguồn, trạng thái `provenance/verification/coverage/freshness`, mọi `dispute` đang mở và phạm vi người nhận (`AGENCY` vs `PORTAL_CLIENT`); (3) Nếu báo cáo có `PARTIAL`, `STALE` hoặc `DISPUTED`, bắt buộc `Report Approver` xác nhận tường minh `caveat_acceptance_flag = true` kèm ghi chú (và cấm gắn nhãn `RECONCILED/COMPLETE` trái với bằng chứng `BR-P15`); (4) `POST /publish` kiểm CAS `expected_row_version` + `content_sha256` + `audience_grant_ref` hiện hành, chuyển sang `PUBLISHED`, tuyệt đối không sinh hóa đơn hay trạng thái `Paid` cho Agency (`INV-05`, `INV-18`), và phát `M21.PartnerReportPublished`; (5) Khi dữ liệu API/file mới về sau lúc xuất bản, giữ nguyên `100%` bản `PUBLISHED` cũ và chỉ tạo bản mới (`report_revision + 1`, `supersedes_id`) qua `POST /corrections`.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** CAS theo `(expected_row_version, content_sha256)` chống publish bản cũ (`409 REPORT_VERSION_CONFLICT`); idempotency theo `(idempotency_key, request_hash)`. Giao dịch `publish` ghi nguyên tử trạng thái + `M23.Audit_Logs` + `M23-F12.Internal_Outbox_Events` (`M21.PartnerReportPublished`, `Lane 2`).
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi báo cáo có nguồn `PARTIAL`, `STALE` hoặc còn tranh chấp chưa giải quyết (`DISPUTED`), `M21` phải hiển thị nhãn cảnh báo tương ứng, yêu cầu xác nhận caveat tường minh trước khi `PUBLISHED` và cấm tuyệt đối hiển thị nhãn `RECONCILED`/`COMPLETE` trái bằng chứng (`R-M21-F10-01`, `BR-P15`, Test: `P-T28`).
+  - `[MASTER]` Khi phát sinh dataset mới từ API hoặc file sau thời điểm `Partner_Report_Snapshots` đã `PUBLISHED`, `M21` phải giữ bất biến hoàn toàn hash, giá trị và phiên bản của báo cáo cũ; mọi điều chỉnh chỉ được thực hiện bằng bản `correction` mới có `supersedes_id` (`R-M21-F10-02`, `BR-P07`, `INV-19`, Test: `P-T29`).
+  - `[MASTER]` Khi người dùng đã bị thu hồi quyền dùng lại liên kết tải hoặc truy vấn báo cáo/export cũ, `M21` và `SEC03 Download Gateway` phải chặn tức thì mọi lượt truy cập mới và áp cùng chính sách audience lên cả bộ đếm (`R-M21-F10-03`, `BR-P15`, `INV-24`, Test: `P-T30`).
 
-| Endpoint | Request/guard | Response / semantics |
-| --- | --- | --- |
-| POST /v1/partner-data-profiles | account/workspace bridge, mode, scope, policy, owner, operation key | 201 Draft; NONE không yêu cầu credential |
-| POST /v1/partner-data-profiles/{id}/activate | expected_version, current reviewer authority, purpose/effectivity | 200 Active hoặc 422 thiếu config; API mode thêm verified capability |
-| POST /v1/partner-data-profiles/{id}/change-mode | proposed_mode, source precedence/coverage impact, reason, expected_version | 200 version mới hoặc 202 kế hoạch; không đổi lịch sử/report cũ |
-| POST /v1/partner-data-profiles/{id}/revoke | reason, effective_at, expected_version, authority | 200/202 tùy cleanup; write/access authorization revoke hiệu lực không chờ purge |
-| GET /v1/partner-data-profiles/{id}/availability | read grant, period/filter | 200 mode/coverage/freshness/reasons; NONE không là connector error |
-| POST /v1/partner-observations | metric/version, dimensions, period/basis/value/missing_reason/evidence | 201 staged observation; validate compatible schema |
-| POST /v1/partner-observations/{id}/confirm | exact version/hash, attestor identity/authority, reason/evidence | 200 partner-confirmed provenance; chưa tự Reconciled |
-| POST /v1/partner-imports | verified scoped asset hash, template/mapping/source, coverage, key | 202 batch + status URL; scan/validate job, không publish |
-| GET /v1/partner-imports/{id} | import-view grant | 200 counts/errors preview redacted, dataset not active |
-| POST /v1/partner-imports/{id}/commit | batch/hash/version, reviewer, explicit partial acceptance if applicable | 200/202; final atomic dataset publication, failed job báo state thật |
-| POST /v1/partner-source-bindings/{id}/sync | operator, range/checkpoint, verified API_READ | 202 job; range cap/lease; cấm write operation tới provider |
-| POST /v1/partner-reconciliation-cases | compatible dataset IDs/basis/key | 201 Open/ReviewRequired; không auto tolerances |
-| POST /v1/partner-reconciliation-cases/{id}/decisions | exact versions, evidence, decision/reason, authority | 200 CAS; source không sửa |
-| GET /v1/partner-results | authorized profile/shop/period/metric + selected dataset | 200 values + metadata; NULL có reason; không sum overlapping sources |
-| GET /v1/partner-order-snapshots | order-detail capability/grant + scoped cursor | 200 read-only projection không PII mặc định; capability off deny |
-| POST /v1/partner-reports | selected immutable datasets/metric versions, audience, as_of, key | 201 Draft frozen manifest |
-| POST /v1/partner-reports/{id}/publish | exact hash/version, approver, current audience grant, caveat acceptance | 200 Published; không tạo agency invoice/paid effect |
-| POST /v1/partner-reports/{id}/corrections | supersedes/ref, reason, datasets/version, key | 201 report revision mới; giữ bản trước |
-| POST /v1/partner-reports/{id}/exports | approved format, scope, key; recheck at download | 202 export job; sanitized formula cells, access-controlled artifact |
+### 3.11. `M21-F11` — Xem chi tiết đơn hàng chỉ đọc `Order Drill-down` (`P1`)
 
-Contract events version1 đề xuất: PartnerDatasetCommitted, PartnerDataCoverageChanged, PartnerSharingRevoked, PartnerReportPublished, PartnerExceptionOpened. Envelope tenant/workspace/profile/source binding, aggregate/version, event ID namespace, occurred/received time, schema version, correlation/causation và payload tối thiểu. Consumer M18/M16 dedup bằng event/business key; fixture legacy event cho tương thích. Không nhét phone/address/order payload đầy đủ vào event mặc định.
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1851`, `UC-P05`, `UC-P07`) Cho phép người dùng có grant chi tiết đơn hàng xem projection chỉ đọc (`Partner_Order_Snapshots`) đã tối thiểu hóa trường dữ liệu (không chứa buyer PII mặc định theo `O06 = AGGREGATE_ONLY`). Khóa tắt mặc định ở `SL08 P0` (`ENABLE_M21_ORDER_DRILLDOWN_P1 = OFF`) và tuyệt đối không tạo `Contact`/`Lead` Agency từ người mua của đối tác (`INV-18`).
+- **Tác nhân & Kích hoạt:** `Analyst / Data Steward / Authorized Viewer` có grant `PARTNER_ORDER_DETAIL_READ` gọi `GET /v1/partner-order-snapshots` (`CONTRACT-L3005`) với phân trang cursor.
+- **Tiền điều kiện & Đầu vào bắt buộc:** `ENABLE_M21_ORDER_DRILLDOWN_P1 = ON`; hồ sơ `ACTIVE` có dữ liệu mức đơn hàng (`FILE` chi tiết hoặc `API_READ`); principal có quyền tường minh `PARTNER_ORDER_DETAIL_READ` (không kế thừa từ quyền xem report `BR-P02`); mọi trường PII người mua chỉ được hiển thị nếu có DPA `O06` được duyệt `ACTIVE` tại `M20` (`GAP-M08-03`) và grant cấp trường riêng; đầu vào gồm `profile_id/binding_id`, `dataset_version_id?`, `cursor`, `page_size` (`1..100`, default `50`).
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Kiểm tra Feature Flag Closure (`ENABLE_M21_ORDER_DRILLDOWN_P1`) tại tầng API/service trước truy vấn (`BR-P20`); (2) Xác minh quyền hiện hành `M14` ở mức profile, shop và field (`INTERACTIVE_READ`, `6-GUC FORCE RLS`); (3) Trả danh sách `Partner_Order_Snapshots` chỉ đọc gồm `source_object_id`, `marketplace_order_id?`, `raw_status`, `canonical_status`, `status_mapping_version`, `order_created_at`, `amount/currency` (đã áp `BOPLA` cắt sạch trường không được cấp quyền và che danh tính `REDACTED-SUBJECT-#<short_hash>` nếu chủ thể đã bị xóa theo `INV-27`); (4) Không cung cấp bất kỳ hành động sửa/hủy/hoàn đơn hay nút chuyển đổi thành `M01.Contacts` / `M02.Leads`.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Truy vấn thuần chỉ đọc, phân trang cursor ổn định không phụ thuộc mạng provider (`P-NFR01`), ghi audit truy cập chi tiết nếu có grant trường nhạy cảm vào `M23.Audit_Logs`.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi cờ `ENABLE_M21_ORDER_DRILLDOWN_P1 = OFF` hoặc tài khoản không có grant order-detail mà gọi trực tiếp `GET /v1/partner-order-snapshots` hoặc job xuất chi tiết, `M21` phải từ chối cứng (`422 CAPABILITY_DISABLED` hoặc `403/404`), không chỉ ẩn nút trên UI (`R-M21-F11-01`, `BR-P20`, Test: `P-T31`).
+  - `[MASTER]` Khi người dùng có quyền xem `Partner_Order_Snapshots` duyệt danh sách đơn hàng đối tác, `M21` phải áp tối thiểu hóa trường dữ liệu (cắt sạch PII người mua khi `O06 = AGGREGATE_ONLY`) và cấm mọi luồng tạo `Contact` hoặc `Lead` Agency từ người mua đối tác (`R-M21-F11-02`, `BR-P01`, `BR-P02`, Test: `P-T06`, `P-T02`).
+  - `[OPEN-GAP: GAP-M08-03]` `[OPEN-GAP: GAP-M14-02]` Khi chưa có phụ lục DPA được phê duyệt và `M20.Processing_Records (PROCESSOR) = ACTIVE`, `M21` phải khóa cứng chế độ `O06 = AGGREGATE_ONLY` và cắt toàn bộ trường PII người mua khỏi mọi phản hồi (`R-M21-F11-03`, Test: `P-T06`).
 
-#### Migration và cutover
+### 3.12. `M21-F12` — Tạo và xử lý task ngoại lệ từ kết quả đối tác (`P0` có điều kiện)
 
-Expand chỉ tạo capability thực dùng; dùng foundation M14/M18/M19/M20 trước FK. Import file lịch sử vào staging, map account/shop/workspace, metric basis/currency và source IDs; dry-run row counts, totals, unknowns và grant coverage. Phân loại dataset theo source_as_of/received; không đẩy historical thành live task/campaign conversion.
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1852`, `UC-P09`, `ADR-009`) Tự động hoặc thủ công mở `Partner_Exception_Cases` cho các bất thường đã được cấu hình ngưỡng và chủ sở hữu (`rule_version` `ACTIVE`), đồng thời ủy quyền tạo task xử lý sang `M16` (`C16.CreateTaskByBusinessKey`) chống trùng theo `(business_key, episode)` và bảo vệ dữ liệu đối tác bằng cơ chế `sanitized fallback` khi người nhận task thiếu quyền đọc nguồn (`BR-P17`).
+- **Tác nhân & Kích hoạt:** `AM / Service Owner / Rule Worker` kích hoạt khi có bất thường đối soát vượt ngưỡng, đứt coverage vượt SLA hoặc báo cáo tranh chấp, và nhận phản hồi qua `M16.TaskCreated`, `M16.TaskLifecycleOrStageChanged`, `M16.TaskCompleted`.
+- **Tiền điều kiện & Đầu vào bắt buộc:** Cờ `ENABLE_M21_EXCEPTION_TASK_P0 = ON`; tồn tại `rule_version` đang `ACTIVE` (khớp `P-O08`) có `owner_id`, ngưỡng và tiêu chí đóng rõ ràng; nguồn sự kiện là dữ liệu vận hành hiện hành (không phải import lịch sử cutover `BR-P10`, `OC09`).
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) Upsert `Partner_Exception_Cases` theo khóa duy nhất `(tenant_id, workspace_id, business_key, episode)` (reopen mở `episode + 1`, không xóa lịch sử episode cũ `BR-P16`); (2) Kiểm tra quyền đọc `Partner_Exception_Cases` của người nhận task dự kiến trên `M14`: nếu đủ quyền trong scope, gọi `C16.CreateTaskByBusinessKey` (`source_module = 'M21'`, `target_resource_type = 'PARTNER_EXCEPTION_CASE'`, `allow_sanitized_fallback = false`) với deep link có kiểm ACL; (3) Nếu người nhận thiếu quyền đọc dữ liệu đối tác nguồn, **tuyệt đối không nhúng snippet/PII nguồn vào mô tả task**: chỉ cho phép tạo sanitized task khi có `sanitized_approval_ref` (`M23-F04 Approval_Requests = APPROVED`, `allow_sanitized_fallback = true`, kèm `redacted_summary_sha256` khớp `C16#L94-L101`); (4) Phát `M21.PartnerExceptionOpened` qua `M23-F12` (`Lane 2`); (5) Khi nhận `M16.TaskCompleted`, chỉ cập nhật trạng thái tham chiếu task và nhắc `owner_id` đối soát bằng chứng để đóng case độc lập tại `M21` (`INV-05`, `BR-P17`).
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Khóa chống trùng `UNIQUE (tenant_id, workspace_id, business_key, episode)` và truyền nguyên khóa này làm `source_business_key` sang `C16.CreateTaskByBusinessKey` bảo đảm replay nhiều lần chỉ tạo đúng `1` case và `1` task (`P-T32`); không tạo task trong lúc giữ lock dài khi gọi đồng bộ, lưu `linked_task_id` idempotent khi nhận `M16.TaskCreated`.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi cùng một sự kiện ngoại lệ bị replay nhiều lần, `M21` phải khử trùng theo `(business_key, episode)` để chỉ tồn tại duy nhất `1` `Partner_Exception_Cases` và `1` task `M16` đúng scope (`R-M21-F12-01`, `BR-P16`, Test: `P-T32`).
+  - `[MASTER]` Khi người nhận task ngoại lệ không có grant đọc nguồn dữ liệu đối tác, `M21` phải chặn việc gửi snippet/PII nguồn và chỉ cho phép tạo sanitized task sau khi có phê duyệt riêng `sanitized_approval_ref` từ `M23-F04` (`R-M21-F12-02`, `BR-P17`, `C16`, Test: `P-T33`).
+  - `[MASTER]` Khi nhận sự kiện `M16.TaskCompleted` (`Done`) trong khi tranh chấp/đối soát tại `M21` chưa có bằng chứng xác minh, `M21` tuyệt đối không được tự động chuyển `Partner_Reconciliation_Cases` hay `Partner_Exception_Cases` sang `RESOLVED` (`R-M21-F12-03`, `INV-05`, `BR-P17`, Test: `P-T34`).
+  - `[OPEN-GAP: P-O08]` Nếu bộ quy tắc ngoại lệ, ngưỡng, chủ sở hữu và tiêu chí đóng chưa được phê duyệt `ACTIVE`, `M21` phải tắt tự động tạo task và cấm tự sử dụng kết quả đối tác để tính phí hoặc hoa hồng (`R-M21-F12-04`, Test: `P-T32`).
 
-Cutover chọn một nguồn active cho mỗi reporting partition, freeze file run/cutoff và đối soát API overlap nếu có. Bật profile NONE/SUMMARY trước; FILE sau scan/template; API sau PoC quyền cụ thể. Quay lại FILE/NONE cần quyết định source precedence và coverage; không fallback bằng cách cộng cả hai. Rollback app giữ dữ liệu đã commit, reconcile trước trả nguồn ghi; purge retention qua job có checkpoint/hold. Không có constraint nợ được phép mở link write path trái scope.
+### 3.13. `M21-F13` — Quản lý hết hạn, thu hồi và lưu giữ dữ liệu đối tác (`P0`)
 
-<!-- MASTER:6.7 -->
-### 6.7 Quyền, dữ liệu và trách nhiệm M21
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1853`, `UC-P08`, `ADR-007`, `INV-27`) Quản trị toàn diện khép kín vòng đời kết thúc chia sẻ: thu hồi quyền tức thì (`revoke`), xử lý hết hạn `effective_to`, chuyển đổi chế độ không nhân bản nguồn, thực thi chính sách retention/purge của `M20` có tôn trọng `active_legal_hold_ids[]`, xóa PII đa chủ thể `INV-27` trên `3` bảng bất biến và bàn giao sở hữu 2 pha khi nhân sự nghỉ việc (`C21-P02`).
+- **Tác nhân & Kích hoạt:** `Privacy / Data Owner` kích hoạt qua `POST /v1/partner-data-profiles/{id}/revoke` (`CONTRACT-L2994`); hệ thống tự động xử lý các sự kiện `M20.SubjectErasureExecuted`, `M20.LegalHoldChanged`, `M20.DataIncidentEscalated`, `M14.UserOffboardingLocked` và cổng `C21-P02`.
+- **Tiền điều kiện & Đầu vào bắt buộc:** Quyền `PARTNER_PROFILE_REVOKE` / `PRIVACY_OWNER` dưới `GUARDED_EXECUTION` (hoặc `privacy_erasure_system_role` trên `Lane 3` cho erasure `INV-27`); chính sách retention trên `M20.Retention_Policies` đã `ACTIVE` trước khi bật auto-purge (`P-O06`); đầu vào `/revoke` gồm `reason`, `effective_at`, `expected_row_version`, `expected_permission_version`, `idempotency_key`, `request_hash`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) `POST /revoke` chuyển `Partner_Data_Profiles` sang `REVOKED` (hiệu lực lập tức không chờ job purge), vô hiệu hóa `Partner_Source_Bindings`, chuyển mọi `Partner_Import_Batches` đang ở `STAGED`/`REVIEW_REQUIRED` sang `CANCELED`, dừng kéo API `M19` và phát `M21.PartnerSharingRevoked` qua `M23-F12` (`Lane 2`); (2) Thu hồi quyền truy cập mới nhưng **bảo toàn lịch sử và audit hợp pháp** theo `M20.Retention_Policies` (`BR-P03`, `BR-P19`); (3) Khi nhận `M20.LegalHoldChanged`, cập nhật `active_legal_hold_ids[]` trên các bảng chịu Hold để khóa cứng mọi lệnh xóa vật lý/scrub trong phạm vi Hold; (4) Khi nhận `M20.SubjectErasureExecuted`, chạy worker `privacy_erasure_system_role` trên `Lane 3` với `SELECT ... FOR UPDATE` trên `3` bảng `Nhóm A Content-Immutable` (`Partner_Dataset_Versions`, `Partner_Order_Snapshots`, `Partner_Report_Snapshots`), truy tìm đa nguồn (`erased_subject_refs[]` + `subject_hmac_sha256` + văn bản chú thích), nếu `cardinality(active_legal_hold_ids) > 0` thì nối vào `pending_erasure_ledger_ids[]`, nếu `= 0` và chưa có trong `redacted_deletion_ledger_ids[]` thì thay PII thành `REDACTED-SUBJECT-#<short_hash>`, nối `redacted_deletion_ledger_ids[]`, tăng `privacy_redaction_count`, **giữ nguyên `content_sha256` gốc** và tính riêng `redacted_content_sha256` (`INV-27`, cấm dùng điều kiện `privacy_redacted_at IS NULL`); (5) Khi `M14-F06` gọi `C21-P02`, liệt kê và chuyển quyền sở hữu/duyệt toàn bộ thực thể mở sang người thay thế.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** CAS theo `expected_row_version` trên `/revoke` và `C21-P02`; khóa dòng `SELECT ... FOR UPDATE` ngắn trên `Lane 3` dưới `privacy_erasure_system_role` bảo đảm xóa đa chủ thể nối tiếp an toàn (`INV-27`); phát `M21.PartnerSharingRevoked` nguyên tử qua `M23-F12` (`Lane 2`) để `M14`/`M18`/`M17`/`M15`/`M24` xóa cache tức thì.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi hồ sơ chuyển đổi chế độ tuần tự (`API_READ -> FILE -> NONE`) rồi kết nối lại, `M21` phải giữ nguyên lịch sử hợp pháp, không cộng trùng nguồn theo `source_precedence` và tuyệt đối không tự hồi sinh grant cũ đã thu hồi (`R-M21-F13-01`, `BR-P19`, Test: `P-T35`).
+  - `[MASTER]` Khi AM chỉ có quyền đọc bản tóm tắt báo cáo phát hành mà không có quyền đọc raw `CLIENT` hay tài chính Agency, `M21` phải áp kiểm soát cross-workspace chặt chẽ để chỉ trả đúng các trường được xuất bản và chặn mọi truy ngược ngoài quyền (`R-M21-F13-02`, `BR-P02`, Test: `P-T36`).
+  - `[MASTER]` Khi chạy retention purge trên phạm vi có bản ghi đang vướng `active_legal_hold_ids[]` và khi thực hiện backup/restore, `M21` phải giữ nguyên phần đang Hold, chỉ purge phần hết hạn không Hold và áp lại toàn bộ `Deletion_Ledger` + trạng thái thu hồi grant trước khi mở lại luồng chạy (`R-M21-F13-03`, `BR-P19`, `P-NFR07`, Test: `P-T37`).
+  - `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` Khi xử lý `M20.SubjectErasureExecuted` nối tiếp cho nhiều chủ thể trên `Partner_Dataset_Versions`, `Partner_Order_Snapshots` hoặc `Partner_Report_Snapshots`, `M21` phải dùng idempotency theo `redacted_deletion_ledger_ids[]` dưới `privacy_erasure_system_role`, giữ nguyên `content_sha256` gốc, tính riêng `redacted_content_sha256` và xếp `pending_erasure_ledger_ids[]` nếu còn `active_legal_hold_ids[]` (`R-M21-F13-04`, `INV-27`, `ADR-007`, Test: `P-T41`).
+  - `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` Khi `M14-F06` gọi `C21-P02` bàn giao trách nhiệm nhân sự nghỉ việc trên các thực thể `M21` đang mở, `M21` phải cập nhật nguyên tử theo CAS `expected_row_version` (trả `200 OK` cho ca hợp lệ/replay đúng hash và `409` cho ca lệch version/payload theo `INV-28`) (`R-M21-F13-05`, `MDQ-06`, Test: `P-T42`).
+  - `[OPEN-GAP: P-O06]` Nếu chưa phê duyệt chính sách retention/hold/audience trên `M20.Retention_Policies`, `M21` phải chặn thu nhận dữ liệu live tương ứng và tắt auto-purge (`R-M21-F13-06`, Test: `P-T37`).
 
-| Actor | Quyền được cấp có điều kiện | Không mặc định |
-| --- | --- | --- |
-| AM/account owner | Profile draft, xem summary/report của account có grant; đề nghị data | Xem raw order/buyer PII, credential hoặc tự attestation thay đối tác |
-| Analyst/importer | Stage/dry-run/mapping trong scope | Tự commit/publish mọi dataset hoặc ghi lại source |
-| Dataset reviewer | Commit/correct đúng dataset version, tolerance/authority | Mở thêm shop/metric/field ngoài profile |
-| Partner reporter/approver | Gửi/confirm số liệu của chính scope; xem bản đã publish cho mình | Agency margin/commission, đối tác khác, quyền xuyên workspace |
-| Integration operator | Connection health/reconcile/run metadata | Nội dung nhạy cảm/token plaintext/refund/cancel order |
-| Report approver | Publish đúng manifest/audience, approve caveats | Biến partner-reported thành verified hoặc agency revenue |
-| Privacy/data owner | Purpose/expiry/retention/revoke theo authority | Xóa evidence có hold hoặc giữ mọi PII vô hạn |
-| Service principal | Operation cụ thể theo profile/grant hiện hành | Bypass RLS, tiếp tục fetch sau revoke vì job đã enqueue |
+#### Luồng chi tiết `UF-M21-03` — Thu hồi Quyền / Đổi Mode Chia sẻ & Tạo Task Ngoại lệ Sanitized Fallback
 
-Năng lực create/stage/commit/publish/export/see-order-detail/manage-credential tách nhau. Với pilot một người có thể kiêm role theo policy và ghi audit; đội nhiều người áp separation theo risk, không tự dựng self-approval vô điều kiện. File/upload/download/report share/search/count/cache cùng grants; raw fields chỉ thu khi cần mục đích đã cho phép. Client data không chuyển thành audience marketing của agency do mua dịch vụ hoặc có chung số điện thoại.
+```mermaid
+flowchart TD
+  subgraph SG_OWN["Privacy Owner, Data Owner và AM (/app/reports và /ops)"]
+    R01(["Bắt đầu: Yêu cầu Revoke, Hết hạn, Đổi Mode hoặc Mở Ngoại lệ"]) --> R02{"R02: Nhánh nghiệp vụ nào được kích hoạt?"}
+    R07["R07: AM hoặc Service Owner xem đề xuất mở Task M16 từ Partner_Exception_Cases"]
+  end
+  subgraph SG_M21G["M21 và Cổng Nền tảng C14, C16, C20, C23, C24"]
+    R03["R03: Revoke profile CAS, hủy batch STAGED hoặc REVIEW_REQUIRED và dừng M19 sync"]
+    R04["R04: Phát M21.PartnerSharingRevoked qua M23-F12 xóa cache M24-F06 và chặn SEC03"]
+    R05{"R05: Có M20.SubjectErasureExecuted hoặc active_legal_hold_ids?"}
+    R06["R06: Giữ nguyên dữ liệu đang Hold trong pending_erasure_ledger_ids hoặc scrub INV-27 trên Lane 3"]
+    G20{"G20: Người nhận Task M16 có quyền đọc nguồn dữ liệu đối tác?"}
+    R08["R08: Gọi C16 CreateTaskByBusinessKey với business_key và episode chống trùng"]
+    G21{"G21: Đã có sanitized_approval_ref từ M23-F04 chưa?"}
+    B21[["B21: Chặn gửi snippet nguồn 403, giữ nguyên Case Draft chờ duyệt M23-F04"]]
+    R09(["Kết thúc: Case theo dõi bằng chứng độc lập, Task Done không tự đóng Case"])
+  end
+  R02 -- "Revoke hoặc Đổi mode" --> R03
+  R03 --> R04
+  R04 --> R05
+  R05 -- "Có lệnh xóa hoặc Hold" --> R06
+  R05 -- "Chỉ thu hồi quyền đọc mới" --> R09
+  R06 --> R09
+  R02 -- "Mở ngoại lệ vượt ngưỡng" --> R07
+  R07 --> G20
+  G20 -- "Đủ quyền đọc nguồn" --> R08
+  G20 -- "Thiếu quyền đọc nguồn" --> G21
+  G21 -- "Chưa có duyệt riêng" --> B21
+  G21 -- "Đã có duyệt M23-F04" --> R08
+  R08 --> R09
+```
 
-NONE là lựa chọn hợp lệ của đối tác, không phát sinh lách quyền hoặc tự scrape/cookie/session. File/summary vẫn cần người có quyền chia sẻ trong phạm vi thỏa thuận; không có API không đồng nghĩa có quyền nhận mọi file. Hết grant dừng access mới theo policy; historical artifacts giữ/lọc/purge theo retention/hold. Các nghĩa vụ pháp lý dùng khung M20 hiện hành, chưa coi đặc tả này là ý kiến pháp lý riêng.
+### 3.14. `M21-F14` — Kiểm định export, coverage và diễn tập khôi phục (`P0`)
 
-<!-- MASTER:7.8 -->
-### 7.8 NFR, vận hành và tải M21
+- **Mục tiêu & Phạm vi:** `[MASTER]` (`3.15.3#L1854`, `UC-P10`, `INV-24`) Kiểm soát toàn bộ đường ống kết xuất tệp báo cáo đối tác (`POST /v1/partner-reports/{id}/exports` `CONTRACT-L3009`), bảo đảm mọi lượt xuất đi qua duy nhất chuỗi `M21 -> M23-F07 (Export Approval + Watermark) -> M24-F08 (Lane 3 Async Export + OWASP CSV Formula Neutralization) -> SEC03 Download Gateway` (cấm link tải tắt), kiểm định độ phủ/log sạch PII và diễn tập khôi phục hậu DR (`DR Startup Fence`).
+- **Tác nhân & Kích hoạt:** `Authorized Exporter / QA / Analytics / Ops` gửi `POST /v1/partner-reports/{id}/exports` và thực hiện diễn tập kiểm định `UC-P10` trước mốc release profile.
+- **Tiền điều kiện & Đầu vào bắt buộc:** `Partner_Report_Snapshots` tồn tại trong phạm vi được cấp quyền; cờ `ENABLE_M21_CORE_P0 = ON` và `MAINTENANCE_COMPLIANCE_LOCK = false`; đầu vào gồm `report_snapshot_id`, `export_format` (`PDF | XLSX | CSV`), `idempotency_key`, `request_hash`, `expected_permission_version`.
+- **Mô tả Nghiệp vụ & Cơ chế Hoạt động Từng bước:** (1) `POST /exports` kiểm quyền hiện hành (`GUARDED_EXECUTION`), tạo yêu cầu duyệt 2 lớp trên `M23-F07` (bắt buộc `Maker != Checker` ở chế độ `TEAM` cho xuất tệp nhạy cảm theo `INV-22`), trả `202 Accepted`; (2) Sau khi `M23.ApprovalDecisionRecorded = APPROVED`, xếp tác vụ lên `M24-F08` (`worker_lane3_pool`); (3) Trình xuất CSV/XLSX thực thi trung hòa công thức OWASP (chèn bảo vệ an toàn cho các ô chuỗi bắt đầu bằng `=`, `+`, `-`, `@`, tab/control trong trường text, nhưng **giữ nguyên kiểu và giá trị `Decimal` âm hợp lệ** của các cột số tiền hoàn/điều chỉnh theo `P-NFR06`), gắn bảng manifest `(dataset_version, metric_version, as_of, coverage, caveats, content_sha256)` và đóng watermark truy vết người xuất; (4) Đăng ký tệp vào `M23.Assets`, đợi `scan_status = CLEAN`, chỉ trả đường dẫn `SEC03 Download Gateway` (recheck Live ACL + `permission_version` + `Deletion_Ledger` ở từng request tải `GET/Range`); (5) Trong diễn tập khôi phục (`UC-P10`), đối chiếu toàn bộ fixture, log redact PII/token và xác nhận `DR Startup Fence` `5` bước hoạt động đầy đủ trước khi mở khóa.
+- **Đồng thời, Idempotency & Tác động phụ / Outbox:** Khóa idempotency trên `(tenant_id, workspace_id, report_snapshot_id, export_format, idempotency_key)` + `request_hash`; toàn bộ tải kết xuất nặng chạy cô lập trên `worker_lane3_pool` (`ADR-010`) có điều tiết `25%` khi `M24.QueueBackpressureStateChanged` báo áp lực `Lane 1`.
+- **Ngoại lệ & Quy tắc Hành vi (EARS):**
+  - `[MASTER]` Khi dữ liệu xuất CSV chứa công thức độc hại (`=HYPERLINK(...)`, `+CMD`, `-2+3`, `@SUM`) trong cột văn bản, `M21` và `M24-F08` phải trung hòa an toàn chống CSV Formula Injection mà không làm hỏng giá trị `Decimal` âm hợp lệ của số liệu hoàn tiền; đồng thời application log phải che sạch PII và token (`R-M21-F14-01`, `P-NFR06`, `P-NFR08`, Test: `P-T38`).
+  - `[MASTER]` Khi vận hành tải kiểm thử đại diện `20 MiB / 50.000` dòng kèm nhiều reviewer và backlog đồng thời, `M21` phải xử lý bất đồng bộ trên `worker_lane3_pool` không mất dữ liệu và báo trạng thái tiến độ/timeout trung thực (`R-M21-F14-02`, `P-NFR02`, Test: `P-T39`).
+  - `[MASTER]` Khi đối tác từ chối cung cấp dữ liệu (`NONE`) trong toàn trình báo cáo, export và diễn tập restore, `M21` phải cho phép AM xuất báo cáo giới hạn đúng phạm vi mà không biến `Unavailable` thành `0`, đồng thời giữ nguyên hash và trạng thái thu hồi sau restore (`R-M21-F14-03`, `BR-P20`, `P-NFR07`, Test: `P-T40`).
 
-| ID | SLI/target thiết kế đề xuất | Xác minh và applicability |
-| --- | --- | --- |
-| P-NFR01 | Summary/result list p95<=2s, API không chờ network provider; cursor50 | Dataset đại diện/role/cache rõ; chưa đo; NONE không bị provider outage |
-| P-NFR02 | Async import có job progress/errors; fixture20MiB/50.000rows validate trong 10 phút trên cấu hình test đã ghi | Target PoC, pin parser/limits trước enable; retry không double publish |
-| P-NFR03 | Same event replay10 lần, same import retry, race commit không duplicate effect | DB/worker concurrency, dataset atomic; P-T13/15/18/25 |
-| P-NFR04 | Zero cross-client/field/count/file leak trong bộ test âm; runtime role missing scope fail-closed | P-T02/06/30/31/36; không test bằng DB owner thay app role |
-| P-NFR05 | Freshness theo source-specific sync schedule/coverage watermark; alert khi breach policy | Thiếu lịch không hiện real-time/healthy; 2.000–5.000 đơn chưa là peak forecast |
-| P-NFR06 | Quota/rate limits, payload/row caps, finite parsing, malware và formula safety | Provider-specific backoff; CSV export neutralize =,+,-,@ và tab/control leading theo context; không sửa số âm hợp lệ thành text sai trong dữ liệu nghiệp vụ |
-| P-NFR07 | Restore giữ grant revocation/deletion/dataset/report hashes; RPO/RTO theo NFR06 profile được duyệt | Không replay fetch bằng credential đã revoke; drill có evidence, không tự chọn pilot thấp hơn |
-| P-NFR08 | Metrics ingest lag, coverage gaps, import failures, disputes, stale reports, exception tasks; logs redact | Mỗi alert có owner/runbook; NONE không spam connector-failure alert |
+---
 
-Test profile sizing dùng số shop, event/order, peak campaign, backfill, file rows, concurrent reviewers và retention đo thực tế. 2.000–5.000 đơn/tháng tạm tương đương khoảng67–167 đơn/ngày theo30ngày, không suy QPS hoặc SLO từ trung bình. Tách queue sync/import/report để lỗi đối tác không chiếm worker tiền/lead. Không mặc định nâng microservices hoặc triển khai inventory vì volume đối tác.
+## 4. Data/API
 
-<!-- MASTER:8.6 -->
-### 8.6 Dashboard kết quả đối tác và ranh giới đo lường
+### 4.1. Mô hình Dữ liệu Logic (`ERD Scoped`)
 
-| Chỉ số | Grain/công thức và caveat | Người quyết định |
-| --- | --- | --- |
-| Data coverage | Scope/kỳ có dữ liệu hợp lệ / scope/kỳ dự kiến theo thỏa thuận; thiếu mẫu số hiện Unknown | AM theo dõi nghĩa vụ chia sẻ, không phạt đối tác không có nghĩa vụ |
-| Orders by status | Count distinct canonical source order theo shop và chosen time/status basis; partial ghi observed count | Analyst; không cộng file summary và API detail cùng partition |
-| Gross/net outcome value | Theo metric policy và refund/cancel/tax/ship treatment đã duyệt; currency riêng | Client + Analytics; không tự coi GMV là agency revenue |
-| Cancellation/return/refund rate | Numerator/denominator cùng cohort/basis, nêu ngày chốt và đơn còn pending; không default cùng công thức | AM/Client Ops; flag upstream data gap |
-| Attributable ROAS | Eligible attributed value / matched ad spend cùng scope/window/currency; spend0 hoặc numerator thiếu → undefined | CMO; blended ratio đặt tên riêng, không claim causality |
-| Exception age | Tuổi case đang mở theo episode/due; task done chưa resolved không rơi khỏi danh sách | Service owner |
-| Partner-reported vs reconciled | Hiển thị provenance/verification/source_as_of/coverage/dispute rõ | Report approver |
+```mermaid
+erDiagram
+  Partner_Data_Profiles ||--o{ Partner_Source_Bindings : "has_bindings"
+  Partner_Data_Profiles ||--o{ Partner_Report_Snapshots : "publishes_reports"
+  Partner_Source_Bindings ||--o{ Partner_Import_Batches : "stages_imports"
+  Partner_Source_Bindings ||--o{ Partner_Dataset_Versions : "produces_versions"
+  Partner_Source_Bindings ||--o{ Partner_Exception_Cases : "raises_exceptions"
+  Partner_Import_Batches ||--o{ Partner_Import_Row_Errors : "logs_row_errors"
+  Partner_Import_Batches |o--o| Partner_Dataset_Versions : "commits_dataset"
+  Partner_Dataset_Versions ||--o{ Partner_Metric_Observations : "contains_observations"
+  Partner_Dataset_Versions ||--o{ Partner_Order_Snapshots : "contains_orders"
+  Partner_Dataset_Versions ||--o{ Partner_Attribution_Links : "links_campaigns"
+  Partner_Dataset_Versions ||--o{ Partner_Reconciliation_Cases : "reconciles_left_right"
+  Partner_Order_Snapshots ||--o{ Partner_Order_Identity_Links : "crosswalks_orders"
 
-Dashboard công ty giữ lead mới/chưa phân loại, qualified/conversion cohort và doanh thu dịch vụ trong AGENCY riêng. Không lấy2.000–5.000 đơn đối tác chia lead công ty; customer acquisition của agency khác consumer order của khách. Mọi card có metric_version, scope, source, as_of, selected_dataset_version và caveat. Báo cáo “chưa dữ liệu” vẫn có tiến độ dịch vụ/work evidence, không báo hiệu quả doanh thu đã xác minh.
+  Partner_Data_Profiles {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid account_id
+    text mode "NONE|SUMMARY|FILE|API_READ"
+    text status
+    uuid owner_id
+    int revision
+    bigint row_version
+  }
 
-<!-- MASTER:9.17 -->
-### 9.17 UAT, traceability và rollout M21
+  Partner_Source_Bindings {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid profile_id FK
+    text provider
+    text external_account_id
+    text shop_id
+    uuid connection_id "M19 nullable"
+    text source_kind
+    uuid precedence_policy_ref
+    bigint row_version
+  }
 
-Tất cả test dưới đây là **Not Run**. Test severity Critical/High/Medium mô tả rủi ro; delivery priority P0/P1 không miễn control khi capability bật. NONE/SUMMARY/FILE core phải kiểm trước enable; API_READ/order detail kiểm khi bật. N/A chỉ sau profile và evidence không có code/job/role/flag cho đường sử dụng tương ứng.
+  Partner_Import_Batches {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid source_binding_id FK
+    uuid file_asset_id "M23.Assets"
+    char64 file_sha256
+    text status
+    uuid dataset_version_id FK
+    text operation_key
+    bigint row_version
+  }
 
-| ID | Kịch bản | Expected result | Severity / applicability |
-| --- | --- | --- | --- |
-| P-T01 | Đối tác chọn NONE, không token | Lead/hợp đồng/task/thu phí công ty vẫn dùng; outcome unavailable, không0 | Critical / core |
-| P-T02 | User khách A dùng profile/shop ID khách B | Không leak qua API/count/report/asset hoặc error | Critical / core |
-| P-T03 | Profile account-workspace bridge không hợp lệ | Reject activate/import; không tự mở workspace | Critical / core |
-| P-T04 | User không authority tự activate hoặc mở field PII | Deny; profile version/grant cũ nguyên vẹn | Critical / core |
-| P-T05 | Revoke sau enqueue trước import commit/fetch/publish | Job dừng/quarantine; không access/commit mới trái quyền | Critical / core và API khi bật |
-| P-T06 | Chỉ summary/report grant nhưng gọi order/raw/file | Deny; không auto-grant do account membership | Critical / core và detail khi bật |
-| P-T07 | Thiếu số liệu hoặc mẫu số0 | Null/reason/undefined; không0%/Infinity hay missing=0 | High / core |
-| P-T08 | Summary sai kỳ/timezone/basis/currency | Validate/reject; không gộp các metric khác basis | High / summary |
-| P-T09 | Partner confirm số liệu tự khai | Partner-reported/confirmed, chưa independent verified | High / summary |
-| P-T10 | Sửa observation đã confirm | Revision mới; lịch sử và report cũ không bị overwrite | High / summary |
-| P-T11 | File không hỗ trợ/macro/malware/zip bomb | Reject/quarantine theo parser limits; không execute | Critical / file |
-| P-T12 | Row NaN/Infinity/wrong currency/invalid ID/date | Row errors có field/code; không âm thầm round/drop | Critical / file |
-| P-T13 | Same batch/operation retry10 lần | Một committed dataset/effect, key khác body conflict | Critical / file |
-| P-T14 | Một order qua Pancake và sàn/file thiếu crosswalk | Không sum kép; unresolved identity/conflict hiển thị | High / overlapping sources |
-| P-T15 | Worker crash giữa validate và commit dataset | Không partial publication; resume theo checkpoint, totals đúng | Critical / file |
-| P-T16 | API account scope/quyền hoặc product chưa verified | Không Active API_READ; core FILE/NONE vẫn dùng | Critical / API |
-| P-T17 | Credential API có quyền write nhưng adapter read-only | Attempt create/refund/cancel/update bị chặn bởi operation allowlist | Critical / API |
-| P-T18 | Webhook duplicate/out-of-order, cùng ID khác shop | Dedup đúng namespace; không lùi state; scope không va | Critical / API event khi bật |
-| P-T19 | Poll page đã tải nhưng commit lỗi, restart | Cursor không vượt page chưa bền; không mất/nhân effect | Critical / API poll |
-| P-T20 | Provider401/429/outage | Reauth/backoff/coverage gap rõ; lead/finance độc lập vẫn dùng | High / API |
-| P-T21 | Sales order và return order cùng numeric status | Mapping theo entity/type/version; không dùng chung enum mù | High / order detail |
-| P-T22 | Cùng tên/điện thoại che, nhiều buyer | Không merge thành một người hoặc tạo agency customer giả | Critical / order detail |
-| P-T23 | Summary+detail overlap hoàn toàn hoặc một phần | Chọn dataset/partition rõ; không cộng hai nguồn | Critical / core |
-| P-T24 | Tolerance thiếu hoặc hai dataset khác currency/basis | ReviewRequired/incompatible; không auto-resolve | High / reconciliation |
-| P-T25 | Hai reviewer commit/resolve cùng expected_version | Một transition thắng; người còn lại409; một effect | Critical / core |
-| P-T26 | Không campaign evidence, chỉ cùng ngày/nguồn chung | Attribution Unknown; không claim toàn bộ shop orders | High / attribution |
-| P-T27 | Attribution nhiều campaign vượt tổng credit1 | Transaction reject hoặc điều chỉnh theo model đã duyệt; không double revenue | Critical / attribution |
-| P-T28 | Báo cáo partial/stale/disputed | Nhãn/caveat và approval đúng; không hiện verified/complete trái evidence | High / reports |
-| P-T29 | API/file mới cập nhật sau report publish | Report cũ giữ hash/value/version; correction explicit | High / reports |
-| P-T30 | User bị revoke dùng link export/file cũ | Request tải mới bị chặn; audience policy áp cả report/count | Critical / core |
-| P-T31 | Detail off nhưng dùng direct API/job | Deny/no path; không chỉ ẩn nút | Critical / core |
-| P-T32 | Một exception event replay nhiều lần | Một case/episode và một task đúng scope | High / exceptions |
-| P-T33 | Task recipient thiếu source grant | Không snippet/PII leak; sanitized task chỉ qua approval riêng | Critical / exceptions |
-| P-T34 | Mark task Done trong khi dispute chưa có evidence | Reconciliation/case chưa autoResolved; owner tiếp tục theo dõi | High / exceptions |
-| P-T35 | API_READ→FILE→NONE rồi reconnect | History giữ; source precedence không sum trùng; không hồi grant cũ | Critical / mode change |
-| P-T36 | AM được report summary nhưng không raw CLIENT/agency finance | Cross-workspace publish đúng fields; không truy ngược tài liệu ngoài quyền | Critical / core |
-| P-T37 | Retention purge có legal hold và backup restore | Hold phần hợp lệ; purge phần còn lại; deletion/grant ledger áp sau restore | Critical / retention |
-| P-T38 | CSV export có công thức, report log có PII/token | Export render an toàn; log redact; raw không công khai | Critical / export |
-| P-T39 | Dataset20MiB/50k rows, nhiều reviewer và backlog | Đo profile target P-NFR; không mất dữ liệu, timeout/status rõ | High / file perf |
-| P-T40 | Partner từ chối data, đối soát export và restore toàn flow | AM làm được báo cáo giới hạn đúng; không biến unavailable thành0; restore/hash đúng | High / core UAT |
+  Partner_Import_Row_Errors {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid batch_id FK
+    int row_number
+    text field_name
+    text error_code
+    text redacted_reason
+    timestamptz occurred_at
+  }
 
-Ma trận FR41→M21-F01–14→UC-P01–10→BR-P01–20→data/API→P-T01–40 có detail ở3.15.3/5.21; P-NFR01–08 bổ sung control ngang. Accountable business owner ký expected/actual/build/fixture/evidence, QA ghi status. Core controls không được deferred nếu core bật; API chưa bật không đòi credential để nghiệm thu NONE/SUMMARY/FILE. P-T11/12/15/39 chỉ áp format/limit đã bật nhưng anti-execution, validation và atomic publish không được miễn.
+  Partner_Dataset_Versions {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid binding_id FK
+    int revision
+    text coverage
+    text status
+    char64 content_sha256
+    char64 redacted_content_sha256
+    bigint row_version
+  }
 
-Rollout: một đối tác NONE và một dataset SUMMARY có xác nhận → FILE có mapping/dry-run/approval → report/correction/ACL → API_READ một account được cấp → detail/exception theo nhu cầu. Có thể cùng đối tác chuyển mode theo version. Pilot không cần nhập mọi dữ liệu cá nhân người mua. Chốt lịch và effort mới theo scope, không giữ cam kết90ngày cũ bằng cách bỏ controls.
+  Partner_Metric_Observations {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid dataset_version_id FK
+    uuid metric_definition_version
+    text dimension_hash
+    numeric value "NULL != 0"
+    text provenance
+    text verification
+    timestamptz occurred_at
+  }
 
-Definition of Ready: owner/recipient, profile mode/purpose/authority, metric/basis/timezone/currency, source precedence, retention, template/schema và role matrix của slice rõ; API còn thiếu chỉ chặn API. Definition of Done release: tests áp dụng chạy đạt, import/report đối soát đúng fixture, không leak, rollback/restore/runbook/alert owner, người dùng pilot hoàn thành flow và báo cáo được uncertainty; chưa có biên bản thực hiện trong tài liệu này.
+  Partner_Order_Snapshots {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid binding_id FK
+    uuid dataset_version_id FK
+    text source_object_id
+    text raw_status
+    text canonical_status
+    numeric amount "numeric(18,2)"
+    char64 content_sha256
+    bigint row_version
+  }
 
-<!-- MASTER:A.8 -->
-### A.8 Quyết định và tham số M21 — CR-PARTNER-RESULTS-20261018
+  Partner_Order_Identity_Links {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid left_binding_id FK
+    text left_source_order_key
+    uuid right_binding_id FK
+    text right_source_order_key
+    text status "PROPOSED|VERIFIED|REJECTED"
+    bigint row_version
+  }
 
-Quyết định thiết kế đã hợp nhất: lead B2C công ty và đơn đối tác tách scope; đối tác giữ Pancake; M21 tích hợp kết quả theo mức, NONE hợp lệ; không thay OMS; không coi GMV đối tác là doanh thu agency; dataset/report versioned, read-only API mặc định và nguồn/mức xác minh công khai. Đây là chấp thuận tài liệu chức năng, chưa phê duyệt policy thực tế, license/API account, ngân sách hoặc go-live.
+  Partner_Reconciliation_Cases {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid left_dataset_id FK
+    uuid right_dataset_id FK
+    numeric delta
+    text status
+    uuid owner_id
+    bigint row_version
+  }
 
-| ID | Tham số/đầu vào còn mở | Hành vi khi thiếu / owner |
-| --- | --- | --- |
-| P-O01 | Chuẩn hóa số lead B2C và đơn/kỳ; tổng hay mỗi đối tác, số shop, peak | Không forecast conversion/QPS hoặc cam kết sizing; BA + chủ dự án |
-| P-O02 | Người có authority chia sẻ/xác nhận, scope theo đối tác/shop/field và hiệu lực | Profile draft/NONE; chưa ingest live trái quyền; AM + data owner |
-| P-O03 | Sản phẩm Pancake/POS/CRM, app/account/scopes, nguồn nào thực có từng kênh | API pending; FILE/SUMMARY chỉ trong phạm vi được cho phép; Integration owner |
-| P-O04 | Metric dictionary/basis/refund/tax/ship/currency/cutoff và tolerance | Metric/dataset chưa cấu hình không publish kết quả tính; vẫn báo unavailable/work progress; Analytics + client |
-| P-O05 | Template/schema/mapping, source precedence và crosswalk | Quarantine/dry-run, không sum overlapping data; Data steward |
-| P-O06 | Retention/evidence/hold/audience/download policy | Chưa thu loại data live tương ứng; fixture vẫn dùng; Privacy + owner |
-| P-O07 | Freshness schedule/alert recipient, volume/perf/budget/nhân sự | Không ghi real-time hoặc hứa capacity/go-live; Ops + chủ dự án |
-| P-O08 | Exception rule/threshold/owner/closure criteria và commission dùng kết quả nếu có | Không auto-create task hoặc tính phí/commission từ outcome chưa duyệt; Service owner + Finance |
+  Partner_Attribution_Links {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid dataset_version_id FK
+    uuid order_outcome_ref
+    uuid campaign_ref
+    text attribution_class "CONFIRMED|INFERRED|UNKNOWN"
+    numeric credit "0..1"
+    timestamptz occurred_at
+  }
 
-Không phải mọi mục mở chặn core: NONE không cần API hoặc metric values; SUMMARY cần metric và người xác nhận; FILE thêm template/scan/precedence; API thêm verified capability/current grants. Thiếu dữ liệu đối tác không chặn intake lead/hợp đồng/giao việc/thu phí hiện hữu; nghĩa vụ phụ thuộc outcome xử lý theo hợp đồng, không tự coi khách đã đáp ứng hoặc vi phạm.
+  Partner_Report_Snapshots {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid profile_id FK
+    int report_revision
+    text status
+    uuid audience_grant_ref
+    char64 content_sha256
+    char64 redacted_content_sha256
+    bigint row_version
+  }
 
-<!-- END:MASTER -->
+  Partner_Exception_Cases {
+    uuid id PK
+    uuid tenant_id
+    uuid workspace_id "CLIENT NN"
+    uuid binding_id FK
+    text business_key
+    int episode
+    text state
+    uuid owner_id
+    uuid linked_task_id "M16 nullable"
+    bigint row_version
+  }
+```
 
-## Nguồn đối chiếu và giới hạn
+### 4.2. Từ điển Bảng & Cột Logic (`12` Bảng Chuẩn `ADR-004` — `1 Bảng = 1 Dòng`)
 
-- [Pancake POS — Giới thiệu Open API](https://docs.pancake.biz/pos/st-f13/st-p1?lang=vi): tài liệu chính thức mô tả truy cập shop data qua Open API. Chưa có PoC/quyền tài khoản đối tác; không đồng nhất POS, CRM và Work.
-- [Pancake POS — trạng thái đơn](https://docs.pancake.biz/pos/st-f13/st-p3?lang=vi): giữ status/status_name và phân biệt đơn bán/đơn hoàn khi mapping.
-- [HubSpot — Shopify data sync](https://knowledge.hubspot.com/integrations/connect-hubspot-and-shopify-via-data-sync): ví dụ CRM nhận commerce data; không là bằng chứng quyền Pancake hiện có hoặc yêu cầu sao chép toàn bộ thiết kế HubSpot.
+Toàn bộ `12` bảng của `M21` áp dụng `ENABLE + FORCE ROW LEVEL SECURITY` Fail-Closed theo `6-GUC SET LOCAL` (`ADR-002`, `ADR-010`) trên cụm PostgreSQL duy nhất và không tạo bảng alias thay thế `M14`, `M18.KPI_Definitions`, `M19.Channel_Connections`, `M20.Retention_Policies`, `M23.Assets` hay `M23.Audit_Logs`. Mọi cột tiền tệ/tỷ lệ sử dụng kiểu thập phân hữu hạn `numeric(18,2)` (hoặc `numeric(7,4)` cho `credit`) kèm ràng buộc `CHECK` chặn `NaN/±Infinity` và `amount % 1 = 0` cho `VND` (`BR-P12`, `ADR-010`).
 
-Nguồn công khai kiểm ngày18/10/2026. M21 là thiết kế đề xuất cho CRM này; mô hình NONE/SUMMARY/FILE/API_READ không được trình bày như chức năng có sẵn của Pancake.
+- **`6` bảng `Nhóm A` (Mutable Scoped Business Entity):** kế thừa đủ `12` cột chuẩn `ADR-004` (`id`, `tenant_id`, `workspace_id NN`, `branch_id`, `legal_entity_id`, `business_line_id`, `created_at`, `created_by`, `updated_at`, `updated_by`, `row_version`, `archived_at`) kèm `UNIQUE (tenant_id, workspace_id, id)`.
+- **`3` bảng `Nhóm A` Content-Immutable / Scrubbable (`INV-27`):** `Partner_Dataset_Versions`, `Partner_Order_Snapshots`, `Partner_Report_Snapshots` kế thừa cột `Nhóm A` và bổ sung bộ cột scrub PII đa chủ thể (`content_sha256` bất biến gốc, `redacted_content_sha256`, `privacy_redaction_count`, `privacy_redacted_at`, `redacted_deletion_ledger_ids uuid[] NN DEFAULT '{}'`, `pending_erasure_ledger_ids uuid[] NN DEFAULT '{}'`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`), chỉ cho phép `privacy_erasure_system_role` trên `Lane 3` thực thi `SELECT ... FOR UPDATE` khi `cardinality(active_legal_hold_ids) = 0` (cấm dùng khóa `privacy_redacted_at IS NULL`).
+- **`3` bảng `Nhóm C` Append-Only (`Redact-Before-Insert`):** `Partner_Metric_Observations`, `Partner_Import_Row_Errors`, `Partner_Attribution_Links` kế thừa `id`, `tenant_id`, `workspace_id NN`, `branch_id`, `legal_entity_id`, `business_line_id`, `created_at`, `created_by`, `occurred_at`, `received_at`, `correlation_id` và bị `REVOKE UPDATE, DELETE` dưới mọi runtime/maintenance role (`ADR-010`).
+
+| STT | Tên bảng Logic | Mã `ENTITY` | Nhóm Kế thừa `ADR-004` & Khóa RLS | Cột Nghiệp vụ Trọng yếu & Ràng buộc Khóa | Ghi chú Bất biến, PII & Hold |
+|---:|---|---|---|---|---|
+| 1 | `Partner_Data_Profiles` | `ENTITY-L2968` | `Nhóm A` (`12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `account_id uuid NN` *(qua bridge M08/M14)*, `mode text NN` (`NONE \| SUMMARY \| FILE \| API_READ`), `status text NN` (`DRAFT \| REVIEWED \| ACTIVE \| SUSPENDED \| REVOKED \| CLOSED`), `owner_id uuid NN`, `purpose_ref text NN`, `purpose_version text NN`, `effective_from timestamptz NN`, `effective_to timestamptz NULL CHECK (effective_to IS NULL OR effective_to > effective_from)`, `policy_version uuid NN`, `revision int NN DEFAULT 1`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, exclusion constraint chống overlap `ACTIVE` trên cùng `(tenant_id, workspace_id, account_id, reporting_scope)` | `[MASTER]` `ENTITY-L2968` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]`. Chế độ `NONE` được phép `ACTIVE` không cần connection; chịu bàn giao `C21-P02` và `Legal_Hold` `M20`. |
+| 2 | `Partner_Source_Bindings` | `ENTITY-L2969` | `Nhóm A` (`12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `profile_id uuid NN`, `provider text NN`, `product text NN`, `external_account_id text NN`, `shop_id text NN`, `connection_id uuid NULL` *(ref `M19.Channel_Connections`)*, `source_kind text NN` (`SUMMARY \| FILE \| API_READ`), `scope_fingerprint text NN`, `mapping_version uuid NN`, `allowed_fields_metrics_schema jsonb NN`, `precedence_policy_ref uuid NN`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, composite `FK (tenant_id, workspace_id, profile_id) REFERENCES Partner_Data_Profiles (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, provider, external_account_id, shop_id, source_kind) WHERE archived_at IS NULL` | `[MASTER]` `ENTITY-L2969`. Cấm lưu token plaintext (vault/credential thuộc `M19`); không cho phép clone `shop_id` sang đối tác khác (`CMO-U22`/`INT18`). |
+| 3 | `Partner_Import_Batches` | `ENTITY-L2971` | `Nhóm A` (`12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `source_binding_id uuid NN`, `file_asset_id uuid NN` *(ref `M23.Assets`)*, `file_sha256 char(64) NN`, `template_version text NN`, `mapping_version uuid NN`, `schema_version text NN`, `status text NN` (`STAGED \| VALIDATING \| REVIEW_REQUIRED \| COMMITTED \| REJECTED \| CANCELED \| SUPERSEDED`), `total_rows int NN DEFAULT 0`, `valid_rows int NN DEFAULT 0`, `error_rows int NN DEFAULT 0`, `expected_coverage_json jsonb NN`, `partial_exclusion_reason text NULL`, `approved_by uuid NULL`, `approved_at timestamptz NULL`, `dataset_version_id uuid NULL`, `operation_key text NN`, `operation_hash char(64) NN`, `lease_token uuid NULL`, `lease_owner_id uuid NULL`, `lease_expires_at timestamptz NULL`, `checkpoint_cursor jsonb NULL`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, workspace_id, source_binding_id, operation_key)` | `[MASTER]` `ENTITY-L2971` + `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE, INV-26)]`. Dùng `lease_token` + `lease_expires_at` + `checkpoint_cursor` CAS trên `worker_lane3_pool` cho Reaper thu hồi & resume sạch khi crash (`P-T15`); tệp gốc giữ tại `M23.Assets` private bucket. |
+| 4 | `Partner_Order_Identity_Links` | `ENTITY-L2975` | `Nhóm A` (`12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `left_binding_id uuid NN`, `left_source_order_key text NN`, `right_binding_id uuid NN`, `right_source_order_key text NN`, `match_basis text NN`, `evidence_ref uuid NULL`, `mapping_version uuid NN`, `status text NN` (`PROPOSED \| VERIFIED \| REJECTED`), `authority_actor_id uuid NULL`, `authority_verified_at timestamptz NULL`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, workspace_id, left_binding_id, left_source_order_key, right_binding_id, right_source_order_key)` | `[MASTER]` `ENTITY-L2975`. Chỉ liên kết ở trạng thái `VERIFIED` mới dùng khử trùng chéo nguồn; cấm khớp mù theo tên/SĐT bị che (`P-T14`, `P-T22`). |
+| 5 | `Partner_Reconciliation_Cases` | `ENTITY-L2976` | `Nhóm A` (`12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `left_dataset_id uuid NN`, `right_dataset_id uuid NN`, `metric_basis_grain_fingerprint text NN`, `delta numeric(18,2) NULL CHECK (delta IS NULL OR isfinite(delta))`, `delta_relative numeric(10,6) NULL`, `currency char(3) NULL`, `tolerance_policy_version uuid NULL`, `status text NN` (`OPEN \| REVIEW_REQUIRED \| RESOLVED \| DISPUTED`), `owner_id uuid NN`, `decision_reason text NULL`, `decision_evidence_ref uuid NULL`, `decision_actor_id uuid NULL`, `decision_at timestamptz NULL`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, composite FK tới `Partner_Dataset_Versions` | `[MASTER]` `ENTITY-L2976` + `[PROPOSED (C21-P02)]`. Quyết định chốt qua CAS; cấm sửa nguồn gốc; chịu bàn giao `C21-P02` và `Legal_Hold` `M20`. |
+| 6 | `Partner_Exception_Cases` | `ENTITY-L2979` | `Nhóm A` (`12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `binding_id uuid NULL`, `rule_version uuid NN`, `business_key text NN`, `episode int NN DEFAULT 1`, `state text NN` (`OPEN \| RESOLVED \| SUPPRESSED`), `owner_id uuid NN`, `linked_task_id uuid NULL` *(ref `M16.Tasks`)*, `sanitized_approval_ref uuid NULL` *(ref `M23.Approval_Requests`)*, `reason text NN`, `evidence_ref uuid NULL`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, workspace_id, business_key, episode)` | `[MASTER]` `ENTITY-L2979` + `[PROPOSED (ADR-009, C21-P02)]`. Task `M16` `Done` không tự đóng case (`INV-05`); chịu bàn giao `C21-P02` và `Legal_Hold` `M20`. |
+| 7 | `Partner_Dataset_Versions` | `ENTITY-L2973` | `Nhóm A` (`Content-Immutable / Scrubbable` theo `INV-27`, `12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `binding_id uuid NN`, `revision int NN`, `source_run_ref uuid NULL`, `coverage_from timestamptz NN`, `coverage_to timestamptz NN CHECK (coverage_to > coverage_from)`, `coverage text NN` (`COMPLETE \| PARTIAL \| UNKNOWN`), `source_as_of timestamptz NN`, `ingested_at timestamptz NN`, `status text NN` (`PROPOSED \| COMMITTED \| SUPERSEDED \| QUARANTINED`), `supersedes_id uuid NULL`, `selected_basis_version text NN`, `verified_by uuid NULL`, `verified_at timestamptz NULL`, `metadata_notes text NULL`, `content_sha256 char(64) NN`, `redacted_content_sha256 char(64) NULL`, `privacy_redaction_count int NN DEFAULT 0`, `privacy_redacted_at timestamptz NULL`, `redacted_deletion_ledger_ids uuid[] NN DEFAULT '{}'`, `pending_erasure_ledger_ids uuid[] NN DEFAULT '{}'`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, workspace_id, binding_id, revision)` | `[MASTER]` `ENTITY-L2973` + `[PROPOSED (INV-27, ADR-004#L41, ADR-007)]`. Bất biến sau `COMMITTED`; chỉ `privacy_erasure_system_role` trên `Lane 3` được `SELECT ... FOR UPDATE` scrub PII trong `metadata_notes` theo `redacted_deletion_ledger_ids[]` khi `cardinality(active_legal_hold_ids) = 0`, giữ nguyên `content_sha256` gốc và tính riêng `redacted_content_sha256`. |
+| 8 | `Partner_Order_Snapshots` | `ENTITY-L2974` | `Nhóm A` (`Content-Immutable / Scrubbable` theo `INV-27`, `12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `binding_id uuid NN`, `dataset_version_id uuid NN`, `source_object_id text NN`, `source_revision text NULL`, `source_updated_at timestamptz NULL`, `marketplace_order_id text NULL`, `entity_type text NN` (`SALES_ORDER \| RETURN_ORDER`), `raw_status text NN`, `raw_status_name text NN`, `canonical_status text NN`, `status_mapping_version uuid NN`, `order_created_at timestamptz NN`, `amount numeric(18,2) NULL CHECK (amount IS NULL OR (isfinite(amount) AND (currency <> 'VND' OR amount % 1 = 0)))`, `currency char(3) NULL`, `buyer_display_ref text NULL` *(NULL mặc định theo O06)*, `content_sha256 char(64) NN`, `redacted_content_sha256 char(64) NULL`, `privacy_redaction_count int NN DEFAULT 0`, `privacy_redacted_at timestamptz NULL`, `redacted_deletion_ledger_ids uuid[] NN DEFAULT '{}'`, `pending_erasure_ledger_ids uuid[] NN DEFAULT '{}'`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, workspace_id, binding_id, source_object_id, content_sha256)` | `[MASTER]` `ENTITY-L2974` + `[PROPOSED (INV-27, ADR-004#L41, ADR-007)]`. Projection chỉ đọc (`P1`); buyer PII không bắt buộc; scrub đa chủ thể thay `buyer_display_ref` thành `REDACTED-SUBJECT-#<short_hash>` qua `privacy_erasure_system_role` giữ nguyên `content_sha256` gốc & số tiền, tính riêng `redacted_content_sha256`. |
+| 9 | `Partner_Report_Snapshots` | `ENTITY-L2978` | `Nhóm A` (`Content-Immutable / Scrubbable` theo `INV-27`, `12` cột chuẩn `ADR-004` gồm `branch_id`, `legal_entity_id`, `business_line_id` + `6-GUC FORCE RLS`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `profile_id uuid NN`, `profile_version int NN`, `report_revision int NN DEFAULT 1`, `selected_dataset_metric_manifest_json jsonb NN`, `summary_payload_json jsonb NN`, `caveat_notes text NULL`, `as_of timestamptz NN`, `cutoff timestamptz NN`, `timezone text NN`, `status text NN` (`DRAFT \| REVIEWED \| PUBLISHED \| SUPERSEDED \| WITHDRAWN`), `owner_id uuid NN`, `approved_by uuid NULL`, `approved_at timestamptz NULL`, `published_by uuid NULL`, `published_at timestamptz NULL`, `audience_grant_ref uuid NN`, `supersedes_id uuid NULL`, `content_sha256 char(64) NN`, `redacted_content_sha256 char(64) NULL`, `privacy_redaction_count int NN DEFAULT 0`, `privacy_redacted_at timestamptz NULL`, `redacted_deletion_ledger_ids uuid[] NN DEFAULT '{}'`, `pending_erasure_ledger_ids uuid[] NN DEFAULT '{}'`, `active_legal_hold_ids uuid[] NN DEFAULT '{}'`, `row_version bigint NN`, `updated_at timestamptz NN`, `updated_by uuid NN`, `archived_at timestamptz NULL`; `UNIQUE (tenant_id, workspace_id, id)`, composite `FK (tenant_id, workspace_id, supersedes_id) REFERENCES Partner_Report_Snapshots (tenant_id, workspace_id, id)` | `[MASTER]` `ENTITY-L2978` + `[PROPOSED (INV-27, MDQ-24, C21-P02)]`. Khóa cứng số liệu sau `PUBLISHED`; `privacy_erasure_system_role` trên `Lane 3` chỉ scrub PII trong `caveat_notes` và nhãn thuyết minh theo `redacted_deletion_ledger_ids[]`, giữ nguyên `100%` số tổng hợp & `content_sha256` gốc, tính riêng `redacted_content_sha256`. |
+| 10 | `Partner_Metric_Observations` | `ENTITY-L2970` | `Nhóm C` (`Append-Only Immutable Ledger`, `6-GUC FORCE RLS`, `REVOKE UPDATE, DELETE`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `dataset_version_id uuid NN`, `metric_definition_version uuid NN`, `grain text NN`, `dimension_hash text NN`, `dimensions_schema_json jsonb NN`, `period_start timestamptz NN`, `period_end timestamptz NN CHECK (period_end > period_start)`, `timezone text NN`, `time_basis text NN`, `status_basis text NN`, `currency char(3) NULL`, `value numeric(18,2) NULL CHECK (value IS NULL OR (isfinite(value) AND (currency <> 'VND' OR value % 1 = 0)))`, `missing_reason text NULL CHECK (value IS NOT NULL OR missing_reason IS NOT NULL)`, `provenance text NN` (`API_OBSERVED \| FILE_IMPORTED \| PARTNER_REPORTED`), `verification text NN` (`UNVERIFIED \| RECONCILED \| DISPUTED`), `evidence_ref uuid NULL`, `supersedes_id uuid NULL`, `created_at timestamptz NN`, `created_by uuid NN`, `occurred_at timestamptz NN`, `received_at timestamptz NN`, `correlation_id uuid NN`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE NULLS NOT DISTINCT (tenant_id, workspace_id, dataset_version_id, metric_definition_version, dimension_hash, period_start, period_end, time_basis, status_basis, currency)` | `[MASTER]` `ENTITY-L2970` + `[PROPOSED (ADR-004#L36)]`. `Redact-Before-Insert` cấm PII trong `dimensions_schema_json`; bất biến chỉ-thêm, sửa sai ghi bản ghi bù trừ gắn `supersedes_id`; `NULL != 0`. |
+| 11 | `Partner_Import_Row_Errors` | `ENTITY-L2972` | `Nhóm C` (`Append-Only Immutable Ledger`, `6-GUC FORCE RLS`, `REVOKE UPDATE, DELETE`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `batch_id uuid NN`, `row_number int NN CHECK (row_number >= 1)`, `field_name text NN`, `error_code text NN`, `redacted_reason text NN`, `row_key_hash char(64) NULL`, `created_at timestamptz NN`, `created_by uuid NN`, `occurred_at timestamptz NN`, `received_at timestamptz NN`, `correlation_id uuid NN`; `UNIQUE (tenant_id, workspace_id, id)`, `UNIQUE (tenant_id, workspace_id, batch_id, row_number, field_name, error_code)`, composite `FK (tenant_id, workspace_id, batch_id) REFERENCES Partner_Import_Batches (tenant_id, workspace_id, id)` | `[MASTER]` `ENTITY-L2972` + `[PROPOSED (ADR-004#L36)]`. `Redact-Before-Insert` tuyệt đối không lưu full raw PII dòng lỗi; tách chính sách retention stage ngắn hạn trên `M20`. |
+| 12 | `Partner_Attribution_Links` | `ENTITY-L2977` | `Nhóm C` (`Append-Only Immutable Ledger`, `6-GUC FORCE RLS`, `REVOKE UPDATE, DELETE`) | `id uuid PK`, `tenant_id uuid NN`, `workspace_id uuid NN`, `branch_id uuid NULL`, `legal_entity_id uuid NULL`, `business_line_id uuid NULL`, `dataset_version_id uuid NN`, `order_outcome_ref uuid NN`, `campaign_ref uuid NULL` *(NULL bắt buộc khi `UNKNOWN`)*, `evidence_ref uuid NULL`, `model_code text NN`, `window_days int NN`, `model_version text NN`, `attribution_class text NN` (`CONFIRMED \| INFERRED \| UNKNOWN`), `credit numeric(7,4) NN CHECK (isfinite(credit) AND credit >= 0 AND credit <= 1)`, `supersedes_id uuid NULL`, `created_at timestamptz NN`, `created_by uuid NN`, `occurred_at timestamptz NN`, `received_at timestamptz NN`, `correlation_id uuid NN`; `UNIQUE (tenant_id, workspace_id, id)`, composite `FK (tenant_id, workspace_id, dataset_version_id) REFERENCES Partner_Dataset_Versions (tenant_id, workspace_id, id)` | `[MASTER]` `ENTITY-L2977` + `[PROPOSED (ADR-004#L36)]`. `Redact-Before-Insert`; bảo toàn `SUM(credit) <= 1.0000` trên `(order_outcome_ref, model_version)` bằng khóa giao dịch; cấm FK vượt workspace. |
+
+### 4.3. Danh mục Tham số Mở & Chính sách (`7` Trường Phân loại Khớp `GAPS.md`)
+
+Mọi tham số mở của `M21` (`P-O01..08`) và các GAP liên miền (`GAP-M19-10`, `GAP-M08-03`, `GAP-M14-02`, `GAP-M17-03`, `GAP-M18-01`, `GAP-M20-05`) tuân thủ kỷ luật Fail-Closed `INV-14`, đồng bộ `1:1` với [GAPS.md](../../03-planning/GAPS.md) và tuyệt đối không tự bịa số liệu kinh doanh:
+
+| ID GAP | Tham số / Chính sách Mở | Chặn thiết kế? | Chặn triển khai? | Chặn kích hoạt? | Phạm vi bị chặn | Hành vi khi thiếu cấu hình (`Fail-Closed` / `Safe Default`) | Người quyết định | Điều kiện đóng |
+|---|---|---|---|---|---|---|---|---|
+| `[OPEN-GAP: P-O01]` | Chuẩn hóa số lead B2C và sản lượng `2.000–5.000` đơn/tháng (tổng hay mỗi đối tác, số shop, tải đỉnh `Master A.8#L4244`) | Không | Có *(sizing tải chính thức `SL08`; dùng profile PoC tạm `<= 5.000` đơn/tháng `ADR-010`)* | Có *(cam kết sizing/SLA production)* | Cam kết tải đỉnh QPS, dung lượng lưu trữ dài hạn và SLA Go-Live `SL08` | Giữ giả định thiết kế tạm `2.000–5.000` đơn/tháng (`~67–167` đơn/ngày) chỉ để đo PoC; không forecast conversion/QPS hoặc cam kết sizing production | `BA + Chủ dự án` | Chủ dự án xác nhận số liệu lead B2C và số đơn/shop thực tế bằng văn bản |
+| `[OPEN-GAP: P-O02]` | Người có thẩm quyền chia sẻ/xác nhận phía đối tác, phạm vi shop/field và thời hạn hiệu lực (`Master A.8#L4245`) | Không | Không | Có *(kích hoạt `SUMMARY/FILE/API_READ` live)* | Kích hoạt `Partner_Data_Profiles` chế độ có nhận dữ liệu đối tác | `Fail-Closed`: giữ hồ sơ ở `DRAFT` hoặc chỉ cho phép kích hoạt chế độ `NONE`; chặn mọi intake live trái quyền | `AM + Data Owner` | Xác định danh sách người có thẩm quyền ký/xác nhận và phạm vi shop/field từng đối tác |
+| `[OPEN-GAP: P-O03]` | Sản phẩm Pancake/POS/CRM thực tế, tài khoản app, scopes và nguồn khả dụng từng kênh (`Master A.8#L4246`) | Không | Có *(adapter `API_READ` `M21-F06`)* | Có *(bật `ENABLE_M21_API_READ_P1`)* | Đồng bộ tự động `API_READ` (`M21-F06`) và webhook/poll POS | `Fail-Closed`: khóa cứng `ENABLE_M21_API_READ_P1 = OFF` (`422 CAPABILITY_DISABLED`); vận hành lõi `NONE/SUMMARY/FILE` độc lập | `Integration Owner` | Hoàn tất PoC tài khoản thật Pancake/POS xác minh app, scopes `READ_ONLY` và webhook/poll |
+| `[OPEN-GAP: P-O04]` | Từ điển chỉ số, cơ sở tính thuế/ship/hoàn/hủy, đơn vị tiền tệ, cutoff và ngưỡng tolerance đối soát (`Master A.8#L4247`) | Không | Không *(dùng schema động `M18.KPI_Definitions`)* | Có *(xuất bản kết quả tính & tự khớp đối soát)* | Phát hành chỉ số tính toán `SUMMARY/FILE` và tự phân loại khớp đối soát `M21-F08` | `Fail-Closed`: không xuất bản kết quả cho metric/dataset chưa cấu hình `ACTIVE`; giữ đối soát ở `REVIEW_REQUIRED` không tự chấp nhận; vẫn báo `Unavailable` và tiến độ công việc | `Analytics + Client` | Phê duyệt bộ `KPI_Definitions` & `tolerance_policy_version = ACTIVE` trong `M18`/`M23` |
+| `[OPEN-GAP: P-O05]` | Template/schema/mapping tệp CSV/XLSX, thứ tự `source_precedence` và quy tắc crosswalk đơn hàng (`Master A.8#L4248`) | Không | Có *(parser template cụ thể `M21-F05`)* | Có *(commit `FILE` live & ghép đa nguồn)* | Commit tệp `FILE` live (`M21-F05`) và chọn nguồn ưu tiên giữa các nguồn trùng lặp (`M21-F08`) | `Fail-Closed`: chỉ cho phép quarantine/dry-run, chặn commit nguồn chưa có `mapping_version` duyệt và tuyệt đối không sum dữ liệu chồng lấn | `Data Steward` | Ban hành và duyệt `template_version`, `mapping_version`, `source_precedence_policy_ref` & crosswalk |
+| `[OPEN-GAP: P-O06]` | Chính sách retention theo từng loại dữ liệu (`raw/staged/aggregate/report/audit`), chứng cứ, `Legal_Hold`, audience và download (`Master A.8#L4249`) | Không | Có *(chính sách retention & DPA theo đối tác)* | Có *(thu nhận live & bật auto-purge `M21-F13`)* | Nhận dữ liệu live từng nhóm và chạy job purge tự động trên `M21-F13` | `Fail-Closed`: chưa thu loại dữ liệu live chưa có retention policy `ACTIVE` trên `M20` và tắt auto-purge; vẫn dùng fixture synthetic không PII để kiểm thử | `Privacy Owner + Owner` | Ban hành `M20.Retention_Policies = ACTIVE` phân loại đủ `5` nhóm dữ liệu `M21` và quy chuẩn audience |
+| `[OPEN-GAP: P-O07]` | Lịch độ tươi theo nguồn, người nhận cảnh báo, chỉ tiêu tải đo, ngân sách và nhân sự vận hành (`Master A.8#L4250`) | Không | Không | Có *(bật cảnh báo SLA độ tươi & cam kết Go-Live)* | Cảnh báo breach độ tươi tự động (`P-NFR05`) và lịch Go-Live `SL08` | `Fail-Closed`: không gắn nhãn `real-time`/`healthy` khi thiếu lịch cấu hình, không cam kết capacity/deadline chưa đo thực tế | `Ops + Chủ dự án` | Chốt lịch đồng bộ, danh sách người nhận alert/runbook, kết quả đo tải và nhân sự phụ trách |
+| `[OPEN-GAP: P-O08]` | Bộ quy tắc ngoại lệ, ngưỡng mở task `M16`, chủ sở hữu/tiêu chí đóng và việc dùng kết quả đối tác trong tính phí/hoa hồng nếu có (`Master A.8#L4251`) | Không | Không | Có *(bật auto-create task `M21-F12` & liên kết phí/hoa hồng)* | Tự động sinh `Partner_Exception_Cases` -> Task `M16` và tính phí/commission từ outcome đối tác | `Fail-Closed`: giữ tắt tự động sinh task (`ENABLE_M21_EXCEPTION_TASK_P0 = OFF` hoặc chỉ tạo thủ công có xác nhận AM) và tuyệt đối không dùng outcome đối tác chưa duyệt vào hoa hồng `M10`/hóa đơn `M09` | `Service Owner + Finance` | Ban hành bảng rule ngoại lệ `ACTIVE` kèm owner/tiêu chí đóng và quyết định phạm vi hợp đồng tài chính |
+| `[OPEN-GAP: GAP-M19-10]` | Danh mục & hợp đồng kết nối phi nhắn tin chưa chốt nhà cung cấp (`PARTNER_POS_READ` / `PANCAKE`) | Không | Có *(adapter cụ thể)* | Có *(kích hoạt live `API_READ`)* | Kích hoạt `M19.Channel_Connections` loại `PARTNER_POS_READ` (`M21-F06`) | `Fail-Closed`: tắt mặc định `PARTNER_POS_READ` (`PANCAKE`) cho tới khi chốt vendor (`O04`), `dpa_data_mode` (`O06`), `M20.Processing_Records = ACTIVE` và PoC | `Owner / CEO + Tech Lead` | Chọn vendor, duyệt DPA `O06` và đạt nghiệm thu PoC `M19` |
+| `[OPEN-GAP: GAP-M08-03]` (`[OPEN-GAP: GAP-M14-02]`) | Chế độ dữ liệu `CLIENT` workspace (`O06 = AGGREGATE_ONLY` vs `SCOPED_PII_WITH_DPA`) và mẫu biên bản DPA | Không | Có *(nếu mở PII buyer trên Portal/Drill-down)* | Có *(hiển thị buyer PII)* | Hiển thị chi tiết PII người mua đối tác trên `M21-F11` và `/portal/*` | `Fail-Closed`: khóa cứng `O06 = AGGREGATE_ONLY`, cắt `100%` buyer PII mặc định trên Portal và `Order Drill-down` | `Owner / CEO + Privacy Owner + Legal` | Pháp chế & `Privacy Owner` chốt chế độ `O06`, ký mẫu DPA và kích hoạt `M20.Processing_Records = ACTIVE` |
+| `[OPEN-GAP: GAP-M17-03]` (`[OPEN-GAP: GAP-M18-01]`) | Công thức trọng số `4` chiều cho điểm sức khỏe tổng hợp `composite_health_score` trên `M17`/`M18` | Không | Không *(với Vector `4` chiều độc lập)* | Có *(điểm gộp `0..100`)* | Điểm gộp sức khỏe tổng hợp Account/Campaign có tiêu thụ chiều `M21` | `Fail-Closed`: giữ `composite_health_score = NULL`, công nhận `M21 = NONE` là `NOT_APPLICABLE_PARTNER_NONE` (`INV-17`) không phạt điểm oan | `CX Lead + CMO + CFO` | Chốt trọng số `4` chiều đồng bộ giữa `M17` và `M18` trên `M23.Policy_Versions = ACTIVE` |
+| `[OPEN-GAP: GAP-M20-05]` | Quy chuẩn chứng từ gỡ chặn endpoint suppression (`M20-F03`) | Không | Không | Có *(gỡ suppression endpoint)* | Đồng bộ trạng thái suppression nhận từ `M20.EndpointSuppressed` | `Fail-Closed`: giữ trạng thái suppressed cho mọi endpoint liên quan, cấm `M21`/Marketing tự gỡ chặn khi thiếu chứng từ hợp lệ tại `M20` | `Privacy Owner` | `Privacy Owner` ban hành checklist chứng từ hợp lệ cho `RELEASED_BY_VERIFIED_PROOF` |
+
+### 4.4. Giao diện API (`/v1/partner-*`), Error Envelope & Public Contracts (`C21`, `C14..C24`)
+
+- **Public Contracts liên kết 2 chiều:**
+  - Producer: [C21 — M21-PARTNER-RESULTS-EVENTS.md](../contracts/M21-PARTNER-RESULTS-EVENTS.md) (`C21-P01 QueryAuthorizedPartnerCoverageAndMode`, `C21-P02 ListAndTransferOpenPartnerOwnership`, `5` sự kiện `M21.*`, `20` sự kiện tiêu thụ).
+  - Dependencies: [C14](../contracts/M14-PRINCIPAL-ACCESS-DECISION.md) (`6-GUC`, `EvaluateAccessDecision`, `CompileScopeFilter`, `M14-F06` Offboarding), [C16](../contracts/M16-TASK-CORE-COMMANDS.md) (`CreateTaskByBusinessKey` + `sanitized_approval_ref`), [C17](../contracts/M17-MEDIA-FUNDING-EVENTS.md) (`C17-P05` `NOT_APPLICABLE_PARTNER_NONE`), [C18](../contracts/M18-METRIC-FACTS-EXPORT.md) (`C18-P01`, `C18-P03`, `C18-P04`), [C19](../contracts/M19-DURABLE-INGEST-OUTBOX.md) (`READ_ONLY_PARTNER_SYNC` `422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN`, `INV-26` `lease_token` CAS `3` pha + Reaper `8` nhánh), [C20](../contracts/M20-SUPPRESSION-PRIVACY-GATE.md) (`C20-P02` `M21_PARTNER_SYNC`, `SEC03`, `INV-27`), [C23](../contracts/M23-PLATFORM-GOVERNANCE-OUTBOX.md) (`M23-F04`, `M23-F07`, `M23-F09`, `M23-F12`), [C24](../contracts/M24-PRODUCTIVITY-CACHE-QUEUE.md) (`M24-F05`, `M24-F06`, `M24-F07` `worker_lane3_pool`, `M24-F08`).
+- **Chuẩn Error Envelope & Controls Kỹ thuật (`ADR-005`, `ADR-006`, `ADR-007`, `ADR-010`):**
+  - Mọi phản hồi lỗi dùng cấu trúc thống nhất `{code, message, field_errors, correlation_id}`, cấm lộ raw SQL hay tài nguyên ngoài scope (`404 RESOURCE_NOT_FOUND_OR_DENIED` Non-Disclosure, `403 PARTNER_SCOPE_FORBIDDEN`, `409 STALE_ROW_VERSION` / `IDEMPOTENCY_PAYLOAD_CONFLICT`, `422` validation/policy/read-only guard, `429` rate limit, `503 MAINTENANCE_COMPLIANCE_LOCK_ACTIVE`).
+  - `ADR-005` (`INV-21`, `INV-26`): Khóa adapter `READ_ONLY_PARTNER_SYNC` trả `422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN` cho mọi HTTP write; worker nhả DB lock áp `lease_token` CAS `3` pha và `8-Branch Reaper`.
+  - `ADR-006` (`SEC03`, `C20-P02`): Mọi lượt tải tệp import/export đi qua `SEC03 Download Gateway` kiểm `scan_status == 'CLEAN'` + live ACL + `Deletion_Ledger` + `active_legal_hold_ids[]` + watermark; kết nối đối tác ngoài bắt buộc qua `C20-P02` với `feature_code = 'M21_PARTNER_SYNC'`.
+  - `ADR-007` (`INV-27`): Danh tính chủ thể đã xóa hoặc nằm trong phạm vi che trên báo cáo/projection thay bằng `REDACTED-SUBJECT-#<short_hash>`; áp `DR Startup Fence` `5` bước sau PITR/restore.
+  - `ADR-010`: Mọi truy vấn chạy trong `ScopedDbTransactionRunner` (`6-GUC SET LOCAL`, `NOSUPERUSER NOBYPASSRLS`), tác vụ nặng chạy trên `worker_lane3_pool` (`max = 6`), giả định baseline `<= 5.000` đơn/tháng (`P-O01`), tiền tệ `numeric(18,2)` kèm `CHECK` finite & `VND % 1 = 0`.
+- **Danh mục đầy đủ `19` API Endpoints Master (`/v1/partner-*`, `CONTRACT-L2991..L3009`) + `1` Companion Endpoint `C21-P02` (`[PROPOSED]`, tổng `20` endpoints):**
+
+| Mã `CONTRACT` | Endpoint (`/v1/partner-*`) | Actor & Quyền (`M14`) | Đầu vào chính | Đầu ra / Trạng thái | Mã lỗi & Non-Disclosure | Idempotency & Concurrency |
+|---|---|---|---|---|---|---|
+| `CONTRACT-L2991` | `POST /v1/partner-data-profiles` | `AM / Account Owner` (`GUARDED_EXECUTION`) | `account_id`, `client_workspace_id`, `mode`, `scope`, `policy_version`, `owner_id` | `201 Created` (`DRAFT`); `NONE` không yêu cầu credential | `403 PARTNER_SCOPE_FORBIDDEN`, `404`, `422` | `idempotency_key` + `request_hash`, chống overlap |
+| `CONTRACT-L2992` | `POST /v1/partner-data-profiles/{id}/activate` | `Data Owner / Approver` (`GUARDED_EXECUTION`, `M23-F04`) | `expected_row_version`, `purpose_ref`, `effective_from/to` | `200 OK` (`ACTIVE`) hoặc `422` thiếu cấu hình (`API_READ` thêm verified capability) | `403`, `404`, `409 STALE_ROW_VERSION`, `422` | `expected_row_version` CAS + `idempotency_key` |
+| `CONTRACT-L2993` | `POST /v1/partner-data-profiles/{id}/change-mode` | `Data Owner` (`GUARDED_EXECUTION`) | `proposed_mode`, `source_precedence_impact`, `reason`, `expected_row_version` | `200 OK` (version mới) hoặc `202 Accepted`; không đổi lịch sử/report cũ | `403`, `404`, `409`, `422` | `expected_row_version` CAS + `idempotency_key` |
+| `CONTRACT-L2994` | `POST /v1/partner-data-profiles/{id}/revoke` | `Privacy / Data Owner` (`GUARDED_EXECUTION`) | `reason`, `effective_at`, `expected_row_version` | `200 OK` / `202 Accepted`; thu hồi hiệu lực lập tức không chờ purge | `403`, `404`, `409`, `503` | `expected_row_version` CAS + outbox `M21.PartnerSharingRevoked` |
+| `CONTRACT-L2995` | `GET /v1/partner-data-profiles/{id}/availability` | `AM`, `Analytics`, `PORTAL_CLIENT`, `M15/17/18/08` (`INTERACTIVE_READ`, `C21-P01`) | `period_start/end`, `metric_codes?`, `expected_permission_version` | `200 OK` (`mode/coverage/freshness/reasons`); `NONE` không báo lỗi connector | `401`, `404 RESOURCE_NOT_FOUND_OR_DENIED`, `422` | Cache `M24-F06` theo `permission_version` (`INV-25`) |
+| `CONTRACT-L2996` | `POST /v1/partner-observations` | `Partner Reporter (PORTAL_CLIENT)` / `AM` (`GUARDED_EXECUTION`) | `metric/version`, `dimensions`, `period`, `basis`, `value?`, `missing_reason?`, `evidence_ref?` | `201 Created` (`Nhóm C` staged observation) | `403`, `404`, `409`, `422 METRIC_BASIS_MISMATCH` | `idempotency_key` + `UNIQUE` observation grain |
+| `CONTRACT-L2997` | `POST /v1/partner-observations/{id}/confirm` | `Partner Approver` (`GUARDED_EXECUTION`) | `exact_version/hash`, `attestor_authority`, `reason`, `evidence_ref` | `200 OK` (`PARTNER_REPORTED` confirmed; chưa tự `RECONCILED`) | `403`, `404`, `409`, `422` | `idempotency_key` + exact hash check |
+| `CONTRACT-L2998` | `POST /v1/partner-imports` | `Analyst / Importer` (`GUARDED_EXECUTION`) | `file_asset_id`, `file_sha256`, `template/mapping/schema versions`, `source_binding_id`, `expected_coverage` | `202 Accepted` (`STAGED` batch + status URL; chưa publish) | `403`, `404`, `409`, `422 FILE_UNSUPPORTED` | `operation_key` + `operation_hash` (`P-T13`) |
+| `CONTRACT-L2999` | `GET /v1/partner-imports/{id}` | `Analyst / Reviewer` (`INTERACTIVE_READ`) | `batch_id`, `cursor?` | `200 OK` (counts, redacted row errors preview, dataset chưa active) | `401`, `404` | Read-only scoped cursor |
+| `CONTRACT-L3000` | `POST /v1/partner-imports/{id}/commit` | `Dataset Reviewer` (`GUARDED_EXECUTION`) | `batch_id`, `file_sha256`, `expected_row_version`, `explicit_partial_acceptance?` | `200 OK` / `202 Accepted`; atomic dataset publication | `403`, `404`, `409`, `422`, `503` | `expected_row_version` CAS + `lease_token` (`INV-26`) |
+| `CONTRACT-L3001` | `POST /v1/partner-source-bindings/{id}/sync` | `Integration Operator` (`GUARDED_EXECUTION`, `P1`) | `range_from/to`, `checkpoint_cursor?`, verified `API_READ` | `202 Accepted` (job sync `Lane 3`, range cap) | `403`, `404`, `422 CAPABILITY_DISABLED`, `422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN`, `429` | `lease_token` CAS (`INV-26`) + `C19` |
+| `CONTRACT-L3002` | `POST /v1/partner-reconciliation-cases` | `Analyst` (`GUARDED_EXECUTION`) | `left_dataset_id`, `right_dataset_id`, `metric_basis_grain_key` | `201 Created` (`OPEN` / `REVIEW_REQUIRED`; không auto tolerance) | `403`, `404`, `409`, `422 RECONCILIATION_INCOMPATIBLE` | `idempotency_key` + `request_hash` |
+| `CONTRACT-L3003` | `POST /v1/partner-reconciliation-cases/{id}/decisions` | `Dataset Reviewer` (`GUARDED_EXECUTION`) | `expected_row_version`, `decision`, `decision_reason`, `evidence_ref` | `200 OK` (`RESOLVED \| DISPUTED`); không sửa nguồn gốc | `403`, `404`, `409 STALE_ROW_VERSION`, `422` | `expected_row_version` CAS (`P-T25`) |
+| `CONTRACT-L3004` | `GET /v1/partner-results` | `AM`, `Analytics`, `PORTAL_CLIENT` (`INTERACTIVE_READ`) | `profile_id`, `shop_id?`, `period`, `metric_codes`, `dataset_version_id?` | `200 OK` (values + metadata; `NULL` có reason; đúng `1` nguồn hiệu lực `INV-20`) | `401`, `404`, `422` | Cache `M24-F06` theo `permission_version` (`INV-25`) |
+| `CONTRACT-L3005` | `GET /v1/partner-order-snapshots` | `Order-Detail Granted Role` (`INTERACTIVE_READ`, `P1`) | `profile_id`, `binding_id`, `cursor`, `page_size` | `200 OK` (read-only projection, không buyer PII mặc định) | `401`, `403`, `404`, `422 CAPABILITY_DISABLED` (`P-T31`) | Cursor ổn định, `BOPLA` cắt PII |
+| `CONTRACT-L3006` | `POST /v1/partner-reports` | `AM / Analytics` (`GUARDED_EXECUTION`) | `profile_id`, `selected_dataset_manifest`, `metric_versions`, `audience_grant_ref`, `as_of`, `cutoff` | `201 Created` (`DRAFT` frozen manifest + `content_sha256`) | `403`, `404`, `409`, `422` | `idempotency_key` + `request_hash` |
+| `CONTRACT-L3007` | `POST /v1/partner-reports/{id}/publish` | `Report Approver` (`GUARDED_EXECUTION`) | `expected_row_version`, `content_sha256`, `audience_grant_ref`, `caveat_acceptance` | `200 OK` (`PUBLISHED`); không tạo invoice/paid Agency | `403`, `404`, `409 REPORT_VERSION_CONFLICT`, `422` | CAS `(expected_row_version, content_sha256)` + `M21.PartnerReportPublished` |
+| `CONTRACT-L3008` | `POST /v1/partner-reports/{id}/corrections` | `AM / Report Approver` (`GUARDED_EXECUTION`) | `supersedes_id`, `reason`, `selected_dataset_manifest`, `metric_versions` | `201 Created` (`report_revision + 1`; giữ bất biến bản cũ) | `403`, `404`, `409`, `422` | `idempotency_key` + `request_hash` |
+| `CONTRACT-L3009` | `POST /v1/partner-reports/{id}/exports` | `Authorized Exporter` (`GUARDED_EXECUTION`, `M23-F07`) | `export_format` (`PDF \| XLSX \| CSV`), `scope`, `expected_permission_version` | `202 Accepted` (job `M24-F08`, tải qua `SEC03`, CSV sanitized) | `403`, `404`, `409`, `422`, `503` | `idempotency_key` + recheck ACL tại `SEC03` (`P-T30`) |
+| `C21-P02` *(Companion `[PROPOSED — DEC-20261206-STEP21-CLARIFY-GATE]`)* | `POST /v1/partner-ownership:handover` | `M14-F06 SERVICE_PRINCIPAL` / `HR/Ops Admin` (`HANDOVER_EXECUTE`, `GUARDED_EXECUTION`) | `operation` (`LIST_OPEN_ITEMS \| TRANSFER_OWNERSHIP`), `handover_phase?`, `from/to_principal_id`, `target_items[]` (`expected_row_version`) | `200 OK` (`items[]`, `row_version`, `audit_log_ref_id?`, sạch buyer PII cho `4` loại thực thể mở) | `403 HANDOVER_AUTHORITY_DENIED`, `404`, `409 STALE_ROW_VERSION / IDEMPOTENCY_PAYLOAD_CONFLICT`, `422 INVALID_HANDOVER_RECIPIENT_SCOPE`, `503` | `expected_row_version` CAS khóa theo `(resource_type ASC, resource_id ASC)` + `idempotency_key` + `request_hash` (`P-T42`, `C21-CT05/06`) |
+
+### 4.5. Ma trận Phân quyền Nghiệp vụ & Che Trường Nhạy cảm (`Role × Action × Scope × Field Masking`)
+
+Khóa chặt quy tắc tách năng lực `create / stage / commit / publish / export / see-order-detail / manage-credential` (`Master 6.7#L3239`) và áp `BOPLA` cắt trường ở tầng Server DTO (`UX-IA-DESIGN-SYSTEM.md#L86`):
+
+| Vai trò Nghiệp vụ | Hành động Được phép | Phạm vi Dữ liệu (`Scope`) | Trường che / Masking & Non-Disclosure | Điều kiện Duyệt kép / Ngoại lệ (`M23`) |
+|---|---|---|---|---|
+| `AM / Account Owner` (`AGENCY`) | Tạo nháp `Partner_Data_Profiles`, xem `Data Availability`, xem summary/report đã cấp grant, lập nháp report, đề nghị bổ sung data, mở ngoại lệ `M21-F12` | `Assigned AGENCY Accounts + Published CLIENT Summary Bridge` | **Che `100%` raw `Partner_Order_Snapshots`, buyer PII (`phone/address`), token/credential `M19` và tài chính Agency ngoài quyền**; truy cập khách hàng không được phân công trả `404 RESOURCE_NOT_FOUND_OR_DENIED` | Cấm tự xác nhận số liệu thay đối tác; ở `TEAM` cần `Data Owner` duyệt kích hoạt hồ sơ (`M23-F04`) |
+| `Analytics / Importer` (`AGENCY`) | Tải tệp `FILE`, xem preview lỗi `Partner_Import_Row_Errors`, chạy đối soát `M21-F08`, gắn `Attribution` `M21-F09`, lập nháp report | `Assigned CLIENT Workspaces (Import/Analytics Grant)` | Che toàn bộ buyer PII không cần thiết (dòng lỗi chỉ giữ `redacted_reason` và `row_key_hash`), che secret `M19` và lương/hoa hồng nội bộ | Không tự commit/publish mọi dataset ở chế độ `TEAM` (`Maker != Checker` qua `Dataset Reviewer`) |
+| `Dataset Reviewer / Data Steward` (`AGENCY`) | Quản lý `mapping_version`, `status_mapping_version`, xác minh crosswalk `Partner_Order_Identity_Links`, duyệt `/commit` import và chốt `Partner_Reconciliation_Cases` | `Assigned CLIENT Workspaces (Steward/Reviewer Grant)` | Che secret `M19`; không tự mở thêm shop/metric/field ngoài `Partner_Data_Profiles` đang `ACTIVE`; tài nguyên ngoài scope trả `404` | Bắt buộc `Maker != Checker` ở chế độ `TEAM` với lô do chính mình tải lên (`INV-22`); `SOLO_PILOT` gắn cờ `self_approved_in_pilot_mode = true` |
+| `Report Approver` (`AGENCY`) | Duyệt và phát hành `Partner_Report_Snapshots`, chấp thuận caveat `PARTIAL/STALE/DISPUTED`, duyệt phát hành bản `correction` | `Assigned Accounts / Reporting Scope` | Không biến `PARTNER_REPORTED` thành `RECONCILED` hay doanh thu Agency; không đọc raw PII nếu không có grant order-detail riêng | Duyệt xuất file nhạy cảm qua `M23-F07` bắt buộc `Maker != Checker` ở `TEAM` (`INV-22`, `INV-24`) |
+| `Partner Reporter / Approver` (`PORTAL_CLIENT`) | Nhập và xác nhận `SUMMARY` (`M21-F04`), tải lên tệp `FILE` trong phạm vi được phép, xem `Partner_Report_Snapshots (PUBLISHED)` được cấp cho đúng mình trên `/portal/*` | `Own CLIENT Workspace + Explicit Contract_Workspace_Grants` (`O06 = AGGREGATE_ONLY`) | **Cắt sạch `100%` chi phí nội bộ Agency, biên lợi nhuận, hoa hồng, ghi chú nội bộ, đối tác khác và đường dẫn `/app/*`, `M06`, `M22`, `M23` (trả cứng `404`)** | Mọi ghi từ `PORTAL_CLIENT` qua Write Port `SECURITY DEFINER` kiểm `actor_id == app.current_principal_id` (`ADR-002`) |
+| `Integration Operator` (`AGENCY`) | Xem `Connection Health`, kích hoạt `/sync` (`P1`), giám sát cursor/backlog/coverage gap và tạm dừng kết nối lỗi | `Assigned Connections & Source Bindings` | **Che `100%` secret/token plaintext, nội dung đơn hàng/buyer PII và chặn cứng mọi thao tác write ngược về POS (`422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN`)** | Kích hoạt `API_READ` bắt buộc hoàn tất PoC `P-O03` + `C20-P02` + `Data Owner` duyệt |
+| `Privacy / Data Owner` (`AGENCY`) | Duyệt `purpose/scope/effectivity`, thu hồi `revoke` tức thì, cấu hình retention/hold trên `M20`, xử lý xóa PII `INV-27` và bàn giao sở hữu | `Tenant / Governed CLIENT & AGENCY Scopes` | Không xóa dữ liệu đang có `active_legal_hold_ids[]`; mọi thao tác xem/chỉnh sửa ghi `M23.Audit_Logs` | Phê duyệt `sanitized_approval_ref` (`M23-F04`) và tuân thủ `DR Startup Fence` hậu khôi phục |
+| `Tech Admin / Service Principal` (`SYSTEM`) | `Tech Admin`: giám sát hạ tầng/queue `/ops/*` không đọc dữ liệu kinh doanh; `Service Principal`: thực thi job nền `Lane 3` đúng `profile/grant` hiện hành (`ADR-002`) | `Scoped System / Tenant-Workspace Fan-out` (cấm `BYPASSRLS`) | `Tech Admin` bị cấm đọc số liệu kinh doanh/PII đối tác (`SEC06`); `Service Principal` kiểm lại quyền hiện hành trước mỗi tác vụ, dừng ngay khi `REVOKED` (`BR-P03`) | Break-glass (`M23-F03`) TTL tối đa `240` phút, `Maker != Checker` ở `TEAM`, luôn ghi `M23.Audit_Logs` |
+
+---
+
+## 5. UI/operations
+
+- **Vị trí Điều hướng & `8` Màn hình Nghiệp vụ (`UX-IA-DESIGN-SYSTEM.md` & `Master 3.15.5`):**
+  - Shell `AGENCY Backoffice` (`/app/reports` — mục menu `#12 Báo cáo`, mở ở `SL08`): chứa các màn hình quản trị & vận hành `Partner Data Profile`, `Data Availability`, `Summary Entry`, `Import Wizard`, `Reconciliation`, `Client Performance`, `Report Review/Publish`, `Connection Health`.
+  - Shell `CLIENT Portal` (`/portal/*` — tab **`Kết quả Đối tác (M21)`**, mở từ `SL08`): chỉ hiển thị `Data Availability`, `Summary Entry` (khi mode cho phép), `Report Published` của đúng đối tác theo `O06 = AGGREGATE_ONLY`; mọi truy cập trái đường dẫn sang `M06`/`M22`/`M23` trả cứng `404`.
+  - Bảng kiểm định trường & thông báo người dùng (`Master 3.15.5#L1902-L1913`):
+
+| Màn hình | Trường & Hành động Chính | Validation & Thông báo Người dùng |
+|---|---|---|
+| `Partner Data Profile` | Account, `CLIENT` workspace, shop IDs/kênh, owner, mode, `effective_from/to`, purpose, allowed metrics/fields, recipients, review | Xác minh scope phía server; `effective_to > effective_from`; sai quyền trả `PARTNER_SCOPE_FORBIDDEN`; hết hạn trả `SHARING_EXPIRED`; `NONE` không yêu cầu token |
+| `Data Availability` | Mode, lần nhận mới nhất, kỳ đã phủ, kỳ còn thiếu, `provenance/verification/freshness` | Khi `NONE`/thiếu kỳ: `"Đối tác chưa cung cấp số liệu kỳ này"` (tách biệt hẳn `"Đang lỗi kết nối"`); tuyệt đối không hiển thị `0` |
+| `Summary Entry` | `metric/version`, shop/kênh, kỳ `[start, end)`, timezone, currency, value nullable, `missing_reason`, `evidence_ref` | Khớp schema/grain `M18.KPI_Definitions`; `value = NULL` bắt buộc có `missing_reason`; không trùng active observation; sai cơ sở trả `METRIC_BASIS_MISMATCH` |
+| `Import Wizard` | Template version, `file_sha256`, source shop, kỳ/cột/mapping, preview lỗi từng dòng, nút `Approve/Commit` | Chặn malware/macro/formula; chỉ mở định dạng đang bật (`CSV` P0, `XLSX` khi flag ON); trả `FILE_UNSUPPORTED`, `ROW_INVALID`, `DUPLICATE_SOURCE_KEY`; giữ batch không publish khi có lỗi |
+| `Reconciliation` | `left/right dataset_version`, common basis, delta tuyệt đối/tương đối, status, owner, quyết định/lý do | Cấm so khác currency/grain (`RECONCILIATION_INCOMPATIBLE`); thiếu tolerance policy hiện `"Cần duyệt tiêu chí đối soát"` (`REVIEW_REQUIRED`) |
+| `Client Performance` | `Data coverage`, `Orders by status`, `Gross/net outcome value`, `Cancel/return/refund rate`, `Attributable ROAS` vs `Blended Ratio`, `Exception age`, `Partner-reported vs Reconciled` (`Master 8.6`) | Áp ACL cả count & drill-down; thiếu dữ liệu hiện `"Chưa đủ dữ liệu để tính"`; dữ liệu cũ hiện rõ `source_as_of`; cấm gộp GMV đối tác vào doanh thu Agency hay chia `2.000–5.000` đơn cho Lead Agency |
+| `Report Review/Publish` | Bản preview đóng băng + `content_sha256`, audience, nhãn caveats, nút `Publish` & `Create Correction` | Kiểm `expected_row_version` và `audience_grant_ref` hiện hành; lệch phiên bản trả `REPORT_VERSION_CONFLICT`; khóa đổi nguồn sau khi approve |
+| `Connection Health` (`P1`) | `capability checked_at`, mapping, lỗi/backlog/cursor metadata, nút `Pause/Reconcile` | Cấm hiển thị secret plaintext; chỉ bật khi capability verified (`CONNECTOR_CAPABILITY_UNVERIFIED` khi chưa PoC) |
+
+  *(Giới hạn nhập liệu thiết kế đề xuất: display name `1..255` ký tự, `decision_reason` `1..1000` ký tự, `external_id <= 255` ký tự, `evidence_ref` kiểu UUID, `page_size` `1..100` mặc định `50`; tệp import kiểm thử tối đa `20 MiB / 50.000` dòng, vượt trần từ chối ngay không cắt bớt âm thầm.)*
+
+- **`4` Trạng thái Giao diện Bắt buộc (`Global UI State Contract` — `UX-IA-DESIGN-SYSTEM.md§3.2`):**
+  - `Empty`: Khi đối tác chọn `NONE`, chưa có dataset committed hoặc tham số chính sách đang `DRAFT` (`P-O02..08`), hiển thị khung rỗng có giải thích rõ mã lý do (`"Đối tác không chia sẻ số liệu (NONE — hợp lệ)"` hoặc `"[Chưa cấu hình chính sách — Fail-Closed]"` kèm mã `P-Oxx`), tuyệt đối không vẽ biểu đồ số `0`.
+  - `Loading`: Hiển thị khung xương (`skeleton`) kèm tiến độ xử lý lô import/export nền trên `Lane 3` và dấu thời gian `source_as_of` của dataset hiệu lực gần nhất trong `M24-F06`.
+  - `Error`: Mọi lỗi `409 STALE_ROW_VERSION`, `422` validation hay `503 MAINTENANCE_COMPLIANCE_LOCK_ACTIVE` bắt buộc **giữ nguyên `100%` dữ liệu `Draft`** người dùng đang nhập trên form (lý do đối soát, ghi chú caveat, cấu hình mapping) và hiển thị rõ nút tải lại phiên bản mới/hướng dẫn gỡ kẹt; lỗi `401` (DR rollback/revoke) cắt phiên và xóa trắng cache cục bộ.
+  - `Permission Denied (Non-Disclosure)`: Mọi truy cập trái scope, chéo đối tác hoặc từ `PORTAL_CLIENT` vào màn hình nội bộ trả `404 Không tìm thấy hoặc không có quyền truy cập` (ẩn hoàn toàn tên shop, số lượng bản ghi và nút chức năng có `Feature_Flag = OFF`).
+- **Kiểm toán Ma sát Nhập liệu & Chống quay về Excel (`Progressive Disclosure`):** `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` Để đội AM và Analyst không bỏ CRM quay ra tự ghép bảng Excel đối chiếu thủ công hàng tuần, `M21` áp dụng `3` cơ chế giảm ma sát `Progressive Disclosure`: (1) Ở màn hình tạo mới `Partner_Data_Profiles`, AM chỉ cần điền **`4` trường bắt buộc tối thiểu** (`Đối tác / CLIENT workspace`, `Chế độ chia sẻ`, `Ngày hiệu lực`, `Mục đích chuẩn`) — nếu chọn `NONE` thì hoàn tất ngay trong `1` màn hình không phải khai báo shop hay metric; các tùy chọn nâng cao (`source_precedence`, `crosswalk`, `custom mapping`) chỉ mở khi chọn `FILE`/`API_READ`; (2) Ở `Import Wizard`, hệ thống tự nhớ `mapping_version` gần nhất của từng `source_binding_id` để các kỳ tải tệp sau chỉ cần thả tệp CSV, xem nhanh bảng tổng kết lỗi đỏ/vàng (đã ẩn PII) và gửi duyệt trong `2` bước; (3) Trên màn hình `Reconciliation` và `Report Review`, cho phép bấm trực tiếp vào dòng chênh lệch để ghi `decision_reason` hoặc tạo `Partner_Exception_Cases` -> Task `M16` tại chỗ trong `1` lượt bấm, tự lưu nháp chống mất chữ khi gặp `409`.
+- **Danh mục Biểu mẫu, Chứng từ & Mẫu Tin nhắn Xuất bản (`Templates & Merge Variables`):** `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE; DEC-20261206-WAVE6-STEP21-GRILL-ME)]` `M21` liên kết trực tiếp `2` biểu mẫu nghiệp vụ nền ([PARTNER-DATA-PROFILE.md](../templates/PARTNER-DATA-PROFILE.md) cho phiếu cấu hình `Partner_Data_Profiles` và [PARTNER-REPORT.md](../templates/PARTNER-REPORT.md) cho bố cục báo cáo `NONE / SUMMARY / FILE / API_READ`) và chuẩn hóa `3` mẫu xuất bản đi qua chuỗi `M23-F07 -> M24-F08 -> SEC03` và `M24-F05`:
+  1. `TPL-M21-PARTNER-REPORT-PDF/XLSX` (Báo cáo Kết quả Dịch vụ Đối tác phát hành từ `Partner_Report_Snapshots`): Biến trộn gồm `{{partner_account_name}}`, `{{profile_mode_label}}`, `{{report_revision}}`, `{{period_range_label}}`, `{{as_of_cutoff_utc}}`, `{{timezone}}`, `{{provenance_badge}}`, `{{verification_badge}}`, `{{coverage_badge}}`, `{{freshness_badge}}`, `{{selected_dataset_manifest_table}}`, `{{caveat_notes}}`, `{{content_sha256_short}}`, `{{watermark_trace_id}}`.
+  2. `TPL-M21-IMPORT-ERROR-SUMMARY-CSV` (Bảng lỗi kiểm định lô `FILE` xuất cho Analyst/Steward từ `Partner_Import_Row_Errors`): Biến trộn gồm `{{batch_id}}`, `{{file_sha256}}`, `{{template_version}}`, `{{row_number}}`, `{{field_name}}`, `{{error_code}}`, `{{redacted_reason}}` (tuyệt đối không xuất dữ liệu thô PII của dòng lỗi; áp trung hòa công thức OWASP).
+  3. `TPL-M21-PARTNER-NOTICE` (Thông báo nội bộ / Portal qua `M24-F05` khi xuất bản báo cáo, thu hồi quyền hoặc mở ngoại lệ): Biến trộn gồm `{{recipient_display_name}}`, `{{event_action_label}}`, `{{profile_or_report_ref}}`, `{{period_range_label}}`, `{{sec03_or_app_deep_link}}` (**cấm nhúng số liệu doanh số nhạy cảm, buyer PII hay tệp đính kèm trực tiếp vào nội dung thông báo** theo `INV-02`, `BR-P17`).
+  - *Quy tắc xử lý biến `NULL`:* Mọi chỉ số có giá trị `NULL` (bao gồm trường hợp `NONE`, thiếu nguồn hoặc mẫu số `= 0`) bắt buộc render tường minh `"N/A (Unavailable)"` kèm cột mã lý do `unavailable_reason_code` — tuyệt đối không render `"0"`, `"0%"` hay `"Infinity"`; nếu `caveat_notes` là `NULL` thì hiển thị `"Không có lưu ý ngoại lệ bổ sung"`.
+- **Độ tươi Dữ liệu, Log, Alert, Runbook & Retention (`P-NFR01..08`):**
+  - Giả định tải tham chiếu tạm `2.000–5.000` đơn/tháng (`~67–167` đơn/ngày, `ADR-010`, `P-O01`) không dùng làm cam kết QPS hay SLO khi chưa đo thực tế; toàn bộ xử lý file/sync/export chạy trên `worker_lane3_pool` cô lập hoàn toàn khỏi hàng đợi Lead/Tiền/SLA (`Lane 1`).
+  - Telemetry chuẩn gồm `ingest_lag_seconds`, `coverage_gap_count`, `import_batch_failure_rate`, `open_reconciliation_disputes`, `stale_report_count`, `open_exception_case_age_hours`; mọi log ứng dụng chạy `Pino` PII/Secret Redactor (`ADR-010`) che sạch token, SĐT và raw order; mọi cảnh báo có owner & runbook riêng và tắt cảnh báo kết nối cho hồ sơ `NONE` (`P-NFR08`).
+  - Retention cho `5` nhóm (`raw`, `staged`, `aggregate`, `report`, `audit`) do `M20.Retention_Policies` điều phối (`P-O06`), tôn trọng `active_legal_hold_ids[]` và `INV-27`.
+
+---
+
+## 6. Migration và gate
+
+### 6.1. Chiến lược Migration, Backfill, Feature Flag Closure, `DR Startup Fence` & Chuyển đổi Dữ liệu Đang Chạy Sống
+
+- **Nâng cấp Kỹ thuật (`Expand -> Migrate -> Contract` `INV-15`) & Lộ trình `MVP Thin-Slice P0` (`SL08`):**
+  - Chỉ khởi tạo schema và FK phụ thuộc sau khi các nền tảng `M14`, `M18`, `M19`, `M20`, `M23`, `M24` đã sẵn sàng; toàn bộ `12` bảng vượt kiểm SQL Migration Policy Linter (`ENABLE + FORCE ROW LEVEL SECURITY`, `REVOKE UPDATE, DELETE` trên `3` bảng `Nhóm C`, `numeric(18,2)` finite `CHECK` theo `ADR-010`).
+  - Lộ trình bật cuốn chiếu theo đúng thứ tự giá trị rủi ro thấp -> cao (`Master 9.17#L3982`): (1) `1` đối tác `NONE` + `1` dataset `SUMMARY` có xác nhận (`ENABLE_M21_CORE_P0 = ON`); (2) `FILE (CSV)` có quét `ClamAV`, mapping, dry-run & duyệt commit (`ENABLE_M21_FILE_IMPORT_P0 = ON`, `ENABLE_M21_FILE_XLSX_P0 = OFF` tới khi pin parser); (3) Báo cáo snapshot, correction, ACL & export an toàn (`M23-F07 -> M24-F08 -> SEC03`); (4) Ngoại lệ có rule & owner (`ENABLE_M21_EXCEPTION_TASK_P0`); (5) **`P1` có điều kiện** — `API_READ` (`ENABLE_M21_API_READ_P1 = OFF` mặc định, chỉ mở từng tài khoản sau PoC `P-O03` / `GAP-M19-10`) và `Order Drill-down` (`ENABLE_M21_ORDER_DRILLDOWN_P1 = OFF` mặc định, chỉ mở sau chốt DPA `O06` / `GAP-M08-03`). Mọi cờ tắt áp **Feature Flag Closure** đồng nhất trên UI, API, worker và export (`422 CAPABILITY_DISABLED`, `BR-P20`).
+  - *Definition of Ready (DoR) & Definition of Done (DoD) `SL08`:* DoR yêu cầu chốt owner/recipient, mode/purpose/authority (`P-O02`), metric/basis/timezone/currency (`P-O04`), `source_precedence`/template (`P-O05`), retention (`P-O06`) và ma trận phân quyền — thiếu API `P-O03` chỉ chặn `API_READ`, không chặn lõi `NONE/SUMMARY/FILE`. DoD yêu cầu `100%` test áp dụng (`P-T01..42`) chạy đạt thật trên `@testcontainers/postgresql` + E2E (hiện `Not Run`), đối soát fixture chính xác, zero leak, diễn tập restore/runbook đạt và người dùng pilot hoàn thành báo cáo thể hiện trung thực uncertainty.
+- **Hàng rào Khôi phục Thảm họa `5` Bước (`DR Startup Fence` — `ADR-007`, `P-NFR07`, `CEO-U26`):**
+  1. **Bước 1:** Tự động bật `MAINTENANCE_COMPLIANCE_LOCK = true` ngay sau khi PITR/restore DB; mọi lệnh ghi/commit/sync/export/handover của `M21` trả cứng `503 MAINTENANCE_COMPLIANCE_LOCK_ACTIVE` (giữ nguyên `Draft` phía UI).
+  2. **Bước 2:** Đối soát sổ thu hồi quyền `M14` (`acl_epoch` jump + `Principal_Permission_Versions` + danh sách `Partner_Data_Profiles` đã `REVOKED`), vô hiệu hóa toàn bộ cache `M24-F06` và chặn mọi job đang tồn trong hàng đợi `Lane 3` mang grant/credential đã thu hồi (`BR-P19`).
+  3. **Bước 3:** Áp lại toàn bộ `M20.Deletion_Ledger` & `active_legal_hold_ids[]` (`M20.VerifyPostRestoreComplianceGate`), thực thi bù scrub `INV-27` trên `Partner_Dataset_Versions`, `Partner_Order_Snapshots`, `Partner_Report_Snapshots` và đối chiếu `content_sha256` / `redacted_content_sha256`.
+  4. **Bước 4:** Xác minh lại trạng thái `Feature Flag Closure` (`M23-F09`) và giữ khóa tắt mọi connector `API_READ` cho đến khi `Integration Operator` xác nhận an toàn chống tái fetch lặp.
+  5. **Bước 5:** Mở khóa `MAINTENANCE_COMPLIANCE_LOCK = false` sau khi `Ops + Privacy Owner` ký biên bản đối soát hậu DR.
+- **Quy tắc Chuyển đổi Dữ liệu Đang Chạy Sống (`In-flight Business Cutover & Legacy Cleansing`):** `[PROPOSED (DEC-20261206-STEP21-CLARIFY-GATE)]` Đối với các tệp báo cáo bán hàng Excel/CSV lịch sử và dữ liệu đối tác đang chạy dở trước ngày Go-Live `SL08`: (1) Nạp toàn bộ tệp lịch sử vào `Partner_Import_Batches` ở chế độ staging gắn cờ **`source_intake_mode = 'HISTORICAL_CUTOVER'`** và phân tách rõ mốc `source_as_of` vs `ingested_at`; (2) **Tắt hoàn toàn tự động kích hoạt task ngoại lệ `M21-F12` và chiến dịch live** trong suốt quá trình nạp dữ liệu lịch sử để tuyệt đối không gây bão task hay tính nhầm chuyển đổi live (`BR-P10`, `OC09`); (3) Chạy dry-run đối soát số dòng, tổng giá trị `Decimal`, mã đơn chưa có crosswalk (`PROPOSED` chờ Steward), lỗi dòng sạch PII và phạm vi grant trước khi commit; (4) Tại thời điểm cắt chuyển (`cutover_at`), đóng băng kỳ file lịch sử và chọn **duy nhất `1` nguồn hiệu lực cho mỗi phân vùng `(shop, period, grain)`** (`INV-20`), tuyệt đối không cộng chồng tệp lịch sử với luồng `API_READ` mới; khi cần quay lui về `FILE` hoặc `NONE` phải cập nhật tường minh `source_precedence_policy_ref`, giữ nguyên dữ liệu đã commit và đối soát trước khi mở lại luồng ghi (`Master 5.21#L3015-L3017`).
+
+### 6.2. Test Applicability Matrix (`10` Cột Chuẩn — Giữ `Not Run`)
+
+Toàn bộ `42` ca kiểm thử (`P-T01..P-T40` từ `Master 9.17#L3937-L3978` + `P-T41` cho `INV-27` Multi-Subject Scrub & `P-T42` cho `C21-P01/P02` Offboarding Handover tách `200 OK` vs `409 Conflict` theo `INV-28`) giữ trạng thái trung thực **`Not Run`** trong giai đoạn `Documentation-Only` (`INV-16`).
+
+| Mã Test | Severity | Capability / Priority | Applicability | Tiền điều kiện & Hành động | Kết quả mong đợi quan sát được | Fixture | Build | Actual | Status / Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| `P-T01` | `Critical` | `Core / P0` | `SL08 Core` | Đối tác chọn `partner_sharing_mode = NONE`, không cung cấp token `M19`; mở Lead, Hợp đồng `M08`, Task `M16`, Hóa đơn `M09` và gọi `C21-P01`. | Toàn bộ luồng Lead/Hợp đồng/Task/Thu phí công ty vận hành bình thường; `C21-P01` trả `200 OK`, `coverage_status = NOT_APPLICABLE_PARTNER_NONE`, outcome hiển thị `Unavailable` không phải `0` (`INV-17`). | `partner-results-fixture.json` (`NONE`) | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T02` | `Critical` | `Core / P0` | `SL08 Core` | User thuộc đối tác A gọi API/count/report/asset hoặc `C21-P01` truyền `profile_id` hoặc `shop_id` thuộc đối tác B. | Từ chối fail-closed `404 RESOURCE_NOT_FOUND_OR_DENIED`; `0` rò rỉ dữ liệu, bộ đếm, tên shop hay tệp qua response hoặc error envelope (`INV-01`, `P-NFR04`). | `Synthetic Multi-Client A/B` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T03` | `Critical` | `Core / P0` | `SL08 Core` | AM gửi `POST /v1/partner-data-profiles` hoặc `/activate` hoặc `/imports` với cặp `account_id` và `client_workspace_id` không có bridge hợp lệ trên `M14`/`M08`. | Trả `403 PARTNER_SCOPE_FORBIDDEN`; từ chối kích hoạt/import và tuyệt đối không tự khởi tạo `CLIENT` workspace mới (`BR-P02`). | `Synthetic Invalid Bridge` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T04` | `Critical` | `Core / P0` | `SL08 Core` | User không có `Data Owner` authority (hoặc Maker tự duyệt ở `TEAM` mode) gửi lệnh `/activate` hoặc mở trường PII người mua. | Trả `403 PARTNER_SCOPE_FORBIDDEN` / `403 SELF_APPROVAL_FORBIDDEN_IN_TEAM_MODE`; `revision` và grant cũ của `Partner_Data_Profiles` giữ nguyên vẹn (`INV-22`). | `Synthetic RBAC/SoD` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T05` | `Critical` | `Core & API / P0` | `SL08 Core & API` | Xếp hàng job import `FILE`, sync `API_READ` hoặc publish report, sau đó `Privacy/Data Owner` gọi `POST /revoke` trước khi job commit/fetch/publish. | Phát `M21.PartnerSharingRevoked`; worker kiểm lại quyền hiện hành, dừng/quarantine/cancel job (`CANCELED`); `0` truy cập hay commit mới trái quyền (`BR-P03`). | `Synthetic Revoke-In-Flight` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T06` | `Critical` | `Core & Detail / P0` | `SL08 Core & P1` | User chỉ được cấp grant xem `SUMMARY` hoặc `Partner_Report_Snapshots` gọi trực tiếp API đọc `Partner_Order_Snapshots` hoặc tải raw file import. | Trả `403/404` từ chối; không tự động cấp quyền đọc chi tiết đơn hàng/raw file dựa trên `account membership` (`BR-P02`, `INV-02`). | `Synthetic Scope Escalation` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T07` | `High` | `Core / P0` | `SL08 Core` | Truy vấn `/v1/partner-results` cho kỳ chưa có dữ liệu hoặc chỉ số tỷ lệ có mẫu số bằng `0` (ví dụ `ad_spend = 0`). | Trả `value = null` kèm `missing_reason` / `undefined`; tuyệt đối không hiển thị `0`, `0%`, `100%` hay `Infinity` (`BR-P04`, `INV-17`). | `partner-results-fixture.json` (`Zero-Denom`) | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T08` | `High` | `Summary / P0` | `SL08 Summary` | Gửi `POST /v1/partner-observations` với `period_end <= period_start`, sai `timezone`, lệch `currency` hoặc sai `time_basis`/`status_basis` so với `M18.KPI_Definitions`. | Từ chối `422 METRIC_BASIS_MISMATCH` kèm `field_errors`; không lưu observation và không gộp các metric khác basis (`BR-P05`). | `Synthetic Invalid Summary` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T09` | `High` | `Summary / P0` | `SL08 Summary` | `Partner Approver` xác nhận số liệu tự khai báo qua `POST /v1/partner-observations/{id}/confirm` kèm bằng chứng hợp lệ. | Trả `200 OK`, ghi bản ghi attestation bất biến với `provenance = PARTNER_REPORTED` (`partner-confirmed`), **chưa** tự chuyển thành `verification = RECONCILED` độc lập (`INV-19`). | `Synthetic Partner Confirm` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T10` | `High` | `Summary / P0` | `SL08 Summary` | Gửi yêu cầu đính chính số liệu cho observation đã confirm và đã được nhúng trong một bản `Partner_Report_Snapshots (PUBLISHED)`. | Sinh bản ghi `Partner_Metric_Observations` revision mới gắn `supersedes_id`; lịch sử cũ và bản report đã phát hành giữ nguyên vẹn không bị ghi đè (`BR-P07`). | `Synthetic Observation Correction` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T11` | `Critical` | `File / P0` | `SL08 File` | Tải tệp vượt `20 MiB`, định dạng chưa bật, chứa macro, zip bomb hoặc bị `ClamAV` phát hiện `INFECTED` qua `POST /v1/partner-imports`. | Từ chối/quarantine lô sang `REJECTED` trước khi parse (`422 FILE_UNSUPPORTED` / `ASSET_NOT_CLEAN`); không thực thi bất kỳ macro hay mã nào (`BR-P09`, `P-NFR06`). | `Synthetic Malicious/Oversized File` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T12` | `Critical` | `File / P0` | `SL08 File` | Tải tệp CSV hợp lệ về vỏ nhưng có các dòng chứa `NaN`, `Infinity`, currency lạ, `external_id` rỗng hoặc ngày không hợp lệ. | Ghi đầy đủ lỗi `(row_number, field_name, error_code, redacted_reason)` vào `Partner_Import_Row_Errors`; cấm âm thầm làm tròn hay bỏ qua dòng lỗi (`BR-P09`, `BR-P12`, `U18`). | `Synthetic Bad-Row CSV` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T13` | `Critical` | `File / P0` | `SL08 File` | Gửi lặp `10` lần cùng `POST /v1/partner-imports` & `/commit` với cùng `(operation_key, operation_hash)`, sau đó gửi thêm `1` lần cùng `operation_key` nhưng khác payload/hash. | `10` lần lặp đúng hash tạo đúng `1` `Partner_Dataset_Versions` đã commit (`200 OK` replay); yêu cầu cùng key khác payload trả cứng `409 IDEMPOTENCY_PAYLOAD_CONFLICT` (`P-NFR03`, `INV-28`). | `Synthetic Retry-10x Batch` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T14` | `High` | `Overlapping Sources / P0` | `SL08 File/API` | Cùng một đơn hàng xuất hiện qua cả Pancake và tệp báo cáo sàn nhưng chưa có `Partner_Order_Identity_Links (VERIFIED)`. | Không cộng gộp thành `2` đơn chắc chắn; giữ liên kết ở `PROPOSED` / đánh dấu `unresolved identity/conflict` chờ `Data Steward` xác minh (`BR-P08`). | `Synthetic Pancake+Marketplace Overlap` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T15` | `Critical` | `File / P0` | `SL08 File` | Tiêm lỗi crash worker `Lane 3` giữa pha validate chunk và pha commit `Partner_Dataset_Versions`, sau đó khởi động lại worker. | `0` công bố một phần (partial publication) vào báo cáo; worker mới lấy `lease_token` mới, resume từ checkpoint bền vững và chốt tổng số dòng/tiền chính xác (`BR-P09`, `INV-26`). | `Synthetic Worker-Crash Fault-Injection` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T16` | `Critical` | `API / P1` | `SL08 API_READ` | Cố kích hoạt `mode = API_READ` hoặc gọi `/sync` khi tài khoản/scopes Pancake chưa qua PoC (`P-O03`) hoặc cờ `ENABLE_M21_API_READ_P1 = OFF`. | Từ chối `422 CONNECTOR_CAPABILITY_UNVERIFIED` / `422 CAPABILITY_DISABLED`; không bật `API_READ`, trong khi chế độ `NONE/SUMMARY/FILE` vẫn vận hành bình thường (`BR-P20`). | `Synthetic Unverified API` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T17` | `Critical` | `API / P1` | `SL08 API_READ` | Cấu hình connection `READ_ONLY_PARTNER_SYNC` với token sandbox có quyền ghi rộng hơn, sau đó kích hoạt thử thao tác `create/refund/cancel/update` đơn về POS. | Bị chặn cứng tại lớp Adapter `M19` bằng mã `422 READ_ONLY_ADAPTER_WRITE_FORBIDDEN` (`0` HTTP write thoát ra ngoài) và ghi cảnh báo bảo mật (`BR-P18`, `INV-21`, `ADR-005`). | `Synthetic Read-Only Guard` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T18` | `Critical` | `API Event / P1` | `SL08 API_READ` | Gửi webhook trùng lặp `10` lần, gửi sự kiện cũ đến sau sự kiện mới (`out-of-order`), và gửi cùng `source_object_id` từ `2` shop khác nhau. | Khử trùng đúng namespace `provider/account/shop/object_type`; ordering guard `source_revision/source_updated_at` ngăn lùi trạng thái; `0` va chạm giữa `2` shop (`BR-P08`, `BR-P10`). | `Synthetic Out-of-Order Webhook` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T19` | `Critical` | `API Poll / P1` | `SL08 API_READ` | Poll tải thành công trang `2` từ API đối tác nhưng tiêm lỗi rollback DB khi commit, sau đó restart worker poll. | Checkpoint cursor giữ nguyên tại trang `1` (không vượt trang chưa ghi bền); lần chạy lại nạp đủ trang `2` không mất và không nhân bản bản ghi (`BR-P10`). | `Synthetic Poll-Commit Failure` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T20` | `High` | `API / P1` | `SL08 API_READ` | Giả lập API đối tác trả về `401 Unauthorized`, `429 Too Many Requests` hoặc timeout kéo dài. | Chuyển kết nối sang `REAUTHORIZATION_REQUIRED` / áp backoff; ghi `M19.SyncCoverageGapReported` & `freshness_status = STALE`; các module Lead/Tài chính công ty không bị ảnh hưởng (`P-NFR05`). | `Synthetic Provider 401/429/Outage` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T21` | `High` | `Order Detail / P0–P1` | `SL08 File/Order` | Nạp đồng thời đơn bán hàng (`SALES_ORDER`) và đơn hoàn hàng (`RETURN_ORDER`) có cùng mã trạng thái số (ví dụ `status = 3`), cùng một mã trạng thái lạ chưa map. | Ánh xạ tách bạch theo `(entity_type, status_mapping_version)` không lẫn enum; mã lạ đưa vào quarantine chờ `Data Steward` bổ sung (`BR-P11`). | `Synthetic Sales+Return Status` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T22` | `Critical` | `Order Detail / P0–P1` | `SL08 File/Order` | Nạp nhiều đơn hàng đối tác có cùng họ tên hoặc số điện thoại bị che (`090***123`). | Tuyệt đối không gộp thành một người mua duy nhất và không sinh `M01.Contacts` / `M02.Leads` giả cho Agency (`BR-P11`, `INV-18`). | `Synthetic Masked-Buyer Orders` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T23` | `Critical` | `Core / P0` | `SL08 Core` | Tồn tại đồng thời dataset `SUMMARY` và dataset `FILE`/`API_READ` phủ trùng toàn phần hoặc bán phần cùng `(shop, period, grain)`; gọi `/v1/partner-results` và `C21-P01`. | Chọn duy nhất `1` `effective_dataset_version_id` cho mỗi phân vùng theo `source_precedence_policy_ref`; tuyệt đối không cộng tổng hai nguồn (`BR-P06`, `INV-20`). | `partner-results-fixture.json` (`Overlap`) | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T24` | `High` | `Reconciliation / P0` | `SL08 Core` | Gọi `POST /v1/partner-reconciliation-cases` cho (a) hai dataset khác currency hoặc khác basis, và (b) hai dataset tương thích nhưng thiếu `tolerance_policy_version = ACTIVE`. | (a) Từ chối `422 RECONCILIATION_INCOMPATIBLE`; (b) Tạo case ở trạng thái `REVIEW_REQUIRED` (`201 Created`) và cấm tự động chấp nhận khớp (`BR-P13`). | `Synthetic Reconciliation Mismatch` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T25` | `Critical` | `Core / P0` | `SL08 Core` | Hai `Dataset Reviewer` đồng thời gửi lệnh `/commit` hoặc `POST /v1/partner-reconciliation-cases/{id}/decisions` cùng giá trị `expected_row_version`. | Đúng `1` giao dịch thành công (`200 OK`) tạo `1` hiệu ứng duy nhất; giao dịch thua cuộc nhận `409 STALE_ROW_VERSION` và UI bảo toàn `Draft` (`INV-09`, `INV-28`). | `Synthetic Concurrency CAS` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T26` | `High` | `Attribution / P0` | `SL08 Attribution` | Chạy `M21-F09` cho tập đơn hàng đối tác chỉ trùng ngày chạy quảng cáo hoặc cùng tên kênh chung nhưng không có bằng chứng liên kết chiến dịch. | Gán `attribution_class = UNKNOWN`, `campaign_ref = NULL`; tuyệt đối không quy toàn bộ doanh số shop là do chiến dịch tạo ra (`BR-P14`). | `Synthetic Unattributed Orders` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T27` | `Critical` | `Attribution / P0` | `SL08 Attribution` | Ghi nhận phân bổ `Partner_Attribution_Links` từ `2` chiến dịch cho cùng `1` đơn hàng có tổng `credit = 1.2 > 1.0`. | Giao dịch bị từ chối `422 ATTRIBUTION_CREDIT_SUM_EXCEEDED` (hoặc chuẩn hóa đúng công thức model đã duyệt để `SUM(credit) <= 1.0`); `0` double revenue (`BR-P14`). | `Synthetic Over-Credited Attribution` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T28` | `High` | `Reports / P0` | `SL08 Reports` | Tạo và phát hành `Partner_Report_Snapshots` khi dataset đang `PARTIAL`, `STALE` hoặc còn `DISPUTED`. | Từ chối publish nếu thiếu xác nhận `caveat_acceptance = true`; khi được duyệt rõ, báo cáo hiển thị trung thực nhãn `PARTIAL/STALE/DISPUTED` và cấm gắn nhãn `RECONCILED/COMPLETE` (`BR-P15`). | `Synthetic Partial/Stale Report` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T29` | `High` | `Reports / P0` | `SL08 Reports` | Sau khi `Partner_Report_Snapshots v1` đã `PUBLISHED`, commit thêm dataset mới từ `FILE`/`API_READ`, sau đó gọi `POST /corrections`. | Bản `v1` giữ bất biến `100%` `content_sha256`, giá trị và manifest cũ; bản `v2` được tạo rõ với `supersedes_id = v1` và chuyển `v1 -> SUPERSEDED` (`BR-P07`, `INV-19`, `MDQ-24`). | `Synthetic Late-Data Correction` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T30` | `Critical` | `Core / P0` | `SL08 Core` | Thu hồi quyền đọc báo cáo của user (hoặc đổi `permission_version`), sau đó user dùng lại URL tải export hoặc URL báo cáo cũ. | `SEC03 Download Gateway` và API trả `401/403/404` chặn mọi lượt tải mới tức thì; chính sách audience áp đồng nhất trên cả bộ đếm (`BR-P15`, `INV-24`). | `Synthetic Revoked Export Link` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T31` | `Critical` | `Core / P0–P1` | `SL08 Core & P1` | Giữ `ENABLE_M21_ORDER_DRILLDOWN_P1 = OFF` và gọi trực tiếp `GET /v1/partner-order-snapshots` hoặc xếp job xuất chi tiết đơn. | Trả cứng `422 CAPABILITY_DISABLED` (tắt đồng bộ cả tầng API/job, không chỉ ẩn nút UI) (`BR-P20`). | `Synthetic Flag-OFF Direct Call` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T32` | `High` | `Exceptions / P0` | `SL08 Exceptions` | Phát lặp `5` lần cùng một sự kiện bất thường ngoại lệ đối soát/coverage với cùng `(business_key, episode)`. | Khử trùng tạo đúng `1` `Partner_Exception_Cases` và gọi `C16.CreateTaskByBusinessKey` tạo đúng `1` task `M16` trong đúng scope (`BR-P16`). | `Synthetic Duplicate Exception` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T33` | `Critical` | `Exceptions / P0` | `SL08 Exceptions` | Tạo task ngoại lệ giao cho nhân sự không có grant đọc dữ liệu nguồn của đối tác: (a) chưa có `sanitized_approval_ref`, (b) đã có phê duyệt `M23-F04`. | (a) Từ chối `403` không phát snippet/PII nguồn; (b) tạo sanitized task sạch PII kèm `redacted_summary_sha256` đúng phê duyệt `M23-F04` (`BR-P17`, `C16`). | `Synthetic Sanitized Task Fallback` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T34` | `High` | `Exceptions / P0` | `SL08 Exceptions` | Chuyển task `M16` liên kết sang trạng thái `Done` (`M16.TaskCompleted`) khi `Partner_Reconciliation_Cases` / `Partner_Exception_Cases` chưa có bằng chứng xác minh. | `M21` chỉ cập nhật tham chiếu task và nhắc `owner_id`; trạng thái case/reconciliation **không** tự chuyển `RESOLVED` (`INV-05`, `BR-P17`). | `Synthetic Task-Done Non-Closure` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T35` | `Critical` | `Mode Change / P0` | `SL08 Core` | Chuyển hồ sơ theo chuỗi `API_READ -> FILE -> NONE` rồi thực hiện kích hoạt/kết nối lại. | Lịch sử dataset/report hợp pháp được bảo toàn; `source_precedence` không cộng trùng nguồn cũ/mới; tuyệt đối không tự hồi sinh grant/token cũ đã thu hồi (`BR-P19`). | `Synthetic Mode-Switch Chain` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T36` | `Critical` | `Core / P0` | `SL08 Core` | AM được cấp quyền đọc bản tóm tắt báo cáo phát hành sang `AGENCY` nhưng không có quyền đọc raw `CLIENT` workspace hay tài chính Agency; thử truy vấn chéo. | Chỉ trả đúng các trường tóm tắt đã xuất bản qua bridge (`BOPLA`); mọi truy ngược vào raw order/raw file hoặc tài chính nội bộ trả `403/404` (`BR-P02`, `P-NFR04`). | `Synthetic Cross-Workspace BOPLA` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T37` | `Critical` | `Retention & DR / P0` | `SL08 Core` | Chạy job retention purge trên tập bản ghi có một phần vướng `active_legal_hold_ids[]`, sau đó thực hiện backup/restore DB từ bản sao lưu cũ. | Giữ nguyên `100%` phần đang `Legal_Hold`, purge đúng phần hết hạn không Hold; hậu restore áp lại `Deletion_Ledger` & trạng thái thu hồi grant dưới `DR Startup Fence` trước khi mở tải (`BR-P19`, `P-NFR07`). | `Synthetic Hold+Purge+DR` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T38` | `Critical` | `Export / P0` | `SL08 Export` | Xuất tệp CSV từ báo cáo chứa chuỗi `=HYPERLINK("http://evil")`, `+1+1`, `@SUM(A1)` ở cột văn bản cùng số tiền hoàn âm `-500000` ở cột số; kiểm tra application logs. | Ô chuỗi công thức được trung hòa an toàn chống CSV Formula Injection trong khi số âm `-500000` giữ nguyên giá trị `Decimal`; log ứng dụng sạch PII và token (`P-NFR06`, `P-NFR08`). | `Synthetic Formula-Injection CSV` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T39` | `High` | `File Perf / P0` | `SL08 File` | Chạy tải PoC đại diện `20 MiB / 50.000` dòng kèm nhiều reviewer duyệt đồng thời và backlog trên `worker_lane3_pool` (cùng áp lực `Lane 1`). | Xử lý bất đồng bộ đúng mục tiêu `P-NFR02` (`<= 10` phút trên cấu hình test ghi nhận), giãn `Lane 3` về `25%` khi `Lane 1` bận, `0` mất dữ liệu, tiến độ/timeout rõ ràng (`ADR-010`). | `Synthetic 20MiB-50k-Rows Perf` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T40` | `High` | `Core UAT / P0` | `SL08 Core` | Chạy diễn tập toàn trình E2E cho đối tác từ chối cấp dữ liệu (`NONE`), lập báo cáo giới hạn, xuất file `SEC03`, đối soát hash và diễn tập DR restore. | AM hoàn thành báo cáo tiến độ dịch vụ với nhãn `Unavailable` (không biến thành `0`); export sạch formula, hash và trạng thái thu hồi khớp `100%` sau restore (`BR-P20`, `P-NFR07`). | `partner-results-fixture.json` (`E2E`) | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T41` | `Critical` | `Privacy INV-27 / P0` | `SL08 Core` | Gửi liên tiếp `2` sự kiện `M20.SubjectErasureExecuted` cho `2` chủ thể `S1` và `S2` trên `Partner_Report_Snapshots`, `Partner_Order_Snapshots` và `Partner_Dataset_Versions` (có rồi gỡ `active_legal_hold_ids[]`). | Khi còn Hold ghi vào `pending_erasure_ledger_ids[]`; khi gỡ Hold `privacy_erasure_system_role` chạy `SELECT ... FOR UPDATE` trên `Lane 3` scrub đủ cả `2` chủ thể thành `REDACTED-SUBJECT-#<short_hash>`, nối `redacted_deletion_ledger_ids[]`, **giữ nguyên `content_sha256` gốc** và tính riêng `redacted_content_sha256` (`INV-27`, `ADR-007`). | `Synthetic Multi-Subject Erasure` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+| `P-T42` | `Critical` | `Contract C21 & Offboarding / P0` | `SL08 Core` | `M14-F06` gọi `C21-P02` (`LIST_OPEN_ITEMS` -> `TRANSFER_OWNERSHIP`) cho `PARTNER_DATA_PROFILE`, `PARTNER_RECONCILIATION_CASE`, `PARTNER_EXCEPTION_CASE`, `PARTNER_REPORT`: (a) ca hợp lệ + replay đúng hash, (b) ca đua cùng `expected_row_version` hoặc cùng `idempotency_key` khác payload. | (a) Trả `200 OK` cập nhật nguyên tử `owner_id`, tăng `row_version`, ghi `M23.Audit_Logs` sạch PII và replay trả `idempotent_replay = true`; (b) nhánh đua/khác payload trả cứng `409 STALE_ROW_VERSION` / `409 IDEMPOTENCY_PAYLOAD_CONFLICT` (`INV-28`, `MDQ-06`). | `Synthetic Offboarding Handover` | `N/A (Docs-Only)` | `Not Run / No Repo` | `Not Run` |
+
+### 6.3. Nguồn đối chiếu và Giới hạn Nghiên cứu (`Master Phụ lục I#L4851-L4861`)
+
+- [Pancake POS — Giới thiệu Open API](https://docs.pancake.biz/pos/st-f13/st-p1?lang=vi): tài liệu chính thức mô tả truy cập dữ liệu shop qua Open API. Chưa có PoC hoặc quyền tài khoản đối tác thực tế; tuyệt đối không đồng nhất Pancake POS, Pancake CRM và Pancake Work.
+- [Pancake POS — Trạng thái đơn](https://docs.pancake.biz/pos/st-f13/st-p3?lang=vi): căn cứ bảo toàn `raw_status` / `raw_status_name` và tách biệt đơn bán (`SALES_ORDER`) với đơn hoàn (`RETURN_ORDER`) khi ánh xạ (`M21-F07`, `P-T21`).
+- [HubSpot — Shopify data sync](https://knowledge.hubspot.com/integrations/connect-hubspot-and-shopify-via-data-sync): tài liệu tham khảo mô hình CRM nhận dữ liệu thương mại điện tử; không phải bằng chứng quyền Pancake hiện có hay yêu cầu sao chép toàn bộ thiết kế HubSpot.
+- *Giới hạn:* Các nguồn công khai kiểm định lần đầu ngày `18/10/2026` và đối chiếu đồng bộ Master `v2.0` ngày `06/12/2026`. Mô hình `NONE / SUMMARY / FILE / API_READ` của `M21` là thiết kế kiến trúc của hệ thống CRM này, không được trình bày như tính năng có sẵn của Pancake.

@@ -1,9 +1,11 @@
 """Regression tests for documentation tooling only."""
+import sys
 import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import context_integrity as ci
 import build_module_context as loader
 
@@ -380,6 +382,73 @@ class ContextIntegrityTests(unittest.TestCase):
             self.assertIn('**Baseline:** Master v2.0 (`SHA-256: NEW_SHA_456`)', replaced)
             self.assertIn('Closed step note: preserved v1.9 (`SHA-256: OLD_SHA_123`)', replaced)
             self.assertIn('Old snapshot: OLD_SHA_123', replaced)
+
+    def test_wave6_step21_m21_m22_rule5_erasure_and_nhom_c_guards(self):
+        original_read_text = Path.read_text
+
+        def mutated_m23_missing_wave6_immutable(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return txt.replace('M21.Partner_Report_Snapshots', 'M21.Removed_Immutable').replace(
+                    'M22.Payslips', 'M22.Removed_Immutable'
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_wave6_immutable):
+            wg_imm = ci.wave_guard_issues()
+        self.assertTrue(any('M21.Partner_Report_Snapshots' in s for s in wg_imm), wg_imm)
+        self.assertTrue(any('M22.Payslips' in s for s in wg_imm), wg_imm)
+
+        def mutated_m23_missing_wave6_nhom_c(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'M23-SYSTEM-ADMIN-SECURITY-OPS.md':
+                return txt.replace('M21.Partner_Metric_Observations', 'M21.Removed_NhomC').replace(
+                    'M22.Payroll_Lines', 'M22.Removed_NhomC'
+                )
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_m23_missing_wave6_nhom_c):
+            wg_nhom_c = ci.wave_guard_issues()
+        for tbl in ('M21.Partner_Metric_Observations', 'M22.Payroll_Lines'):
+            self.assertTrue(
+                any(f'Wave 6 Nhóm C exclusion {tbl}' in s for s in wg_nhom_c),
+                f'Missing guard for {tbl}: {wg_nhom_c}',
+            )
+
+    def test_wave6_step22_slice_reverse_scan_caught(self):
+        import json
+        original_read_text = Path.read_text
+
+        def mutated_slice_manifest(p, *a, **kw):
+            txt = original_read_text(p, *a, **kw)
+            if p.name == 'active-task.json':
+                data = json.loads(txt)
+                data['wave6_specs']['SL08'] = 'Not_Started'
+                data['wave6_specs'].pop('SL09-11', None)
+                data['wave6_specs'].pop('SL07B', None)
+                return json.dumps(data, ensure_ascii=False, indent=2)
+            return txt
+
+        with patch.object(Path, 'read_text', mutated_slice_manifest):
+            issues = ci.context_issues(check_registry=False)
+        self.assertTrue(any('wave6_specs[SL08] is Not_Started' in s for s in issues), issues)
+        self.assertTrue(any('Undeclared or Not_Started slice spec on disk: SL09-11-HRM.md (SL09-11)' in s for s in issues), issues)
+        self.assertTrue(any('Undeclared or Not_Started slice spec on disk: SL07B-RAG-ADS-EXPORT-ADHOC.md (SL07B)' in s for s in issues), issues)
+
+        original_glob = Path.glob
+
+        def glob_with_rogue_slice(p: Path, pattern: str):
+            items = list(original_glob(p, pattern))
+            if p.name == 'slices' and pattern == 'SL*-*.md':
+                items.append(p / 'SL05b-ROGUE.md')
+            return iter(items)
+
+        with patch.object(Path, 'glob', glob_with_rogue_slice):
+            rogue_issues = ci.context_issues(check_registry=False)
+        self.assertTrue(
+            any('Unrecognized slice filename on disk: SL05b-ROGUE.md' in s for s in rogue_issues),
+            rogue_issues,
+        )
 
 
 if __name__ == '__main__':

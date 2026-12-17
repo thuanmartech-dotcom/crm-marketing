@@ -31,3 +31,14 @@ desktop.ini
 *.swp
 *.swo
 ~$*
+
+# Node / pnpm / Turborepo / TypeScript build outputs (crm-monorepo)
+node_modules/
+.turbo/
+dist/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Local Graphify knowledge graph & cache artifacts
+graphify-out/

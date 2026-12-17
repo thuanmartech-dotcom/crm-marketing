@@ -1,6 +1,6 @@
 # ADR-001 — Nguồn chuẩn, cách phân rã và lựa chọn stack
 
-Status: Proposed; baseline nghiệp vụ 1.9 được kế thừa, quyết định triển khai chưa phê duyệt. Không đồng nghĩa chủ dự án đã chọn tự xây toàn bộ.
+Status: **Superseded by [ADR-010](ADR-010-PHYSICAL-ENGINEERING-BLUEPRINT.md)** (`2026-12-05 — DEC-20261205-STEP20B1-GRILL-ME`, chốt cứng tech stack & đóng `GAP-02/18`; kích hoạt cuốn chiếu cho `SL00` tại `2026-12-16 — DEC-20261216-STAGE-GATE-SL00`). Nội dung dưới đây được bảo lưu làm bối cảnh lịch sử từ mốc khởi tạo `Master v1.9` (`22` module, trước khi có `AGENTS.md`, `Master v2.0` `24` module và `crm-monorepo/`).
 
 ## Context
 
