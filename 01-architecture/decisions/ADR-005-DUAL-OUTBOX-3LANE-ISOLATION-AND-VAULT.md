@@ -2,7 +2,7 @@
 
 **Status:** `Approved (Wave 1.5 Hardening — CR-20261116-WAVE1-5-HARDENING)`  
 **Phạm vi:** `M19` (`C19`), `M23-F12` (`C23`), `M24-F07` (`C24`), `M16` (`UC-W10`), `M21-F06` (`INV-21`), `M09`, `M22-F10/28`, `SL01`  
-**Truy vết:** [Master v1.9](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`2.4 L250`, `2.5 L258`, `2.6 L272`, `5.16 L2816–2829`, `7.6 L3312–3319`, `ONFR02`, `ONFR05`, `H-NFR08`, `UC-W10`), [INVARIANTS.md](../INVARIANTS.md) (`INV-03`, `INV-06`, `INV-07`, `INV-08`, `INV-13`, `INV-21`, `INV-23`)
+**Truy vết:** [Master v2.0](../../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) (`2.4 L250`, `2.5 L258`, `2.6 L272`, `5.16 L2816–2829`, `7.6 L3312–3319`, `ONFR02`, `ONFR05`, `H-NFR08`, `UC-W10`), [INVARIANTS.md](../INVARIANTS.md) (`INV-03`, `INV-06`, `INV-07`, `INV-08`, `INV-13`, `INV-21`, `INV-23`)
 
 ---
 

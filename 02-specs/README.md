@@ -45,7 +45,7 @@ Mục tiêu giai đoạn hiện tại là hoàn thiện đặc tả chi tiết c
 
 ---
 
-## 2. Trạng thái 22 Module nghiệp vụ (`modules/`)
+## 2. Trạng thái 24 Module nghiệp vụ (`modules/` — `M01–M22` bảng dưới & `M23–M24` tại Mục 4)
 
 Nguồn định nghĩa: [Master 3.0](../00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md) và [modules.json](../03-planning/trace/modules.json).
 
