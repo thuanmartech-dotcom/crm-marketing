@@ -8,6 +8,15 @@ ROOT = Path(__file__).resolve().parents[1]
 SLICE_KEY_RE = re.compile(r'^(SL\d{2}(?:-\d{2}|[A-Z])?)-')
 
 
+def _canonical_source_bytes(path: Path, root: Path = ROOT) -> bytes:
+    raw = path.read_bytes()
+    rel = path.relative_to(root).as_posix()
+    # Keep checksum-locked Master baseline as exact raw bytes; normalize CRLF->LF on other text files for Windows/Linux CI parity.
+    if rel == '00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md':
+        return raw
+    return raw.replace(b'\r\n', b'\n')
+
+
 def source_hashes(root=ROOT):
     paths = [root / '00-master/CRM_MASTER_BRD_SRS_HOP_NHAT.md',
              root / '01-architecture/INVARIANTS.md',
@@ -15,7 +24,7 @@ def source_hashes(root=ROOT):
     for folder, pattern in [('02-specs/contracts', '*.md'), ('02-specs/modules', '*.md'),
                             ('01-architecture/decisions', 'ADR-*.md')]:
         paths.extend((root / folder).glob(pattern))
-    result = {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+    result = {p.relative_to(root).as_posix(): hashlib.sha256(_canonical_source_bytes(p, root)).hexdigest()
               for p in sorted(paths)}
     progress = (root / '03-planning/agent/PROGRESS.md').read_text(encoding='utf-8')
     pending = '\n'.join(line.strip() for line in progress.splitlines()
