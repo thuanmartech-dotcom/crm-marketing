@@ -39,3 +39,6 @@ dist/
 *.tsbuildinfo
 playwright-report/
 test-results/
+
+# Local Graphify knowledge graph & cache artifacts
+graphify-out/
