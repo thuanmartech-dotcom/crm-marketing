@@ -1,0 +1,26 @@
+# Exclude historical archive per AGENTS.md section 1.3
+99-archive/
+
+# Exclude external review dumps, archived CRs, raw research, planning logs, templates & agent tooling
+gpt/
+docs/
+02-specs/changes/
+02-specs/templates/
+03-planning/
+04-research/
+.agents/
+
+# Exclude noisy manifest/config files per Graphify monorepo guide
+package.json
+tsconfig.json
+tsconfig.base.json
+
+# Exclude build/dependency/test caches
+node_modules/
+dist/
+.turbo/
+__pycache__/
+.pytest_cache/
+playwright-report/
+test-results/
+graphify-out/
