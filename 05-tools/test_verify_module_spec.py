@@ -216,7 +216,7 @@ def _valid_slice_text(baseline_sha: str) -> str:
 
 Thuộc phạm vi thử nghiệm `[OPEN-GAP: GAP-01]`.
 
-## 3. Luồng Nghiệp vụ Chính
+## 3. Luồng Nghiệp vụ Chính (`UF-SL91-01`)
 
 1. Nạp yêu cầu hợp lệ và xác nhận đầu ra bất biến.
 
