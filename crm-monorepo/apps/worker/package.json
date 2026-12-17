@@ -3,14 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "main": "./dist/main.js",
+  "types": "./dist/main.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run test/worker-bootstrap.unit.test.ts",
+    "test:db": "vitest run test/sl00-worker.integration.test.ts"
   },
   "dependencies": {
     "@crm/contracts": "workspace:*",
     "@crm/policy": "workspace:*",
-    "@crm/shared-kernel": "workspace:*"
+    "@crm/shared-kernel": "workspace:*",
+    "kysely": "^0.27.6",
+    "pino": "^9.6.0"
+  },
+  "devDependencies": {
+    "@crm/db-migrations": "workspace:*"
   }
 }

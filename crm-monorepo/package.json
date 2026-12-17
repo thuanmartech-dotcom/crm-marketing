@@ -14,7 +14,7 @@
     "lint:deps": "depcruise --config .dependency-cruiser.cjs apps packages",
     "lint:sql": "pnpm --filter @crm/db-migrations lint:sql",
     "test": "turbo run test",
-    "test:db": "pnpm --filter @crm/db-migrations test:db",
+    "test:db": "pnpm --filter @crm/db-migrations test:db && pnpm --filter @crm/api test:db && pnpm --filter @crm/worker test:db",
     "db:migrate": "pnpm --filter @crm/db-migrations db:migrate",
     "db:codegen": "pnpm --filter @crm/db-migrations db:codegen"
   },

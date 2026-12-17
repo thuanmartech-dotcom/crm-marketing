@@ -44,3 +44,13 @@ export interface DbPoolRegistryConfig {
    */
   directListenNotifyConnectionString?: string;
 }
+
+export interface DirectListenNotifyClient {
+  connect(): Promise<unknown>;
+  on(
+    event: 'notification',
+    listener: (msg: { channel: string; payload?: string | undefined }) => void,
+  ): unknown;
+  query(sqlText: string): Promise<unknown>;
+  end(): Promise<unknown>;
+}

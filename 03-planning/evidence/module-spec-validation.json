@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-15T18:43:37.664706+00:00",
+  "run_at": "2026-12-17T15:33:09.890362+00:00",
   "kind": "spec-analyze-and-traceability validation only",
   "baseline_sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "all_passed": true,
@@ -10,6 +10,12 @@
   "skills_checked": 22,
   "registry_checked": 1,
   "partial_trace_warnings": {},
+  "slice_structure_warnings": {
+    "02-specs\\slices\\SL01-INTERNAL-WORK.md": [
+      "missing_slice_user_flow:UF-SL01-01",
+      "non_contiguous_slice_headings:[1, 2, 3, 4, 5, 6, 9, 10]"
+    ]
+  },
   "cross_doc_consistency": {
     "passed": true,
     "issues": []
@@ -919,6 +925,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -935,6 +943,11 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [
+        "missing_slice_user_flow:UF-SL01-01",
+        "non_contiguous_slice_headings:[1, 2, 3, 4, 5, 6, 9, 10]"
+      ],
+      "slice_structure_enforced": false,
       "passed": true
     },
     {
@@ -951,6 +964,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -967,6 +982,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -983,6 +1000,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -999,6 +1018,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -1015,6 +1036,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -1031,6 +1054,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -1047,6 +1072,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -1063,6 +1090,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     },
     {
@@ -1079,6 +1108,8 @@
       "has_valid_test_matrix": true,
       "unregistered_open_gaps": [],
       "inv27_erasure_issues": [],
+      "slice_structure_issues": [],
+      "slice_structure_enforced": true,
       "passed": true
     }
   ],
@@ -2261,5 +2292,6 @@
     "yellow_threshold": 170000,
     "red_threshold": 210000
   },
+  "evidence_written": true,
   "application_tests": "Not Run"
 }

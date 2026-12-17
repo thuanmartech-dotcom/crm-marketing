@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-15T18:43:26.697924+00:00",
+  "run_at": "2026-12-17T15:32:56.908375+00:00",
   "kind": "documentation-and-inventory validation only",
   "checks": {
     "master_hash_matches_baseline": true,
@@ -34,6 +34,7 @@
     "03-planning\\trace\\unnumbered-rules.json",
     "04-research\\sources\\extracted\\manifest.json"
   ],
+  "evidence_written": true,
   "application_tests": "Not Run",
   "mermaid_rendering": "Not Run; fences only checked"
 }

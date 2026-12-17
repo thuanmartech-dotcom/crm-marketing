@@ -3,7 +3,7 @@
   "version": "2.0",
   "sha256": "519d2a6948941431cba2c2645ed6d8bc32b02c19057dda28c205d48410166448",
   "source_lines": 4994,
-  "generated_at": "2026-12-15T18:43:23.055428+00:00",
+  "generated_at": "2026-12-17T15:32:53.157906+00:00",
   "counts": {
     "modules": 24,
     "unique_id_candidates": 894,
@@ -17,6 +17,12 @@
     "unnumbered_candidates": 503,
     "unresolved_shorthand_lines": 54
   },
+  "application_scope_audit": {
+    "monorepo_present": true,
+    "files_checked": 161,
+    "out_of_scope_count": 0,
+    "out_of_scope_files": []
+  },
   "checks": {
     "module_count_matches_baseline": true,
     "module_ids_exact": true,
@@ -29,6 +35,7 @@
     "hrm_trace_complete": true,
     "no_application_pass_claims": true,
     "master_unchanged": true,
-    "source_lines_valid": true
+    "source_lines_valid": true,
+    "application_write_scope_clean": true
   }
 }

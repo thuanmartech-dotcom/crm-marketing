@@ -80,6 +80,7 @@ export default tseslint.config(
       sourceType: 'module',
       globals: {
         ...globals.node,
+        ...globals.browser,
       },
     },
     plugins: {
@@ -128,6 +129,7 @@ export default tseslint.config(
               allow: [
                 ['api-module-public', { module: '${from.module}' }],
                 ['api-module-internal', { module: '${from.module}' }],
+                'api-common',
                 'contracts',
                 'policy',
                 'shared-kernel',
@@ -138,6 +140,7 @@ export default tseslint.config(
               allow: [
                 ['api-module-internal', { module: '${from.module}' }],
                 ['api-module-public', { module: '${from.module}' }],
+                'api-common',
                 'contracts',
                 'policy',
                 'shared-kernel',
@@ -178,7 +181,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/test/**/*.ts', '**/*.test.ts'],
+    files: ['**/test/**/*.ts', '**/tests/**/*.ts', '**/tests/**/*.tsx', '**/*.test.ts', '**/*.test.tsx'],
     rules: {
       'boundaries/element-types': 'off',
     },
