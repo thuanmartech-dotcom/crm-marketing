@@ -1224,6 +1224,86 @@ Tóm tắt ngắn.
         )
         self.assertTrue(any('does not match' in x or 'does not have a checked [x]' in x for x in issues_hold), issues_hold)
 
+    def test_slice_structure_and_user_flow_checks(self) -> None:
+        sl01_path = vms.SPECS / 'slices' / 'SL01-INTERNAL-WORK.md'
+        res_default = vms.check_slice_file(sl01_path, self.baseline_sha, registered_gaps=self.real_gaps)
+        self.assertTrue(res_default['passed'])
+        self.assertFalse(res_default['slice_structure_enforced'])
+        self.assertIn('missing_slice_user_flow:UF-SL01-01', res_default['slice_structure_issues'])
+        self.assertTrue(
+            any(x.startswith('non_contiguous_slice_headings:') for x in res_default['slice_structure_issues']),
+            res_default['slice_structure_issues'],
+        )
+
+        res_strict = vms.check_slice_file(
+            sl01_path, self.baseline_sha, registered_gaps=self.real_gaps, require_slice_uf=True
+        )
+        self.assertFalse(res_strict['passed'])
+        self.assertTrue(res_strict['slice_structure_enforced'])
+
+        # Any non-exempt slice (e.g. SL02 copy missing UF-SL02-01 or skipping heading) MUST fail by default.
+        with tempfile.TemporaryDirectory() as td:
+            bad_slice = Path(td) / 'SL02-TEST-SLICE.md'
+            bad_slice.write_text(
+                f"# SL02 — Test\n\n## 1. Manifest\n\n- Baseline: `{self.baseline_sha}`\n"
+                "- **Status:** `Reviewed`\n- **Approved_Scope:** Test\n- **Approved_By:** Owner\n"
+                "- **Decision_Ref:** DEC-TEST\n- **Approved_At:** 2026-12-17\n\n"
+                "## 2. Phạm vi\n\nScope.\n\n## 4. Luồng\n\nMissing UF and skipped heading 3.\n\n"
+                "## 5. Test\n\n| Test | Status |\n|---|---|\n| T1 | Not Run |\n\n"
+                "## 6. Danh sách Gate\n\nGate.\n",
+                encoding='utf-8',
+            )
+            res_bad = vms.check_slice_file(bad_slice, self.baseline_sha, registered_gaps=self.real_gaps, root=Path(td))
+            self.assertFalse(res_bad['passed'])
+            self.assertIn('missing_slice_user_flow:UF-SL02-01', res_bad['slice_structure_issues'])
+            self.assertIn('non_contiguous_slice_headings:[1, 2, 4, 5, 6]', res_bad['slice_structure_issues'])
+
+    def test_verify_delivery_plan_scans_custom_dirs_and_is_readonly_by_default(self) -> None:
+        import verify_delivery_plan as vdp
+
+        with tempfile.TemporaryDirectory() as td:
+            td_root = Path(td)
+            (td_root / 'docs').mkdir()
+            orphan = td_root / 'docs' / 'orphan.md'
+            orphan.write_text('# Orphan\n', encoding='utf-8')
+            (td_root / '99-archive').mkdir()
+            (td_root / '99-archive' / 'old.md').write_text('# Old\n', encoding='utf-8')
+            found = [p.relative_to(td_root).as_posix() for p in vdp.collect_active_markdown_files(td_root)]
+            self.assertIn('docs/orphan.md', found)
+            self.assertNotIn('99-archive/old.md', found)
+
+        ev_path = vms.PLANNING / 'evidence' / 'package-validation.json'
+        before = ev_path.read_bytes()
+        res = vdp.run_validation(write_evidence=False)
+        self.assertTrue(all(res['checks'].values()), res)
+        self.assertFalse(res['evidence_written'])
+        self.assertEqual(ev_path.read_bytes(), before)
+
+    def test_inventory_module_status_and_scope_audit(self) -> None:
+        import build_delivery_inventory as bdi
+
+        manifest = bdi.load_active_task_manifest(vms.ROOT)
+        self.assertIsNotNone(manifest)
+        self.assertIn('Scoped Implementation In Progress', bdi.resolve_module_implementation_status('M14', manifest, vms.ROOT))
+        self.assertIn('Scoped Implementation In Progress', bdi.resolve_module_implementation_status('M23', manifest, vms.ROOT))
+        self.assertIn('Documentation-Only', bdi.resolve_module_implementation_status('M16', manifest, vms.ROOT))
+
+        real_audit = bdi.audit_application_write_scope(vms.ROOT, manifest)
+        self.assertTrue(real_audit['monorepo_present'])
+        self.assertEqual(real_audit['out_of_scope_count'], 0, real_audit['out_of_scope_files'])
+
+        with tempfile.TemporaryDirectory() as td:
+            td_root = Path(td)
+            ok_file = td_root / 'crm-monorepo' / 'apps' / 'api' / 'src' / 'modules' / 'm14' / 'ok.ts'
+            bad_file = td_root / 'crm-monorepo' / 'apps' / 'api' / 'src' / 'modules' / 'm16' / 'forbidden.ts'
+            ok_file.parent.mkdir(parents=True, exist_ok=True)
+            bad_file.parent.mkdir(parents=True, exist_ok=True)
+            ok_file.write_text('// ok\n', encoding='utf-8')
+            bad_file.write_text('// forbidden SL01\n', encoding='utf-8')
+            tmp_audit = bdi.audit_application_write_scope(td_root, manifest)
+            self.assertEqual(tmp_audit['out_of_scope_count'], 1)
+            self.assertEqual(tmp_audit['out_of_scope_files'], ['crm-monorepo/apps/api/src/modules/m16/forbidden.ts'])
+
 
 if __name__ == '__main__':
     unittest.main()

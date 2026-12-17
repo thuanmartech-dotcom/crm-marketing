@@ -1,5 +1,6 @@
 """Validate documentation integrity and HRM trace, never application behavior."""
 from pathlib import Path
+import argparse
 import json, re, hashlib, sys
 from datetime import datetime, timezone
 
@@ -21,7 +22,7 @@ def has_fake_pass_cell(doc_text: str) -> bool:
     )
 
 
-def run_validation() -> dict:
+def run_validation(write_evidence: bool = False) -> dict:
     text = master.read_text(encoding='utf8')
     ver_match = re.search(r'^Phiên bản\s+(\d+\.\d+(?:\.\d+)?)', text.lstrip('\ufeff'), re.M)
     detected_baseline = ver_match.group(1) if ver_match else '1.9'
@@ -95,19 +96,33 @@ def run_validation() -> dict:
         'kind': 'documentation structural validation only',
         'counts': prefixes,
         'checks': checks,
+        'evidence_written': write_evidence,
         'application_tests': 'Not Run',
         'limitations': [
             'Policy parameters, actual Excel data and physical schema remain unconfirmed.',
             'Legacy registry unresolved owners are preserved, not claimed fixed by M22.',
         ],
     }
-    (planning / 'evidence' / 'hrm-integration-validation.json').write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf8'
-    )
+    if write_evidence:
+        (planning / 'evidence' / 'hrm-integration-validation.json').write_text(
+            json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf8'
+        )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     assert all(checks.values()), 'HRM validation failed'
     return result
 
 
+def main() -> int:
+    parser = argparse.ArgumentParser(description='Validate M22 HRM documentation integrity and trace.')
+    parser.add_argument(
+        '--write-evidence',
+        action='store_true',
+        help='Write 03-planning/evidence/hrm-integration-validation.json (default is read-only).',
+    )
+    args = parser.parse_args()
+    run_validation(write_evidence=args.write_evidence)
+    return 0
+
+
 if __name__ == '__main__':
-    run_validation()
+    raise SystemExit(main())

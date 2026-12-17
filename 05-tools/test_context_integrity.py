@@ -1,9 +1,11 @@
 """Regression tests for documentation tooling only."""
+import sys
 import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import context_integrity as ci
 import build_module_context as loader
 

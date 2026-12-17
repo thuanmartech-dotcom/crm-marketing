@@ -27,6 +27,10 @@ LEGACY_EXEMPT_MODULES: set[str] = set()
 # Wave 6 Step 22 Batch 22B cleared all slice exemptions (`11/11` slices standardized: SL00..SL11).
 LEGACY_EXEMPT_SLICES: set[str] = set()
 
+# Pre-upgrade slice awaiting OpenSpec CR-* to normalize heading numbers (`## 1..## 7`) and add `UF-SL01-01`.
+# Enforced as hard error on all other slices (10/11 + any new slice), or on all slices with `--require-slice-uf`.
+PRE_UF_SLICES: set[str] = {'SL01-INTERNAL-WORK.md'}
+
 
 def _extract_slice_key(filename: str) -> str | None:
     m = SLICE_KEY_RE.match(filename)
@@ -1560,12 +1564,41 @@ def check_module_file(
     }
 
 
+def check_slice_structure_and_user_flow(clean_text: str, filename: str) -> list[str]:
+    """Verify slice User Flow ID (`UF-<SLICE>-01`) and contiguous numbered `## 1..## N` sections."""
+    issues: list[str] = []
+    slice_key = _extract_slice_key(filename)
+    if slice_key:
+        expected_uf = f'UF-{slice_key}-01'
+        if not re.search(rf'(?<![A-Za-z0-9_-]){re.escape(expected_uf)}(?![A-Za-z0-9_-])', clean_text):
+            issues.append(f'missing_slice_user_flow:{expected_uf}')
+
+    in_fence = False
+    heading_nums: list[int] = []
+    for line in clean_text.replace('\r\n', '\n').splitlines():
+        if re.match(r'^\s*```', line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = re.match(r'^##\s+(\d+)\.\s+', line)
+        if m:
+            heading_nums.append(int(m.group(1)))
+
+    if heading_nums:
+        expected_seq = list(range(1, len(heading_nums) + 1))
+        if heading_nums != expected_seq:
+            issues.append(f'non_contiguous_slice_headings:{heading_nums}')
+    return issues
+
+
 def check_slice_file(
     path: Path,
     baseline_sha: str,
     strict_all: bool = False,
     registered_gaps: set[str] | None = None,
     root: Path = ROOT,
+    require_slice_uf: bool = False,
 ) -> dict:
     raw_text = path.read_text(encoding='utf-8')
     clean_text = strip_html_comments(raw_text)
@@ -1603,6 +1636,8 @@ def check_slice_file(
     reg_gaps = registered_gaps if registered_gaps is not None else load_registered_gap_ids()
     unregistered_open_gaps = find_unregistered_open_gaps(clean_text, reg_gaps)
     inv27_issues = find_inv27_erasure_issues(clean_text, _display_path(path, root))
+    slice_structure_issues = check_slice_structure_and_user_flow(clean_text, path.name)
+    enforce_slice_structure = (path.name not in PRE_UF_SLICES) or require_slice_uf
 
     passed = (
         fences_ok
@@ -1611,6 +1646,7 @@ def check_slice_file(
         and (not missing_sections)
         and (not unregistered_open_gaps)
         and (not inv27_issues)
+        and ((not slice_structure_issues) if enforce_slice_structure else True)
     )
     if not is_legacy:
         passed = (
@@ -1634,6 +1670,8 @@ def check_slice_file(
         'has_valid_test_matrix': has_valid_test_matrix,
         'unregistered_open_gaps': unregistered_open_gaps,
         'inv27_erasure_issues': inv27_issues,
+        'slice_structure_issues': slice_structure_issues,
+        'slice_structure_enforced': enforce_slice_structure,
         'passed': passed,
     }
 
@@ -1901,6 +1939,8 @@ def main() -> int:
     parser.add_argument('--strict-wave5', action='store_true', help='Enforce full Wave 5 cross-wave contract consumer symmetry even before Wave 5 Reviewed promotion.')
     parser.add_argument('--require-user-flow', action='store_true', help='Enforce UF-Mxx-01 + User Flow trace table even on pre-upgrade modules.')
     parser.add_argument('--require-ba-v2', action='store_true', help='Enforce BA v2 practical elements (Complexity, 4.5 Role/Masking, UX/Templates, Cutover) even on pre-upgrade modules.')
+    parser.add_argument('--require-slice-uf', action='store_true', help='Enforce UF-SLxx-01 and contiguous numbered headings even on pre-upgrade slices (e.g., SL01).')
+    parser.add_argument('--write-evidence', action='store_true', help='Write 03-planning/evidence/module-spec-validation.json (default is read-only).')
     parser.add_argument('--transcript', help='Optional explicit transcript JSONL path of THIS session for token telemetry.')
     args = parser.parse_args()
 
@@ -1923,7 +1963,13 @@ def main() -> int:
         elif 'changes' in target.parts or '.agents' in target.parts or target.name == 'CONTRACTS-REGISTRY.md':
             res = check_basic_doc_file(target)
         elif 'slices' in target.parts:
-            res = check_slice_file(target, baseline_sha, strict_all=args.strict_all, registered_gaps=registered_gaps)
+            res = check_slice_file(
+                target,
+                baseline_sha,
+                strict_all=args.strict_all,
+                registered_gaps=registered_gaps,
+                require_slice_uf=args.require_slice_uf,
+            )
         else:
             res = check_module_file(
                 target,
@@ -1962,7 +2008,13 @@ def main() -> int:
         for p in module_files
     ]
     slice_results = [
-        check_slice_file(p, baseline_sha, strict_all=args.strict_all, registered_gaps=registered_gaps)
+        check_slice_file(
+            p,
+            baseline_sha,
+            strict_all=args.strict_all,
+            registered_gaps=registered_gaps,
+            require_slice_uf=args.require_slice_uf,
+        )
         for p in slice_files
     ]
     contract_results = [check_contract_file(p, registered_gaps=registered_gaps) for p in contract_files]
@@ -1981,6 +2033,11 @@ def main() -> int:
         for mod, info in coverage.items()
         if info['status'] == 'partial_id_mentions'
     }
+    slice_structure_warnings = {
+        r['file']: r['slice_structure_issues']
+        for r in slice_results
+        if r.get('slice_structure_issues') and not r.get('slice_structure_enforced', True)
+    }
 
     report = {
         'run_at': datetime.now(timezone.utc).isoformat(),
@@ -1994,6 +2051,7 @@ def main() -> int:
         'skills_checked': len(skill_results),
         'registry_checked': len(registry_results),
         'partial_trace_warnings': partial_modules,
+        'slice_structure_warnings': slice_structure_warnings,
         'cross_doc_consistency': cross_doc_consistency,
         'module_results': module_results,
         'slice_results': slice_results,
@@ -2003,10 +2061,12 @@ def main() -> int:
         'registry_results': registry_results,
         'trace_coverage': coverage,
         'session_token_telemetry': token_telemetry,
+        'evidence_written': args.write_evidence,
         'application_tests': 'Not Run',
     }
     evidence_file = PLANNING / 'evidence' / 'module-spec-validation.json'
-    evidence_file.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    if args.write_evidence:
+        evidence_file.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({
         'all_passed': all_passed,
         'modules_checked': len(module_results),
@@ -2016,8 +2076,10 @@ def main() -> int:
         'skills_checked': len(skill_results),
         'registry_checked': len(registry_results),
         'partial_trace_warnings': partial_modules,
+        'slice_structure_warnings': slice_structure_warnings,
         'cross_doc_consistency': cross_doc_consistency,
         'evidence': str(evidence_file.relative_to(ROOT)),
+        'evidence_written': args.write_evidence,
         'session_token_telemetry': token_telemetry,
         'application_tests': 'Not Run',
     }, ensure_ascii=False, indent=2))
